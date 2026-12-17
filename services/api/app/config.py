@@ -181,6 +181,14 @@ class JobCalls(_Section):
     ceiling: PosInt
 
 
+class SparkLimits(_Section):
+    """The Spark worst case (packet/plan.md, Contract 2): the output cap S1 sends, and an input
+    ceiling per image. Both are empirical bounds from the ledger, not documented limits."""
+
+    s1_max_completion_tokens: PosInt
+    image_input_tokens: PosInt
+
+
 class Meta(_Section):
     budget_usd: PosFloat
     warn_at_fractions: list[Annotated[StrictFloat, Field(gt=0, lt=1)]]
@@ -190,6 +198,7 @@ class Meta(_Section):
     live_call_cap: PosInt
     job_calls: JobCalls
     fix_call_cap: PosInt
+    spark_limits: SparkLimits
     models: MetaModels
     prices_usd: dict[StrictStr, Prices]
 

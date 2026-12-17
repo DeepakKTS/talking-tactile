@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 520,
- "updated_at": "2026-12-17T22:20:34.213Z",
+ "rev": 521,
+ "updated_at": "2026-12-17T23:04:13.941Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4383,6 +4383,11 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
  ],
  "log": [
   {
+   "ts": "2026-12-17T23:04:13.941Z",
+   "kind": "claude",
+   "text": "INFO 7375 step 5 implementation, uncommitted for Deepak's review (Dec 17, 2026): the budget stop (worst case held before each live call, in-flight holds, meter from the ledger total), Spark output caps (S1 and dev tools 25,000, answers 2,000), image ceiling 8,000, replay sets an uncapped recording's cap aside when it fits, cut checks (finish_reason length, or completion tokens at or above the cap) as meta_output_cap, 429 budget on questions and Fix outline. make check 828 passed, 405 vitest; fresh-copy make eval reproduced both replays; plan, fix, ask and explore e2e pass; ledger sha256 unchanged, no live call."
+  },
+  {
    "ts": "2026-12-17T22:20:34.213Z",
    "kind": "claude",
    "text": "INFO 7375 sign-off reminder (Deepak, Dec 17, 2026): list 'real API cut signal' as Not checked. Contract 2 assumes a Spark response cut at max_completion_tokens reports finish_reason 'length'; every recorded response reports 'stop' and no doc in the repo shows a cut. The second trigger (completion_tokens at or above the cap) does not depend on it."
@@ -6876,11 +6881,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T06:45:51.121Z",
    "kind": "claude",
    "text": "Task d2-1 \"Camera module, newest frame only\" is now done. Note: Prototype in spikes/tracking (main.js, lib/pump.js): getUserMedia 1280x720, requestVideoFrameCallback, ImageBitmap transferred to a module worker, one frame in flight, drop never queue. Node tests for the pump (4). Headless Chrome with a fake camera and a 100 ms stub worker: camera 20 fps, 78 of 118 frames dropped, max in flight 1, frame to result p95 105.5 ms (no queuing). Port to apps/web on early-start later."
-  },
-  {
-   "ts": "2026-10-24T06:44:03.857Z",
-   "kind": "claude",
-   "text": "Task d2-1 \"Camera module, newest frame only\" is now doing."
   }
  ],
  "notes": "",

@@ -5,9 +5,9 @@ meter checks the call's worst-case price against what is left of the budget, cou
 still in flight. A call that would pass it is refused with a clear error: nothing is sent,
 nothing is written to the ledger, and the call does not count against the run's call cap.
 
-Written before the implementation and marked xfail(strict=True) until the implementation
-commit removes the mark. The transport is an httpx.MockTransport that counts requests, so
-nothing here reaches the network.
+Written before the implementation (commit 1bbfef0), marked xfail(strict=True) there; the
+implementation commit removed the mark. The transport is an httpx.MockTransport that counts
+requests, so nothing here reaches the network.
 """
 
 import asyncio
@@ -24,14 +24,11 @@ from app.meta.live import Ledger, LiveCaller, LiveCallError
 from app.paths import RECORDED_DIR as RECORDED
 from tests.test_live_ledger import KEY, RULES, lines
 
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="contract 2 (budget stop) is written; the implementation is not"
-)
-
 SAM = RULES.meta.models.sam
 VOICE = RULES.meta.models.voice
 BUDGET = RULES.meta.budget_usd
 SAM_CALL = 0.0025  # config/tactile_rules.yaml: sam-3.1 per_image, one image a call
+VOICE_CALL = 2 * 0.18 / 3600  # 2 s of audio at per_audio_hour 0.18: the smallest worst case here
 METHODS = ("post_json", "post_sse", "post_multipart")
 
 
@@ -107,13 +104,16 @@ def test_a_call_that_would_pass_the_budget_is_refused_and_nothing_is_sent(
     tmp_path: Path, method: str
 ) -> None:
     handler = Counting()
-    live = caller(tmp_path, handler, spent=BUDGET - SAM_CALL / 10)
+    # Less room than the smallest worst case of the three. Corrected in the implementation
+    # commit: the contract left SAM_CALL / 10, more than the 2 s voice call's $0.0001, so the
+    # voice call rightly went ahead (packet/plan.md, Contract 2, "Corrections").
+    live = caller(tmp_path, handler, spent=BUDGET - VOICE_CALL / 10)
     with pytest.raises(BudgetExceededError):
         asyncio.run(one_call(live, method))
     assert handler.sent == 0
     assert lines(tmp_path) == []  # a refusal writes nothing to the ledger
     assert live.calls == 0  # and does not count against the run's call cap
-    assert live.meter.spent_usd == BUDGET - SAM_CALL / 10
+    assert live.meter.spent_usd == BUDGET - VOICE_CALL / 10
 
 
 @pytest.mark.parametrize("method", METHODS)

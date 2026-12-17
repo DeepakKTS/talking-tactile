@@ -30,6 +30,10 @@ SPARK = RULES.meta.models.spark
 SAM = RULES.meta.models.sam
 
 
+# These tests check the ledger and recordings, not the budget: no worst case to hold.
+FREE: dict[str, float] = {}
+
+
 def caller(tmp_path: Path, handler: Any, cap: int = 25) -> LiveCaller:
     return LiveCaller(
         key=KEY,
@@ -72,6 +76,7 @@ def test_a_call_writes_one_ledger_line_with_the_usage_exactly_as_returned(
             model=SPARK,
             describe="short text prompt",
             units=spark_units,
+            worst_case=FREE,
         )
     )
     assert res.status == 200 and res.body["usage"] == USAGE
@@ -103,7 +108,13 @@ def test_a_response_without_usage_logs_null_and_no_guessed_cost(tmp_path: Path) 
     live = caller(tmp_path, lambda r: httpx.Response(200, json={"choices": []}))
     asyncio.run(
         live.post_json(
-            "/chat/completions", {}, caller="t", model=SPARK, describe="x", units=spark_units
+            "/chat/completions",
+            {},
+            caller="t",
+            model=SPARK,
+            describe="x",
+            units=spark_units,
+            worst_case=FREE,
         )
     )
     [line] = lines(tmp_path)
@@ -130,6 +141,7 @@ def test_a_streamed_call_takes_usage_from_the_completed_event(tmp_path: Path) ->
             model=SAM,
             describe="heart.png, aorta",
             units=lambda u: {"images": 1},
+            worst_case=FREE,
         )
     )
     assert res.body == events
@@ -149,9 +161,13 @@ def test_the_run_stops_at_the_cap_before_sending(tmp_path: Path) -> None:
 
     async def go() -> None:
         for _ in range(2):
-            await live.post_json("/chat/completions", {}, caller="t", model=SPARK, describe="x")
+            await live.post_json(
+                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+            )
         with pytest.raises(LiveCallCapError, match="2"):
-            await live.post_json("/chat/completions", {}, caller="t", model=SPARK, describe="x")
+            await live.post_json(
+                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+            )
 
     asyncio.run(go())
     assert len(sent) == 2 and len(lines(tmp_path)) == 2
@@ -172,14 +188,22 @@ def test_an_error_is_logged_and_raised_with_the_key_redacted(tmp_path: Path) -> 
 
     live = caller(tmp_path, handler, cap=1)
     with pytest.raises(LiveCallError) as err:
-        asyncio.run(live.post_json("/chat/completions", {}, caller="t", model=SPARK, describe="x"))
+        asyncio.run(
+            live.post_json(
+                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+            )
+        )
     assert err.value.status == 401
     assert KEY not in str(err.value) and "<redacted>" in str(err.value)
     [line] = lines(tmp_path)
     assert line["status"] == 401 and line["usage"] is None
     assert KEY not in (tmp_path / "ledger.jsonl").read_text()
     with pytest.raises(LiveCallCapError):  # a failed call still counts toward the cap
-        asyncio.run(live.post_json("/chat/completions", {}, caller="t", model=SPARK, describe="x"))
+        asyncio.run(
+            live.post_json(
+                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+            )
+        )
 
 
 def test_the_real_network_needs_live_1(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -192,7 +216,11 @@ def test_the_real_network_needs_live_1(tmp_path: Path, monkeypatch: pytest.Monke
         cap=25,
     )
     with pytest.raises(LiveDisabledError, match="LIVE=1"):
-        asyncio.run(live.post_json("/chat/completions", {}, caller="t", model=SPARK, describe="x"))
+        asyncio.run(
+            live.post_json(
+                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+            )
+        )
     assert lines(tmp_path) == []
 
 
@@ -216,7 +244,11 @@ def test_every_configured_model_has_a_price() -> None:
 def test_a_200_that_is_not_json_is_logged_and_raised_as_malformed(tmp_path: Path) -> None:
     c = caller(tmp_path, lambda _r: httpx.Response(200, text="<html>gateway</html>"))
     with pytest.raises(MalformedResponseError):
-        asyncio.run(c.post_json("/chat/completions", {}, caller="ask", model=SPARK, describe="q"))
+        asyncio.run(
+            c.post_json(
+                "/chat/completions", {}, caller="ask", model=SPARK, describe="q", worst_case=FREE
+            )
+        )
     [line] = c.ledger.read()
     assert (line["status"], line["cost_usd"], line["error"]) == (
         200,

@@ -28,6 +28,10 @@ PNG = b"\x89PNG\r\n\x1a\n" + bytes(range(256)) * 8
 DATA_URI = "data:image/png;base64," + base64.b64encode(PNG).decode()
 
 
+# These tests check the ledger and recordings, not the budget: no worst case to hold.
+FREE: dict[str, float] = {}
+
+
 def make(
     tmp_path: Path, transport: httpx.MockTransport, recorder: Recorder | None = None
 ) -> LiveCaller:
@@ -64,7 +68,13 @@ def test_a_recording_has_no_key_no_auth_and_no_raw_image(tmp_path: Path) -> None
     }
     asyncio.run(
         live.post_json(
-            "/chat/completions", body, caller="t", model=SPARK, describe="x", record_as="spark_case"
+            "/chat/completions",
+            body,
+            caller="t",
+            model=SPARK,
+            describe="x",
+            record_as="spark_case",
+            worst_case=FREE,
         )
     )
     path = tmp_path / "recorded" / "spark_case.json"
@@ -84,13 +94,19 @@ def test_a_json_call_replays_through_the_same_caller(tmp_path: Path) -> None:
     body = {"model": SPARK, "messages": [{"role": "user", "content": DATA_URI}]}
     first = asyncio.run(
         make(tmp_path, httpx.MockTransport(chat), rec).post_json(
-            "/chat/completions", body, caller="t", model=SPARK, describe="x", record_as="c"
+            "/chat/completions",
+            body,
+            caller="t",
+            model=SPARK,
+            describe="x",
+            record_as="c",
+            worst_case=FREE,
         )
     )
     replay = ReplayTransport.from_files([tmp_path / "recorded" / "c.json"])
     again = asyncio.run(
         make(tmp_path, replay).post_json(
-            "/chat/completions", body, caller="t", model=SPARK, describe="x"
+            "/chat/completions", body, caller="t", model=SPARK, describe="x", worst_case=FREE
         )
     )
     assert again.body == first.body
@@ -111,11 +127,21 @@ def test_a_stream_replays_event_for_event(tmp_path: Path) -> None:
     )
     body = {"model": SAM, "input": [{"content": [{"type": "input_image", "image_url": DATA_URI}]}]}
     asyncio.run(
-        live.post_sse("/responses", body, caller="t", model=SAM, describe="x", record_as="sam_case")
+        live.post_sse(
+            "/responses",
+            body,
+            caller="t",
+            model=SAM,
+            describe="x",
+            record_as="sam_case",
+            worst_case=FREE,
+        )
     )
     replay = ReplayTransport.from_files([tmp_path / "recorded" / "sam_case.json"])
     again = asyncio.run(
-        make(tmp_path, replay).post_sse("/responses", body, caller="t", model=SAM, describe="x")
+        make(tmp_path, replay).post_sse(
+            "/responses", body, caller="t", model=SAM, describe="x", worst_case=FREE
+        )
     )
     assert again.body == events and again.usage == {"n": 1}
 
@@ -135,7 +161,13 @@ def test_multipart_audio_is_saved_as_a_digest_and_replays(tmp_path: Path) -> Non
     }
     asyncio.run(
         live.post_multipart(
-            "/asr/transcribe", files, caller="t", model="m", describe="x", record_as="voice_case"
+            "/asr/transcribe",
+            files,
+            caller="t",
+            model=RULES.meta.models.voice,
+            describe="x",
+            record_as="voice_case",
+            worst_case=FREE,
         )
     )
     saved = json.loads((tmp_path / "recorded" / "voice_case.json").read_text())
@@ -145,7 +177,12 @@ def test_multipart_audio_is_saved_as_a_digest_and_replays(tmp_path: Path) -> Non
     replay = ReplayTransport.from_files([tmp_path / "recorded" / "voice_case.json"])
     again = asyncio.run(
         make(tmp_path, replay).post_multipart(
-            "/asr/transcribe", files, caller="t", model="m", describe="x"
+            "/asr/transcribe",
+            files,
+            caller="t",
+            model=RULES.meta.models.voice,
+            describe="x",
+            worst_case=FREE,
         )
     )
     assert again.body == {"transcript": "where is the aorta"}
@@ -156,7 +193,12 @@ def test_a_request_with_no_recording_is_refused(tmp_path: Path) -> None:
     with pytest.raises(LiveCallError, match="no recording"):
         asyncio.run(
             make(tmp_path, replay).post_json(
-                "/chat/completions", {"x": 1}, caller="t", model=SPARK, describe="x"
+                "/chat/completions",
+                {"x": 1},
+                caller="t",
+                model=SPARK,
+                describe="x",
+                worst_case=FREE,
             )
         )
 
@@ -170,7 +212,13 @@ def test_a_failed_call_is_not_recorded(tmp_path: Path) -> None:
     with pytest.raises(LiveCallError):
         asyncio.run(
             live.post_json(
-                "/chat/completions", {}, caller="t", model=SPARK, describe="x", record_as="bad"
+                "/chat/completions",
+                {},
+                caller="t",
+                model=SPARK,
+                describe="x",
+                record_as="bad",
+                worst_case=FREE,
             )
         )
     assert not (tmp_path / "recorded" / "bad.json").exists()
@@ -182,13 +230,25 @@ def test_a_recording_never_overwrites_an_existing_one(tmp_path: Path) -> None:
     body = {"messages": ["a"]}
     asyncio.run(
         live.post_json(
-            "/chat/completions", body, caller="t", model=SPARK, describe="x", record_as="once"
+            "/chat/completions",
+            body,
+            caller="t",
+            model=SPARK,
+            describe="x",
+            record_as="once",
+            worst_case=FREE,
         )
     )
     with pytest.raises(FileExistsError):
         asyncio.run(
             live.post_json(
-                "/chat/completions", body, caller="t", model=SPARK, describe="x", record_as="once"
+                "/chat/completions",
+                body,
+                caller="t",
+                model=SPARK,
+                describe="x",
+                record_as="once",
+                worst_case=FREE,
             )
         )
 

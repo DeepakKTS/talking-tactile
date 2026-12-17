@@ -19,6 +19,7 @@ from typing import Any
 from app.config import MetaModels, load_tactile_rules
 from app.meta import sam_adapter
 from app.meta.live import LiveCaller, LiveCallError, LiveResult, spark_units
+from app.meta.live_client import spark_worst_case
 from app.meta.record import Files, Recorder
 from app.paths import FIXTURES_DIR
 from app.pipeline import s2_ground
@@ -36,6 +37,8 @@ def spark_body(models: MetaModels) -> dict[str, Any]:
         "model": models.spark,
         "messages": [{"role": "user", "content": SPARK_PROMPT}],
         "reasoning_effort": "low",
+        # Every Spark call sends an output cap, so it has a worst case (packet/plan.md).
+        "max_completion_tokens": load_tactile_rules().meta.spark_limits.s1_max_completion_tokens,
     }
 
 
@@ -70,14 +73,16 @@ def shape(value: Any, depth: int = 0) -> Any:
 
 
 async def spark_text(live: LiveCaller, models: MetaModels, record: bool) -> LiveResult:
+    body = spark_body(models)
     return await live.post_json(
         "/chat/completions",
-        spark_body(models),
+        body,
         caller=CALLER,
         model=models.spark,
         describe=f"text prompt: {SPARK_PROMPT}",
         units=spark_units,
         record_as="smoke_spark_text" if record else None,
+        worst_case=spark_worst_case(body, load_tactile_rules().meta),
     )
 
 
@@ -92,6 +97,7 @@ async def sam_segment(live: LiveCaller, models: MetaModels, record: bool) -> Liv
         describe=f"fixtures/heart.png 2048x1612, phrase: {SAM_PHRASE}",
         units=lambda _usage: {"images": 1},
         record_as="smoke_sam_heart_left_ventricle" if record else None,
+        worst_case={"images": 1},
     )
 
 
@@ -106,6 +112,7 @@ async def voice_transcribe(live: LiveCaller, models: MetaModels, record: bool) -
         describe=f"fixtures/audio/{CLIP.name}, {seconds:.2f} s, 16 kHz WAV",
         units=lambda _usage: {"audio_seconds": billed},
         record_as="smoke_voice_transcribe" if record else None,
+        worst_case={"audio_seconds": billed},
     )
 
 

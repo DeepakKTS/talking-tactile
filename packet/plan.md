@@ -215,6 +215,10 @@ the record proves which draft the page had loaded when the check was sent.
 
 ### Contract 2: the budget stop
 
+Line numbers in this contract are for the code at `d3fe926`, as written before the
+implementation. The implementation moved some: `LiveCaller._admit` is now at
+`services/api/app/meta/live.py:227-243` and `LiveCaller._done` at `live.py:271-278`.
+
 Tests: [`services/api/tests/test_budget_stop.py`](../services/api/tests/test_budget_stop.py).
 Decision: `TRACKER.html`, Dec 17, 2026, "INFO 7375: budget stop" (Deepak's Phase 2 answer
 "Enforce it (small fix)", refined by his step 5 spec the same day: a worst-case check before
@@ -480,6 +484,21 @@ All 21 in `test_budget_stop.py` fail, and 1 of the 3 in `test_replay_cap.py`:
 - **2 pass today, by design, and carry no mark:** a recording the cap would have cut is not
   served, and a recording made with a cap still needs that cap. Today's replay already
   refuses both; they guard that the new rule stays this narrow.
+
+**Corrections in the implementation commit.** Changes to tests written before it, each because
+the test, not the code, was wrong or had to name the new argument:
+
+- `test_a_call_that_would_pass_the_budget_is_refused_and_nothing_is_sent`: the contract left
+  `SAM_CALL / 10` ($0.00025) in the budget. The voice case's worst case, 2 s of audio, is
+  $0.0001, so the voice call rightly went ahead. The test now leaves a tenth of the voice
+  call's worst case, less than all three. Before the implementation this test failed only at
+  the missing argument, which hid the error.
+- `tests/test_live_ledger.py` and `tests/test_live_record.py` (written before contract 2) pass
+  `worst_case=FREE`, an empty worst case: they check the ledger and recordings, not the budget.
+  The multipart record test used a made-up model id, "m", which the meter cannot price; it now
+  uses the configured voice model.
+- `tests/test_latency_spike.py`: the bake-off's S1 list body now carries the S1 cap, so the
+  expected body is the recording's plus the cap.
 
 **Stated limits (Deepak, Dec 17, 2026).**
 

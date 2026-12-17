@@ -298,6 +298,7 @@ What is wrong or missing:
   - (c) It does not mention cross-site request forgery (F02), DNS rebinding (F24), unlimited uploads (F04), the fix-cap reset (F05), or prompt injection. A question or a teacher's description goes into the Spark prompt (`ask.py:221,255`), and a "figure" answer is spoken as Spark wrote it, up to two sentences.
   - (d) Under "Logs and storage" it omits that uploaded images, published sheets and the job database stay in `data/` with no expiry. Uvicorn's own access log also prints the client address and port.
   - (e) The budget stop is per process (`services/api/app/meta/cost.py:29-32,62-72`). It starts at $0 on every restart and does not read the ledger. "Every call is metered" is true, but $150 is not a hard total.
+    - Note, Dec 17, 2026 (INFO 7375 step 5): fixed in code. The meter starts from the ledger's total, and each live call's worst case is checked before it is sent (`services/api/app/meta/live.py:227-243`, `services/api/app/meta/cost.py:69-88`, `services/api/app/meta/client.py:131`; tests in `services/api/tests/test_budget_stop.py`). The review text above is kept as written.
 
   Fix: add a "Reporting" section and a short "Threat model and known gaps" section. Docs.
 - **F03 again (medium):** `SECURITY.md:89-95` says the forwarded header "cannot be used to claim a fresh address". The app code reads the client-controlled entry. What actually protects the phone path is uvicorn's proxy-header default.
@@ -305,6 +306,7 @@ What is wrong or missing:
 - **F37 (low) A stale or incomplete history scan.** `SECURITY.md:10` says "Every object in the git history (3,279)". There are 4,026 reachable objects now. The scan also skipped unreachable objects, where F01 was found. Fix: rerun the scan, include `git fsck --unreachable`, and update the count and date. Docs.
 - **F38 (low) CI actions are pinned by tag, not SHA.** `.github/workflows/tests.yml:23,31,36` use `@v4` and `@v5`. Permissions are read-only, which limits the risk. Fix: pin by commit SHA once the repo is public. Code.
 - **F39 (low) The budget guard resets on restart** (part of F10e). It is listed apart because it is code. Fix: seed `CostMeter.spent_usd` from `eval/live/ledger.jsonl` at start. Code.
+  - Note, Dec 17, 2026 (INFO 7375 step 5): fixed in code. The meter starts from the ledger's total (`services/api/app/meta/client.py:131`, `services/api/app/meta/live.py` `from_env`), and each live call's worst case is checked before it is sent (`services/api/app/meta/live.py:227-243`). The text above is kept as written.
 
 ## Notes on this review
 
@@ -327,6 +329,7 @@ What is wrong or missing:
 | F08 | medium | 4 Privacy | all 268 commits (author and committer) | A personal university email is on every commit | Use the GitHub noreply email; decide on a mailmap rewrite before publishing | process |
 | F09 | medium | 5 Licenses | fixtures/audio/*.wav; ATTRIBUTION.md:76-94; NOTICE | The macOS `say` voice clips go public although ATTRIBUTION says to replace them first; NOTICE omits them | Replace them with own or openly licensed speech, or list them in NOTICE as under Apple's terms | code and docs |
 | F10 | medium | 6 Security doc | docs/SECURITY.md (whole) | No vulnerability reporting route; no threat model (no auth, CSRF, DNS rebinding, uploads, prompt injection, retention, per-process budget) | Add "Reporting" and "Threat model and known gaps" sections | docs |
+| F10 note | | | | Dec 17, 2026 (INFO 7375 step 5): the per-process budget part is fixed in code, and `docs/SECURITY.md` now describes the budget stop and its limits. The row above is kept as written. | | |
 | F11 | medium | 4 Privacy | APPLICATION.md:13,16 | LinkedIn, university, graduation date, employer and application drafts in the repo | Remove the file or the personal lines, or confirm it is intended | docs |
 | F12 | low | 1 Author | services/api/app/pipeline/s0_ingest.py:151-158,200 | A 20000 x 3 image crashes cv2.resize and gives a 500 | Refuse extreme aspect ratios with a plain message | code |
 | F13 | low | 1 Questions | services/api/app/routes/ask.py:45-48 | A non-UTF-8 JSON body gives a 500 | Catch ValueError and return 422 | code |
@@ -356,3 +359,4 @@ What is wrong or missing:
 | F37 | low | 6 Security doc | docs/SECURITY.md:10,17 | Object count stale (3,279 vs 4,026); the scan skipped unreachable objects | Rerun with fsck --unreachable; update | docs |
 | F38 | low | 6 Supply chain | .github/workflows/tests.yml:23,31,36 | Actions pinned by tag, not commit SHA | Pin by SHA | code |
 | F39 | low | 6 Abuse | services/api/app/meta/cost.py:29-32,62-72 | The $150 budget stop is per process and starts at $0 on restart | Seed the meter from the ledger at start | code |
+| F39 note | | | | Dec 17, 2026 (INFO 7375 step 5): fixed in code. The meter starts from the ledger's total and checks each live call's worst case before it is sent (`services/api/app/meta/live.py:227-243`, `services/api/app/meta/cost.py:69-88`, `services/api/app/meta/client.py:131`; tests in `services/api/tests/test_budget_stop.py`). The row above is kept as written. | | |

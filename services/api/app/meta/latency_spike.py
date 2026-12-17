@@ -29,6 +29,7 @@ import httpx
 from app.config import load_tactile_rules
 from app.meta import s2_bakeoff as bake
 from app.meta.live import LiveCaller, LiveCallError, LiveResult, spark_units
+from app.meta.live_client import spark_worst_case
 from app.meta.record import Recorder
 from app.meta.smoke import CLIP, HEART, voice_files, wav_seconds
 from app.paths import REPO_ROOT
@@ -100,6 +101,7 @@ async def spark(live: LiveCaller, runs: int, record: bool) -> dict[str, Any]:
                 describe=f"fixtures/heart.png 2048x1612, S1 listing, run {i}",
                 units=spark_units,
                 record_as=f"latency_spark_list_{i:02d}" if record else None,
+                worst_case=spark_worst_case(body, load_tactile_rules().meta),
             ),
         )
         if res is not None:
@@ -125,6 +127,7 @@ async def voice(live: LiveCaller, runs: int, record: bool) -> dict[str, Any]:
                 describe=f"fixtures/audio/{CLIP.name}, {seconds:.2f} s, no keywords, run {i}",
                 units=lambda _usage: {"audio_seconds": billed},
                 record_as=f"latency_voice_{i:02d}" if record else None,
+                worst_case={"audio_seconds": billed},
             ),
         )
         if res is not None:

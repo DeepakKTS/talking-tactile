@@ -4,7 +4,9 @@ A recording keeps the request as sent minus anything secret or bulky: no headers
 no auth), the key redacted as a backstop, and every data: URI or binary upload replaced by
 "<data TYPE sha256=... bytes=N>". The response is kept whole: status, content type, and the
 JSON body or the stream's events. ReplayTransport matches a request on method, path and the
-same sanitized body, and serves the saved response through the real LiveCaller code."""
+same sanitized body, and serves the saved response through the real LiveCaller code. One
+exception (packet/plan.md, Contract 2): a request's max_completion_tokens is set aside when the
+recording has none, and that recording is served only if its completion fits under the cap."""
 
 import base64
 import datetime as dt
@@ -168,6 +170,26 @@ def _respond(saved: dict[str, Any]) -> httpx.Response:
     return httpx.Response(saved["status"], json=saved["json"])
 
 
+_CAP = "max_completion_tokens"
+
+
+def _uncapped(recorded: Any, sent: Any, rec: dict[str, Any]) -> Any:
+    """The recorded body as a capped request should see it. A recording made with no output cap
+    (every S1 recording) answers a capped request as if it had sent the same cap, but only when
+    its completion fits under that cap, so a replay never serves an answer the cap would have
+    cut. A recording made with a cap still needs that cap."""
+    if not (isinstance(recorded, dict) and isinstance(sent, dict)):
+        return recorded
+    cap = sent.get(_CAP)
+    if _CAP in recorded or not isinstance(cap, int):
+        return recorded
+    usage = (rec.get("response", {}).get("json") or {}).get("usage") or {}
+    used = usage.get("completion_tokens") if isinstance(usage, dict) else None
+    if not isinstance(used, int) or used > cap:
+        return recorded
+    return {**recorded, _CAP: cap}
+
+
 class ReplayTransport(httpx.MockTransport):
     """Serves recordings. Never reaches the network."""
 
@@ -191,7 +213,7 @@ class ReplayTransport(httpx.MockTransport):
                 if (
                     req["method"] == request.method
                     and request.url.path.endswith(req["path"])
-                    and {k: req.get(k) for k in want} == want
+                    and {k: _uncapped(req.get(k), v, rec) for k, v in want.items()} == want
                 ):
                     return _respond(rec["response"])
         return httpx.Response(

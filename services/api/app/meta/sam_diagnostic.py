@@ -109,6 +109,7 @@ async def one(live: LiveCaller, case: Case, record: bool, out_dir: Path | None) 
         describe=f"fixtures/{case.image.relative_to(FIXTURES_DIR)} {w}x{h}, phrase: {case.phrase}",
         units=lambda _usage: {"images": 1},
         record_as=f"sam_diag_{case.name}" if record else None,
+        worst_case={"images": 1},
     )
     row: dict[str, Any] = {
         "case": case.name,

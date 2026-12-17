@@ -123,3 +123,45 @@ Contract and tests: [`plan.md`](plan.md), "Contract 2". Decision: `TRACKER.html`
   599 from an uncapped recording that fits) and 2 pass by design.
   [`evidence/raw/2026-12-17-step5-contract-tests-unmarked.txt`](evidence/raw/2026-12-17-step5-contract-tests-unmarked.txt);
   [`plan.md`](plan.md), "Contract 2", "Honest limit of these tests before the implementation".
+
+### After the change
+
+Uncommitted on Dec 17, 2026, on top of `1bbfef0`, for Deepak's review. No live call: every run
+below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before and after.
+
+- **All contract tests pass, with no xfail mark left from contract 2.** Fixture or mock
+  output. `make check`: 828 passed, 405 vitest, ruff, format, eslint, mypy (87 files) and tsc
+  clean.
+  [`evidence/raw/2026-12-17-step5-impl-make-check.txt`](evidence/raw/2026-12-17-step5-impl-make-check.txt).
+- **Mock replay still reproduces both evals with the cap sent.** Fixture or mock output. In a
+  fresh copy, `make demo-sheets` and `make eval` exit 0: the part plan reproduced for every
+  public figure, the questions reproduced apart from timings.
+  [`evidence/raw/2026-12-17-step5-impl-fresh-eval.txt`](evidence/raw/2026-12-17-step5-impl-fresh-eval.txt).
+- **The browser checks pass on the mock API.** Fixture or mock output: `plan_e2e`, `fix_e2e`,
+  `ask_e2e` and `explore_e2e` each exit 0.
+  [`evidence/raw/2026-12-17-step5-impl-plan_e2e.txt`](evidence/raw/2026-12-17-step5-impl-plan_e2e.txt),
+  [`fix_e2e`](evidence/raw/2026-12-17-step5-impl-fix_e2e.txt),
+  [`ask_e2e`](evidence/raw/2026-12-17-step5-impl-ask_e2e.txt),
+  [`explore_e2e`](evidence/raw/2026-12-17-step5-impl-explore_e2e.txt).
+- **Doc sweep for "budget" and "spend".** Code inspection, Dec 17, 2026, over `README.md`,
+  `PLAN.md`, `RULES.md`, `CLAUDE.md`, `docs/`, `site/`, `eval/**/README.md` and `packet/`
+  (raw evidence files left out): 80 hits.
+  - Match the code, unchanged: `CLAUDE.md:16` (every call metered), `CLAUDE.md:104`,
+    `docs/DEMO.md:134` and `:193` (the tracker's spend command), `PLAN.md:81` (warns at 70 and
+    90 percent), `docs/submission/WRITEUP.md:76` ($5.42 over 1,037 logged calls).
+  - Another meaning (latency budgets, or "suspended"): `README.md:118`, `RULES.md:28` and
+    `:40`, `site/index.html:187`, `site/assets/sheet.js:81`, `docs/review/TRIAGE.md:30`,
+    `docs/review/JUDGE.md:107`, `:108`, `:204`, `:254`.
+  - Dated review text about spend figures, true when written, unchanged:
+    `docs/review/JUDGE.md:151` and `:200`.
+  - Fixed in this commit: `docs/SECURITY.md:38-43` (rewritten), `packet/REQUIREMENTS-MATRIX.md`
+    rows 20 and 23 (rewritten) and its Phase 2 finding and section 4 (dated notes),
+    `packet/gates.md:14-16` and `packet/action-surface-map.md:30-32` (drafts, rewritten, with
+    the moved `live.py` lines), `docs/review/QA.md` F10, F10e, F39 bullet and F39 row (dated
+    notes), `docs/review/TRIAGE.md` F05 and F39 rows (dated notes).
+  - `packet/plan.md` and `packet/evidence.md` describe the code before and after the change by
+    design; Contract 2 now says its line numbers are for `d3fe926`.
+- **Not checked.** No live call was made, so the budget stop, the output cap and the cut checks
+  have not met the real API. The real API's cut signal is assumed ("length"; [`plan.md`](plan.md),
+  "A response cut at the output cap").
+

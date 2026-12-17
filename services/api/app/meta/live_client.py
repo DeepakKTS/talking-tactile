@@ -29,7 +29,7 @@ from app.config import Meta
 from app.meta import sam_adapter
 from app.meta.client import MetaClient, ObjectMask, SamObject, job_cap
 from app.meta.cost import CostMeter
-from app.meta.live import LiveCaller, MalformedResponseError, spark_units
+from app.meta.live import LiveCaller, MalformedResponseError, OutputCapError, spark_units
 from app.meta.types import (
     LISTING_SCHEMA,
     LOCATE_SCHEMA,
@@ -95,6 +95,46 @@ def spark_body(
             "json_schema": {"name": name, "schema": js, **({"strict": True} if strict else {})},
         },
     }
+
+
+def spark_worst_case(body: dict[str, Any], rules: Meta) -> dict[str, float]:
+    """A Spark call's largest possible price in cost meter units (packet/plan.md, Contract 2):
+    its output cap as output, and as input the request's UTF-8 bytes with each image's data URL
+    emptied, plus meta.spark_limits.image_input_tokens per image. Stated assumption: one token
+    is at least one byte of text. A body with no output cap has no worst case: refused."""
+    cap = body.get("max_completion_tokens")
+    if not isinstance(cap, int) or isinstance(cap, bool):
+        raise ValueError("a Spark request needs max_completion_tokens for its worst case")
+    text_only = json.loads(json.dumps(body))
+    images = 0
+    for message in text_only.get("messages", []):
+        parts = message.get("content")
+        for part in parts if isinstance(parts, list) else []:
+            if isinstance(part, dict) and part.get("type") == "image_url":
+                part["image_url"]["url"] = ""
+                images += 1
+    text_bytes = len(json.dumps(text_only, ensure_ascii=False).encode("utf-8"))
+    return {
+        "input_tokens": float(text_bytes + images * rules.spark_limits.image_input_tokens),
+        "output_tokens": float(cap),
+    }
+
+
+def spark_content(response: Any, body: dict[str, Any], what: str) -> str:
+    """The model's content, after the two cut checks (packet/plan.md, Contract 2): a response
+    that reports finish_reason "length" (assumed from the OpenAI-compatible shape; no recording
+    shows one), or whose completion_tokens reach the cap sent, stopped at the cap. Either is
+    refused, even when its content parses."""
+    cap = int(body["max_completion_tokens"])
+    try:
+        choice = response["choices"][0]
+        usage = response.get("usage") or {}
+        used = usage.get("completion_tokens") if isinstance(usage, dict) else None
+        if choice.get("finish_reason") == "length" or (isinstance(used, int) and used >= cap):
+            raise OutputCapError(str(body.get("model", "Spark")), what, cap)
+        return str(choice["message"]["content"])
+    except (KeyError, IndexError, TypeError, AttributeError) as exc:
+        raise MalformedResponseError(f"{what}: the response has no content") from exc
 
 
 def object_masks(parsed: Any, size: tuple[int, int]) -> list[ObjectMask]:
@@ -229,14 +269,16 @@ class LiveMetaClient:
             describe=f"figure {figure_id[:12]}, {what}",
             units=spark_units,
             record_as=self._name(f"s1_{what}"),
+            worst_case=spark_worst_case(body, self._rules),
         )
-        return dict(json.loads(res.body["choices"][0]["message"]["content"]))
+        return dict(json.loads(spark_content(res.body, body, f"S1 {what}")))
 
     async def understand(
         self, image: RGB, figure_id: str, prompt: Prompt, locate: Prompt, sheet: SheetContext
     ) -> Understanding:
         png = png_bytes(image)
         t = prompt.template
+        cap = {"max_completion_tokens": self._rules.spark_limits.s1_max_completion_tokens}
         listing = await self._spark(
             "list",
             figure_id,
@@ -246,19 +288,23 @@ class LiveMetaClient:
                 t["user"],
                 png,
                 ("FigureUnderstanding", LISTING_SCHEMA),
-            ),
+            )
+            | cap,
         )
         u = Understanding.model_validate(listing)
         u = u.model_copy(update={"parts": u.parts[: self._rules.max_parts]})
         self.cap_calls(job_cap(len(u.parts), self._rules))
         if not u.parts or u.verdict == "describe_only":
             return u
-        body = spark_body(
-            self._models.spark,
-            None,
-            locate_text(locate, u.parts, sheet),
-            png,
-            ("PartPoints", LOCATE_SCHEMA),
+        body = (
+            spark_body(
+                self._models.spark,
+                None,
+                locate_text(locate, u.parts, sheet),
+                png,
+                ("PartPoints", LOCATE_SCHEMA),
+            )
+            | cap
         )
         return merge_located(u, await self._spark("locate", figure_id, body))
 
@@ -274,6 +320,7 @@ class LiveMetaClient:
             describe=f"figure {figure_id[:12]} {w}x{h}, {what or 'phrase'}: {phrase}",
             units=lambda _usage: {"images": 1},
             record_as=self._name(f"{what}_{slug(phrase)}" if what else slug(phrase)),
+            worst_case={"images": 1},
         )
         parsed = await sam_adapter.parse_events(res.body)
         return await asyncio.to_thread(sam_adapter.to_masks, parsed, (h, w), phrase)
@@ -305,6 +352,7 @@ class LiveMetaClient:
             describe=f"figure {figure_id[:12]} {w}x{h}, {len(objects)} objects for {part}{what}",
             units=lambda _usage: {"images": 1},
             record_as=self._name(self._sam_name(kind, part, retry)),
+            worst_case={"images": 1},
         )
         parsed = await sam_adapter.parse_events(res.body)
         # Decoding is pure Python, about 1 s a mask: off the event loop, so the API answers
@@ -336,6 +384,7 @@ class LiveMetaClient:
             describe=f"figure {figure_id[:12]}, question audio, {len(keywords)} keywords",
             units=lambda _usage: {"audio_seconds": float(math.ceil(seconds))},
             record_as=self._name(f"ask_transcribe_{digest}_{'kw' if keywords else 'nokw'}"),
+            worst_case={"audio_seconds": float(math.ceil(seconds))},
         )
         if not isinstance(res.body, dict):
             raise MalformedResponseError("the transcribe response is not a JSON object")
@@ -366,10 +415,12 @@ class LiveMetaClient:
             describe=f"figure {figure_id[:12]}, question of {len(what)} characters",
             units=spark_units,
             record_as=self._name(f"ask_{slug(what)[:40]}_{digest}"),
+            worst_case=spark_worst_case(body, self._rules),
         )
+        text = spark_content(res.body, body, "an answer")
         try:
-            content = json.loads(res.body["choices"][0]["message"]["content"])
-        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            content = json.loads(text)
+        except (TypeError, ValueError) as exc:
             raise MalformedResponseError("the answer has no JSON content") from exc
         if not isinstance(content, dict):
             raise MalformedResponseError("the answer is not a JSON object")

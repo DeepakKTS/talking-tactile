@@ -35,8 +35,12 @@ open internet.
   up to two sentences.
 - Storage: uploaded images, published sheets and the job database stay in `data/` with no
   expiry. Uvicorn's access log prints the client's address.
-- The budget stop counts per process and starts at $0 on each restart; it does not read the
-  ledger (F39).
+- The budget stop checks each live call's worst-case price before it is sent, counting calls
+  still in flight, and refuses a call that could pass the $150 budget. The meter starts from the
+  total in `eval/live/ledger.jsonl`, so a restart does not reset it (F39, fixed Dec 17, 2026).
+  The total is read once at startup: two processes running at once can each spend up to what
+  is left. The ledger is tracked in git, so a live run from any clone starts from the committed
+  total and appends to a tracked file.
 
 ## What was checked
 

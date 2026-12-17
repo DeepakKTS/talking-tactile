@@ -38,6 +38,7 @@ from app.geometry import points as gp
 from app.geometry.layout import part_id_of
 from app.geometry.validate import Violation
 from app.meta.client import MetaClient
+from app.meta.cost import BudgetExceededError
 from app.meta.live import LiveCallCapError, LiveCallError
 from app.meta.mock import MockFixtureMissingError
 from app.models.regions import RegionsFile
@@ -309,6 +310,12 @@ FIX_CAP = (
 )
 
 
+FIX_BUDGET = (
+    "The Meta API budget for this project is used up, so SAM cannot draw an outline now. "
+    "An outline you already previewed can still be accepted: it needs no new call."
+)
+
+
 def _fix_errors(exc: Exception) -> ApiError:
     if isinstance(exc, MockFixtureMissingError):
         return ApiError(
@@ -318,6 +325,8 @@ def _fix_errors(exc: Exception) -> ApiError:
         )
     if isinstance(exc, LiveCallCapError):
         return ApiError(429, "fix_cap", FIX_CAP)
+    if isinstance(exc, BudgetExceededError):
+        return ApiError(429, "budget", FIX_BUDGET)
     return ApiError(502, "sam_failed", "SAM did not answer. Try the click again.", True)
 
 
@@ -383,7 +392,13 @@ class FixMixin:
             mask, outcome = await self.runner.outline_mask(
                 fix.job.figure_id, fix.phrase, points.positive, points.negative, client
             )
-        except (MockFixtureMissingError, LiveCallCapError, LiveCallError, httpx.HTTPError) as exc:
+        except (
+            MockFixtureMissingError,
+            LiveCallCapError,
+            LiveCallError,
+            BudgetExceededError,
+            httpx.HTTPError,
+        ) as exc:
             raise _fix_errors(exc) from exc
         return mask, outcome, (time.perf_counter() - t0) * 1000
 

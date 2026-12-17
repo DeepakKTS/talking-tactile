@@ -54,6 +54,7 @@ key and in mock mode only. Each finding is one of:
 | F03 rate limit reads the client's first `X-Forwarded-For` entry | Fixed (code): RateLimit counts the address uvicorn sets and never reads the header; the test and SECURITY.md say so |
 | F04 uploads have no rate limit | Fixed (code): at most 10 uploads per client per minute, 429 past it (`RateLimit`, `services/api/tests/test_rate_limit.py`). Concurrent pipeline runs are not capped: known gap |
 | F05 fix-call cap starts over per edit version | Rejected: low impact (a teacher on the Mac; the per-process budget stop still applies); known gap in SECURITY.md |
+| F05 note, Dec 17, 2026 | INFO 7375 step 5: the budget stop is no longer per process. It starts from the ledger's total and checks each live call's worst case before it is sent (`services/api/app/meta/live.py:227-243`, `services/api/app/meta/cost.py:69-88`, `services/api/app/meta/client.py:131`; tests in `services/api/tests/test_budget_stop.py`). The fix-call cap reset stays a known gap. The row above is kept as written. |
 | F06 Explore questions do not send the loaded version | Fixed (code): Explore sends the version it loaded; for `latest` the published file says which version it is (`X-Published-Version`); a version 1 question is answered from version 1 while version 2 exists (`services/api/tests/test_api_figures.py`) |
 | F07 saved sheet not used on a 5xx | Fixed (code): Explore uses the saved copy on any answer of 500 or more, as a stopped API gives 502 through the web server; a 404 or 4xx still says so (`apps/web/src/explore/loader.test.ts`). Fixed (docs): README says "offline" means no internet, with the Mac's server up |
 | F08 personal email on every commit | Deepak, Nov 3: no history rewrite; he sets the GitHub noreply address for new commits |
@@ -88,3 +89,4 @@ key and in mock mode only. Each finding is one of:
 | F37 stale object count; unreachable objects skipped | Fixed (docs) |
 | F38 CI actions pinned by tag | Rejected: read-only permissions; after the hackathon |
 | F39 budget stop is per process | Fixed (docs): known gap in SECURITY.md. Rejected for code: the ledger shows $5.31 of $150 |
+| F39 note, Dec 17, 2026 | INFO 7375 step 5: fixed in code. The meter starts from the ledger's total and checks each live call's worst case before it is sent (`services/api/app/meta/live.py:227-243`, `services/api/app/meta/cost.py:69-88`, `services/api/app/meta/client.py:131`; tests in `services/api/tests/test_budget_stop.py`). The row above is kept as written. |

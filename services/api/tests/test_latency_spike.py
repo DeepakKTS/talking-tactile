@@ -33,7 +33,10 @@ def test_percentiles_are_nearest_rank() -> None:
 def test_the_spark_run_sends_the_bakeoffs_s1_listing_request() -> None:
     body = bake.s1_list_body(RULES.meta.models, bake.HEART.read_bytes())
     recorded = json.loads((RECORDED_DIR / "bakeoff_heart_list.json").read_text())
-    assert json.loads(json.dumps(sanitize(body))) == recorded["request"]["json"]
+    # The same request plus the S1 output cap every Spark call now sends (packet/plan.md,
+    # Contract 2); replay sets the cap aside for this uncapped recording.
+    cap = {"max_completion_tokens": RULES.meta.spark_limits.s1_max_completion_tokens}
+    assert json.loads(json.dumps(sanitize(body))) == recorded["request"]["json"] | cap
     assert body["reasoning_effort"] == "medium"
 
 

@@ -1,6 +1,8 @@
-"""The cost meter. Every Meta call is priced here from config/tactile_rules.yaml meta, and a
-call that would pass the budget is refused before it is made. Warns once at each
-configured share of the budget."""
+"""The cost meter. Every Meta call is priced here from config/tactile_rules.yaml meta. Before a
+live call is sent, LiveCaller holds the call's worst-case price on the meter, and the meter
+refuses the call when that is more than what is left of the budget: the budget less what has
+been spent (the ledger's total when the meter was made) and less what calls in flight hold.
+Warns once at each configured share of the budget."""
 
 import logging
 from typing import Literal
@@ -27,9 +29,11 @@ def _need(prices: Prices, field: str) -> float:
 
 
 class CostMeter:
-    def __init__(self, rules: Meta) -> None:
+    def __init__(self, rules: Meta, spent_usd: float = 0.0) -> None:
+        """spent_usd: what was spent before this meter, such as the ledger's total."""
         self._rules = rules
-        self.spent_usd = 0.0
+        self.spent_usd = spent_usd
+        self.held_usd = 0.0  # the worst cases of calls in flight
         self.warnings: list[float] = []
 
     def price(
@@ -58,14 +62,30 @@ class CostMeter:
             usd += audio_seconds * _need(p, "per_audio_hour") / _SECONDS_PER_HOUR
         return usd
 
-    def check(self, model: str, **units: float) -> None:
-        """Refuses a call whose price would take spending past the budget."""
+    @property
+    def left_usd(self) -> float:
+        return self._rules.budget_usd - self.spent_usd - self.held_usd
+
+    def check(self, model: str, **units: float) -> float:
+        """Refuses a call whose price could take spending past the budget; returns the price."""
         usd = self.price(model, **units)  # type: ignore[arg-type]
-        if self.spent_usd + usd > self._rules.budget_usd:
+        left = self.left_usd
+        if self.spent_usd + self.held_usd + usd > self._rules.budget_usd:
             raise BudgetExceededError(
-                f"{model} call of ${usd:.4f} would pass the ${self._rules.budget_usd:g} budget "
-                f"(spent ${self.spent_usd:.2f})"
+                f"A {model} call of up to ${usd:.4f} would pass the "
+                f"${self._rules.budget_usd:g} budget: ${max(left, 0.0):.4f} is left "
+                f"(spent ${self.spent_usd:.4f}, ${self.held_usd:.4f} held by calls in flight)."
             )
+        return usd
+
+    def hold(self, model: str, **units: float) -> float:
+        """Checks a call's worst case and holds it until release; returns the amount held."""
+        usd = self.check(model, **units)
+        self.held_usd += usd
+        return usd
+
+    def release(self, usd: float) -> None:
+        self.held_usd = max(0.0, self.held_usd - usd)
 
     def record(self, model: str, **units: float) -> float:
         usd = self.price(model, **units)  # type: ignore[arg-type]

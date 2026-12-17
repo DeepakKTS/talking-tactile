@@ -59,6 +59,10 @@ meta:                              # Meta Model API use. Prices from the pricing
     per_part: 2
     ceiling: 60
   fix_call_cap: 30                 # live SAM calls a teacher's outline fixes may make per figure and edit version
+  spark_limits:                    # the Spark worst case, checked before each call (packet/plan.md, Contract 2).
+                                   # Empirical bounds from eval/live/ledger.jsonl, not documented limits
+    s1_max_completion_tokens: 25000  # output cap S1 sends: 2x the largest S1 completion, 12,220 (ledger line 293)
+    image_input_tokens: 8000       # input ceiling per image: 2x the largest prompt less text bytes, 3,571 (line 66)
   models:                          # model ids, from the docs (spikes/*.md)
     spark: muse-spark-1.3
     sam: sam-3.1

@@ -27,6 +27,7 @@ from app.config import MetaModels, load_tactile_rules
 from app.meta import sam_adapter
 from app.meta.cost import CostMeter
 from app.meta.live import DEFAULT_BASE, Ledger, LiveCaller, spark_units
+from app.meta.live_client import spark_content, spark_worst_case
 from app.meta.record import ReplayTransport
 from app.meta.sam_diagnostic import checks
 from app.meta.smoke import HEART
@@ -146,6 +147,8 @@ def spark_body(
         "model": models.spark,
         "reasoning_effort": EFFORT,
         "messages": messages,
+        # The S1 cap, like every Spark call (Deepak, Dec 17, 2026; packet/plan.md, Contract 2).
+        "max_completion_tokens": load_tactile_rules().meta.spark_limits.s1_max_completion_tokens,
     }
     if schema is not None:
         name, js = schema
@@ -211,8 +214,9 @@ class Bakeoff:
             model=self.models.spark,
             describe=self._describe(what),
             units=spark_units,
+            worst_case=spark_worst_case(body, load_tactile_rules().meta),
         )
-        content = str(res.body["choices"][0]["message"]["content"])
+        content = spark_content(res.body, body, f"bake-off {what}")
         line = res.ledger_line
         return content, {
             "latency_ms": line["latency_ms"],
@@ -250,6 +254,7 @@ class Bakeoff:
                 model=self.models.sam,
                 describe=self._describe(f"point {point[0]},{point[1]} for {part}"),
                 units=lambda _usage: {"images": 1},
+                worst_case={"images": 1},
             )
             row |= {
                 "point_px": list(point),

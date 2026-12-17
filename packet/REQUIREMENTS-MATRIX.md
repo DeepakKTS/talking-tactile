@@ -17,10 +17,10 @@ Status is strict: **met** only with evidence that a reader can open today; other
 |---|---|---|---|---|
 | Loop: observes, decides, acts, records, stops | Candidate: S2 per-part grounding in `services/api/app/pipeline/s2_points.py` (mask observed, spill check decides, one retry at :227-254, flags recorded). Explore touch loop in `apps/web/src/explore/`. Question path `app/ask.py` | CI | partial | Phase 2: choose one loop, name each of the 5 steps with file:line. Honest framing: the system is mostly a staged pipeline; the S2 loop has a retry cap of 1 |
 | Exits the author designed | S2: retry cap, "no retry: the points are next to its own" (:242), call failure (:246). Pipeline errors `app/figures.py:246,313` | CI | partial | List every exit with file:line and a test for each |
-| A budget | `app/meta/cost.py:62-66` refuses a call past `budget_usd` (150, `config/tactile_rules.yaml:51`). Per-job call ceiling `job_calls` (spark 2, per_part 2, ceiling 60; yaml:57-60), used in `app/meta/client.py:30`. `live_call_cap` 25 (`app/meta/live.py:43`). `fix_call_cap` 30. Question `SessionCap` `app/ask.py:287` | CI | partial | Budget state is per process (`cost.py:32` starts at 0.0 each process). Need tests cited per cap, and the per-process limit stated |
+| A budget | Before Dec 17, 2026 `CostMeter.check` was never called in `app/` (Phase 2 finding), so nothing refused a call. Since step 5: `LiveCaller._admit` holds each live call's worst case on the meter and refuses it past `budget_usd` (150) before it is sent (`app/meta/live.py:227-243`, `app/meta/cost.py:69-88`); the meter starts from the ledger's total (`app/meta/client.py:131`); tests `tests/test_budget_stop.py`, `tests/test_replay_cap.py`. Per-job call ceiling `job_calls` (spark 2, per_part 2, ceiling 60; yaml:57-60), used in `app/meta/client.py:30`. `live_call_cap` 25 (`app/meta/live.py:43`). `fix_call_cap` 30. Question `SessionCap` `app/ask.py:287` | CI | partial | Budget stop enforced and tested (step 5). Still to cite: tests for each call cap. Stated limits: `packet/plan.md`, Contract 2 |
 | Tools with a permission policy enforced in code | Contributor model ids refused (`app/config.py:166-175`). Key only on the backend. `MetaClient` protocol (`app/meta/client.py:46`). Live calls need `LIVE=1`. CrossSiteGuard and rate limits (`docs/SECURITY.md`, `tests/test_cross_site.py`, `tests/test_rate_limit.py`). Per-figure answer schema limits cited ids (`app/ask.py`) | CI | partial | No single table of "component X may call tool Y". Phase 2 decides: write the table from code, or add one enforced table |
 | Memory or state | SQLite jobs and edits (`app/pipeline/db.py`, `edits.py:298-330`), stage cache (`pipeline/cache.py`), locked published versions, `regions.json`, ledger `eval/live/ledger.jsonl`. Not stored: question audio and text (`tests/test_ask_retention.py`) | CI | met (to cite) | file:line and test names in the packet |
-| Stop condition not "the model said done" | Deterministic end at S5; publish refused on rule violations (409) and when no part is checked (EDGE_CASES E6); budget and call caps | CI | met (to cite) | Cite tests for each |
+| Stop condition not "the model said done" | Deterministic end at S5; publish refused on rule violations (409) and when no part is checked (EDGE_CASES E6); the budget stop, enforced before each live call since step 5 (`tests/test_budget_stop.py`), and call caps | CI | met (to cite) | Cite tests for each |
 | Human gate: approve, refuse, defer | Per-part check, merge proposal, publish (`app/pipeline/edits.py`, `apps/web/src/author/Review.tsx`) | CI | partial | Refuse and defer paths need naming (delete? leave unchecked?) |
 | Gate bound to what the approver saw | `annotations()` in `edits.py:162-180` adds a part to `verified` on check, label, describe, merge-into, add. Nothing removes it. A later edit (a merge into it, an add taking its pixels, a neighbor's outline fix), or a pipeline re-run that changes S1/S2 output, keeps the check. Nothing records what the teacher saw (overlay, rules report) with the check. Publish refuses only when *no* part is checked | CI | **missing** | Biggest Control gap (30 pts). Phase 2 probe test, then likely Phase 3: bind each check to a hash of the reviewed geometry, label and description; clear or refuse a stale check |
 | Runs from a fresh clone | `make install`, `MOCK_META=1 make dev`; README quickstart. Clean-clone test done by the hackathon owner Nov 4 (tracker d10-1) | HO (Nov 4, by tracker) | partial | Re-run from a fresh clone this week; record it |
@@ -157,6 +157,8 @@ the cost and logs a warning at 70 and 90 percent (`cost.py` :69-78). `runner.py`
 a stop that does not run. What is enforced: call counts (per job, per run, fix cap 30 at
 `app/figures.py` :302, questions per session `app/ask.py` `SessionCap` :287-299, rate limits).
 
+Note, Dec 17, 2026 (INFO 7375 step 5): fixed in code. Each live call's worst case is held and checked before it is sent (`app/meta/live.py:227-243`, `app/meta/cost.py:69-88`), and the meter starts from the ledger's total (`app/meta/client.py:131`); tests in `tests/test_budget_stop.py`. The finding above is kept as written.
+
 ### 2. Tools and the permission policy
 
 | Policy | Enforced where | Test |
@@ -193,6 +195,8 @@ publish is refused on rule violations (409 `rules_violated`, `tests/test_api_fig
 :712), on an unchecked rules report (409 `rules_unchecked` :730), and when nothing is
 touchable (409 `nothing_touchable`, `app/figures.py` :170-181, test :988); call caps; S2 retry
 cap 1. The dollar budget is not one of them today (see 1).
+
+Note, Dec 17, 2026 (INFO 7375 step 5): the dollar budget is now one of them; see the note under 1.
 
 ### 5. Human gate
 

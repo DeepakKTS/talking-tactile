@@ -6,8 +6,9 @@ were made with no max_completion_tokens. Deepak's decision of Dec 17, 2026: repl
 cap aside when the recording has none, and serves the recording only if its completion fits
 under the cap sent. Otherwise it still answers 599.
 
-The first test fails until the implementation and is marked xfail(strict=True); the other two
-pass today and must keep passing.
+The first test was written before the implementation (commit 1bbfef0) and marked
+xfail(strict=True) there; the implementation commit removed the mark. The other two passed
+before the implementation and must keep passing.
 """
 
 import copy
@@ -15,7 +16,6 @@ import json
 from typing import Any
 
 import httpx
-import pytest
 
 from app.meta.record import NO_RECORDING, ReplayTransport
 from app.paths import RECORDED_DIR
@@ -43,7 +43,6 @@ S1 = recording("plan_heart_s1_list")  # no cap; 1,776 completion tokens (ledger 
 USED = S1["response"]["json"]["usage"]["completion_tokens"]
 
 
-@pytest.mark.xfail(strict=True, reason="contract 2: replay does not set the cap aside yet")
 def test_a_capped_request_replays_an_uncapped_recording_that_fits_under_the_cap() -> None:
     assert "max_completion_tokens" not in S1["request"]["json"]
     res = replay(S1, with_cap(S1, USED))

@@ -33,7 +33,7 @@ from app.geometry.reconcile import Reconciled, ReconciledPart
 from app.geometry.scale import PageFit, fit_to_page
 from app.meta.client import MetaClient, make_client
 from app.meta.cost import BudgetExceededError
-from app.meta.live import Ledger, LiveCallError, MalformedResponseError
+from app.meta.live import Ledger, LiveCallError, MalformedResponseError, OutputCapError
 from app.meta.live_client import SPARK_EFFORT
 from app.meta.mock import MockFixtureMissingError
 from app.meta.record import NO_RECORDING
@@ -123,6 +123,12 @@ def meta_failure(exc: Exception) -> tuple[str, str] | None:
         status is not None and _SERVER_ERRORS <= status < NO_RECORDING
     ):
         return "meta_unreachable", "The Meta API could not be reached. Try again later."
+    if isinstance(exc, OutputCapError):
+        return (
+            "meta_output_cap",
+            f"Muse Spark stopped at its output cap of {exc.cap} tokens, so its answer was cut "
+            "short and was not used. Trying again sends the same request.",
+        )
     if isinstance(exc, MalformedResponseError):
         return "meta_malformed", "The Meta API sent an answer that could not be read. Try again."
     return None
@@ -188,6 +194,8 @@ class Runner:
                 "locate": self.s1_locate.digest,
                 "schema": s1_understand.SCHEMA_DIGEST,
                 "effort": SPARK_EFFORT,
+                # A cap that cuts a plan short changes S1's answer (packet/plan.md, Contract 2).
+                "max_completion_tokens": meta.spark_limits.s1_max_completion_tokens,
                 "max_parts": meta.max_parts,
                 # The locate call plans for the reader and the printed size.
                 "options": options.model_dump(mode="json"),

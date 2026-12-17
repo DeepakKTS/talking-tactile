@@ -17,6 +17,7 @@ from app.meta.record import Recorder
 from app.meta.types import SheetContext, Understanding
 from app.models.image import RGB
 from app.models.mask import BoolImage, Mask
+from app.paths import LEDGER
 from app.prompts import Prompt
 
 ClientMode = Literal["mock", "live"]
@@ -124,7 +125,10 @@ def make_client(mock: bool, rules: Meta) -> MetaClient:
         )
     from app.meta.live_client import LiveMetaClient  # noqa: PLC0415 - it imports this module
 
-    ledger, meter = Ledger(), CostMeter(rules)
+    # One ledger and one meter for every job and question in this process. The meter starts
+    # from what the ledger says was spent, so a restart does not give the budget back.
+    ledger = Ledger(LEDGER)
+    meter = CostMeter(rules, spent_usd=ledger.spent_usd())
     record = os.environ.get(RECORD_ENV) or None
 
     def caller() -> LiveCaller:

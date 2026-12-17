@@ -25,10 +25,14 @@ from app.ask import (
     WavError,
 )
 from app.errors import ApiError
+from app.meta.cost import BudgetExceededError
 from app.meta.live import LiveCallCapError, LiveCallError, MalformedResponseError
 from app.meta.mock import MockFixtureMissingError
 
 router = APIRouter(prefix="/api")
+# Not retryable: the budget does not come back by asking again (packet/plan.md, Contract 2).
+ASK_BUDGET = "The Meta API budget for this project is used up, so questions cannot be answered now."
+
 _CALL_ERRORS = (
     LiveCallError,
     LiveCallCapError,
@@ -80,6 +84,8 @@ async def transcribe(request: Request) -> dict[str, Any]:
         ) from exc
     except QuestionCapError as exc:
         raise ApiError(429, "question_cap", str(exc)) from exc
+    except BudgetExceededError as exc:
+        raise ApiError(429, "budget", ASK_BUDGET) from exc
     except (*_CALL_ERRORS, TimeoutError) as exc:
         raise ApiError(502, "answer_failed", FAILED, True) from exc
     out: dict[str, Any] = heard.model_dump(mode="json")
@@ -98,6 +104,8 @@ async def ask(request: Request) -> dict[str, Any]:
         ) from exc
     except QuestionCapError as exc:
         raise ApiError(429, "question_cap", str(exc)) from exc
+    except BudgetExceededError as exc:
+        raise ApiError(429, "budget", ASK_BUDGET) from exc
     except (*_CALL_ERRORS, TimeoutError) as exc:  # TimeoutError: past DEADLINE_S
         raise ApiError(502, "answer_failed", FAILED, True) from exc
     out: dict[str, Any] = answer.model_dump(mode="json")

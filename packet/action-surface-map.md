@@ -27,9 +27,9 @@ any path, model and caller: there is no permission table yet.
 
 | Must never | Enforced in code |
 |---|---|
-| Make a live Meta call without `LIVE=1` | yes: `services/api/app/meta/live.py:212` |
-| Go past a run's live call cap | yes: `services/api/app/meta/live.py:213-215` |
-| Spend past the $150 budget | no: `CostMeter.check` (`services/api/app/meta/cost.py:61`) is not called before a live call; code change 2 (step 5) is planned |
+| Make a live Meta call without `LIVE=1` | yes: `services/api/app/meta/live.py:235` |
+| Go past a run's live call cap | yes: `services/api/app/meta/live.py:237-240` |
+| Spend past the $150 budget | yes, since code change 2: `services/api/app/meta/live.py:241`, `LiveCaller._admit`; `services/api/app/meta/cost.py:69-88`; the meter starts from the ledger total, `services/api/app/meta/client.py:131`. Stated limits in `packet/plan.md`, Contract 2 |
 | Speak a part's label to a student before the teacher checked that part as it is now | yes, since code change 1: `services/api/app/pipeline/approvals.py`, applied in `services/api/app/render/regions_json.py` |
 | Speak the subject label without approval. Stated limit: "The subject label (for example "Heart") is model-generated, is never shown to the teacher on the review screen, and is spoken without approval." (`services/api/app/render/svg.py:295`; `apps/web/src/author/Review.tsx:253`; [`gates.md`](gates.md)) | not enforced in code |
 | Speak a line label without approval. Stated limit: "Line labels (for example "mitral valve") are model-generated and shown read-only under "For your information". The teacher cannot edit or refuse a line individually. The only refusal is to not publish." (`apps/web/src/author/Review.tsx:398-413` and `:236-248`; [`gates.md`](gates.md)) | not enforced in code |

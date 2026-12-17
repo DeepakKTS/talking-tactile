@@ -3,10 +3,13 @@
 LIVE is read from the process environment only, never from services/api/.env, so the file
 that holds the key cannot turn spending on by itself. The pre-commit hook unsets it.
 
-Every live call goes through LiveCaller. It refuses the real network without LIVE=1, stops
-the run at meta.live_call_cap calls, appends one line per call to eval/live/ledger.jsonl with
-the usage object exactly as the response returned it, prices the call on the cost meter, and
-keeps the key out of every error and ledger line. An injected httpx.MockTransport (tests, and
+Every live call goes through LiveCaller. It refuses the real network without LIVE=1, holds
+the call's worst-case price on the cost meter before sending it and refuses the call when that
+would pass the budget, stops the run at meta.live_call_cap calls, appends one line per call to
+eval/live/ledger.jsonl with the usage object exactly as the response returned it, prices the
+call on the cost meter, and keeps the key out of every error and ledger line. A meter made by
+from_env (and the API's, in app.meta.client) starts from the ledger's total, so a restart does
+not give the budget back. An injected httpx.MockTransport (tests, and
 replay of recorded responses) never reaches the network, so it needs no LIVE=1."""
 
 import datetime as dt
@@ -34,6 +37,8 @@ _TIMEOUT = httpx.Timeout(120.0, connect=10.0)
 
 # Maps a response's usage object to cost meter units, or None when it cannot be priced.
 Units = Callable[[Any], Mapping[str, float] | None]
+# A call's largest possible price, in cost meter units, known before it is sent.
+WorstCase = Mapping[str, float]
 
 
 class LiveDisabledError(Exception):
@@ -50,6 +55,17 @@ class LiveConfigError(Exception):
 
 class MalformedResponseError(Exception):
     """A 200 whose body, or the model output in it, is not the shape the endpoint returns."""
+
+
+class OutputCapError(MalformedResponseError):
+    """A model answer that stopped at the output cap the request sent: cut short, not used."""
+
+    def __init__(self, model: str, what: str, cap: int) -> None:
+        super().__init__(
+            f"{model} stopped at its output cap of {cap} tokens (max_completion_tokens) on "
+            f"{what}; the answer is cut short and was not used."
+        )
+        self.cap = cap
 
 
 class LiveCallError(Exception):
@@ -148,6 +164,10 @@ class Ledger:
             return []
         return [json.loads(x) for x in self.path.read_text(encoding="utf-8").splitlines() if x]
 
+    def spent_usd(self) -> float:
+        """What the calls in this ledger cost in all. A failed call's cost_usd is null: 0."""
+        return sum(float(c) for x in self.read() if isinstance(c := x.get("cost_usd"), int | float))
+
 
 @dataclass(frozen=True)
 class LiveResult:
@@ -190,11 +210,12 @@ class LiveCaller:
         recorder: Recorder | None = None,
     ) -> "LiveCaller":
         env = read_env(env_file)
+        ledger = Ledger(ledger_path)
         return cls(
             key=load_key(env_file),
             base_url=env.get("META_API_BASE") or DEFAULT_BASE,
-            ledger=Ledger(ledger_path),
-            meter=CostMeter(rules),
+            ledger=ledger,
+            meter=CostMeter(rules, spent_usd=ledger.spent_usd()),
             cap=rules.live_call_cap,
             transport=transport,
             recorder=recorder,
@@ -203,7 +224,10 @@ class LiveCaller:
     def redact(self, text: str) -> str:
         return text.replace(self._key, REDACTED) if self._key else text
 
-    def _admit(self, record_as: str | None) -> None:
+    def _admit(self, record_as: str | None, model: str, worst_case: WorstCase) -> float:
+        """Lets a call go ahead, or refuses it. The budget check comes before the call cap,
+        so a refused call does not use the cap. Returns the worst case now held on the meter;
+        the caller releases it when the call ends, however it ends."""
         if record_as is not None:
             if self.recorder is None:
                 raise ValueError("record_as needs a LiveCaller with a recorder")
@@ -214,7 +238,9 @@ class LiveCaller:
             raise LiveCallCapError(
                 f"This run reached its cap of {self.cap} live calls and stopped."
             )
+        held = self.meter.hold(model, **worst_case)
         self.calls += 1
+        return held
 
     def _client(self) -> httpx.AsyncClient:
         return httpx.AsyncClient(
@@ -294,8 +320,24 @@ class LiveCaller:
         describe: str,
         units: Units | None = None,
         record_as: str | None = None,
+        worst_case: WorstCase,
     ) -> LiveResult:
-        self._admit(record_as)
+        held = self._admit(record_as, model, worst_case)
+        try:
+            return await self._post_json(path, body, caller, model, describe, units, record_as)
+        finally:
+            self.meter.release(held)
+
+    async def _post_json(
+        self,
+        path: str,
+        body: Any,
+        caller: str,
+        model: str,
+        describe: str,
+        units: Units | None,
+        record_as: str | None,
+    ) -> LiveResult:
         t0 = time.perf_counter()
         try:
             async with self._client() as http:
@@ -322,9 +364,25 @@ class LiveCaller:
         describe: str,
         units: Units | None = None,
         record_as: str | None = None,
+        worst_case: WorstCase,
     ) -> LiveResult:
         """A streamed Responses call. The result body is the list of events in order."""
-        self._admit(record_as)
+        held = self._admit(record_as, model, worst_case)
+        try:
+            return await self._post_sse(path, body, caller, model, describe, units, record_as)
+        finally:
+            self.meter.release(held)
+
+    async def _post_sse(
+        self,
+        path: str,
+        body: Any,
+        caller: str,
+        model: str,
+        describe: str,
+        units: Units | None,
+        record_as: str | None,
+    ) -> LiveResult:
         t0 = time.perf_counter()
         events: list[Any] = []
         try:
@@ -362,8 +420,26 @@ class LiveCaller:
         describe: str,
         units: Units | None = None,
         record_as: str | None = None,
+        worst_case: WorstCase,
     ) -> LiveResult:
-        self._admit(record_as)
+        held = self._admit(record_as, model, worst_case)
+        try:
+            return await self._post_multipart(
+                path, files, caller, model, describe, units, record_as
+            )
+        finally:
+            self.meter.release(held)
+
+    async def _post_multipart(
+        self,
+        path: str,
+        files: Files,
+        caller: str,
+        model: str,
+        describe: str,
+        units: Units | None,
+        record_as: str | None,
+    ) -> LiveResult:
         t0 = time.perf_counter()
         try:
             async with self._client() as http:
