@@ -513,3 +513,116 @@ the test, not the code, was wrong or had to name the new argument:
 or a ledger edited or deleted by hand. A call whose actual price comes
 out above its worst case is still recorded at its actual price; the next call then sees less
 room. Spending outside this repo's code, such as a request made by hand with the key.
+
+### Contract 3: the permission allowlist
+
+Tests: [`services/api/tests/test_allowlist.py`](../services/api/tests/test_allowlist.py).
+Decisions: `TRACKER.html`, Dec 17, 2026: one module of allowed (caller, model id, endpoint)
+pairs enforced at the Meta client choke point, the Contributor refusal kept, a test that every
+call site goes through it (Deepak's Phase 1 answer); the four dev tools are named dev rows and
+anything not in the table is refused (Phase 2); the table refuses ask plus SAM, with no
+narrower interface (Phase 2). Line numbers are for the code at `a0fc964`.
+
+**Why.** Today any code holding a `LiveCaller` can send any model to any endpoint under any
+caller name. `LiveCaller._admit` (`services/api/app/meta/live.py:227-243`) checks the
+recorder, `LIVE=1`, the call cap and the budget, never what is called. The only model rule is
+the Contributor refusal in config (`services/api/app/config.py:166-175`).
+
+**The table.** `services/api/app/meta/permissions.py` holds one table, `ALLOWED`. Each row is
+a caller name, a model role (`spark`, `sam` or `voice`, resolved to its id from
+`meta.models` in `config/tactile_rules.yaml`), an endpoint relative to the API base, and
+whether it is a product or a dev row:
+
+| Caller | Model | Endpoint | Kind | Call site |
+|---|---|---|---|---|
+| `s1` | spark | `/chat/completions` | product | S1 list and locate (`live_client.py:267`) |
+| `s2` | sam | `/responses` | product | S2 parts, the subject, a part added by name (`live_client.py:318`, `:350`) |
+| `fix` | sam | `/responses` | product | Fix outline (`live_client.py:350`, `kind="fix"` from `runner.py:546-548`) |
+| `ask` | spark | `/chat/completions` | product | an answer (`live_client.py:412`) |
+| `ask` | voice | `/asr/transcribe` | product | a spoken question (`live_client.py:382`) |
+| `smoke` | spark, sam, voice | each model's endpoint | dev | `app/meta/smoke.py` |
+| `latency_spike` | spark, voice | `/chat/completions`, `/asr/transcribe` | dev | `app/meta/latency_spike.py` |
+| `s2_bakeoff` | spark, sam | `/chat/completions`, `/responses` | dev | `app/meta/s2_bakeoff.py` |
+| `sam_diagnostic` | sam | `/responses` | dev | `app/meta/sam_diagnostic.py` |
+
+Not in the table, so refused: `ask` with sam (Deepak, Phase 2), any other caller name, any
+other model id (a Contributor id among them), any other endpoint.
+
+**Rule.** `LiveCaller._admit` checks the table first: before the recorder check, `LIVE=1`,
+the call cap and the budget, and before anything is sent. A call whose (caller, model id,
+endpoint) is not a row raises `PermissionRefusedError`, a class of its own, naming the three.
+Nothing is sent, no ledger line is written, the call cap is not used and nothing is held on
+the meter.
+`LiveCaller` takes the model ids from config by default (a test may pass its own
+`MetaModels`). A model id holding "contributor" is refused with the Contributor reason, on
+top of the config refusal, which stays as it is.
+
+**Replay.** Mock mode replays through a `LiveCaller` on a `ReplayTransport`
+(`services/api/app/meta/mock.py:92-100`), so the same table applies offline: a refused pair is
+refused in mock mode before the transport is asked.
+
+**One way in.** A static test reads every module under `services/api/app/` (Python's `ast`,
+no import) and fails when:
+
+- a call to `post_json`, `post_sse` or `post_multipart` is outside `app/meta/live.py`,
+  `app/meta/live_client.py` and the four dev tools;
+- `LiveCaller` is imported outside `live_client.py`, `client.py` (makes the API's client),
+  `mock.py` (replay), `cache_check.py` (a dev check through `LiveMetaClient`) and the four
+  dev tools;
+- the Meta API host, `api.meta.ai`, appears outside `app/meta/live.py`.
+
+**The log line.** A refusal writes one log line, on the logger `app.meta.permissions`,
+naming the caller, the model id and the endpoint. It holds no key, no headers and no request
+body.
+
+**A refusal in the product.** No product call site sends an unlisted pair, and a test shows
+it. A refusal would be a code error, so it keeps the code-error paths (Deepak, Dec 17, 2026):
+
+- A job fails as `stage_failed` at its stage. The job's error message (`error_message`, from
+  `jobs.fail` at `services/api/app/pipeline/runner.py:320`) holds the same detail as the log
+  line: the caller, the model id and the endpoint.
+- A request gets the server's 500 (`services/api/app/errors.py:71-74`). Its body says only
+  that the request failed: code `internal`, message "Something went wrong.". It does not name
+  the caller, the model or the endpoint.
+- `PermissionRefusedError` is not a subclass of any Meta call error, so no route maps it to a
+  Meta answer (for example `answer_failed` in `services/api/app/routes/ask.py:89`).
+
+**Tests (24 cases).** In [`services/api/tests/test_allowlist.py`](../services/api/tests/test_allowlist.py).
+
+- In the contract commit, marked `xfail(strict=True)` (9): the table is exactly the rows
+  above; each kind of unlisted call (unknown caller, wrong model, wrong endpoint, a
+  Contributor id) is refused with nothing sent, no ledger line, the call cap unused and
+  nothing held, before the budget check, with no budget left (4); ask with SAM is refused; a
+  refused pair is refused in mock replay; a refused call fails its job as `stage_failed` with
+  the caller, model id and endpoint in the job's error message; a refused call in a question
+  request is a 500 whose body is exactly the generic one. Each refusal test asserts the
+  exception type, `PermissionRefusedError`, and exactly one log line from
+  `app.meta.permissions` naming the three; and that no captured log holds the test key,
+  "Bearer", "Authorization" or a marker string sent in every request body.
+- In the implementation commit, unmarked (15), because they pass on the code at `a0fc964`:
+  every row goes ahead (13), every product call site sends a listed pair (1), and one way in,
+  the static test (1). They pass there because the code already makes only these calls from
+  only these modules. They guard the implementation against refusing a listed call, and the
+  code against a new way in.
+- The existing `tests/test_config.py::test_a_contributor_model_is_refused` (:219) covers the
+  config refusal and stays.
+
+**Honest limit of these tests before the implementation.** Run on Dec 17, 2026 on the code at
+`a0fc964` with every mark taken off
+([`evidence/raw/2026-12-17-step6-contract-tests-unmarked.txt`](evidence/raw/2026-12-17-step6-contract-tests-unmarked.txt)):
+9 failed, 15 passed.
+
+- **1 fails at the missing interface:** the table test stops at `ImportError` (no
+  `app.meta.permissions`).
+- **8 fail on behavior:** with no budget left, the unknown caller is refused by the budget
+  (`BudgetExceededError`), not the table; the wrong model and the wrong endpoint fail when the
+  meter cannot price the worst case for that model (`ValueError`, no output price for SAM, no
+  image price for Spark); the Contributor id fails as an unpriced model (`KeyError`); ask with
+  SAM is sent (`DID NOT RAISE`); the mock replay asks the transport, which answers 599; the
+  job's call is sent, so its error message names none of the three; and the question
+  request's call is sent (1 request, where 0 is required). Each of the first four stops before
+  sending, but for a reason other than the table, so the table's own check must come before
+  the meter.
+- **What already holds there:** the request test's 500 and its generic body pass at
+  `a0fc964` (any unexpected error gets them); that test fails only on the request being sent
+  and on the missing log line.

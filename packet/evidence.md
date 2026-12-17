@@ -165,3 +165,22 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
   have not met the real API. The real API's cut signal is assumed ("length"; [`plan.md`](plan.md),
   "A response cut at the output cap").
 
+## Code change 3: the permission allowlist
+
+Contract and tests: [`plan.md`](plan.md), "Contract 3". Decisions: `TRACKER.html`, Dec 17,
+2026 (Deepak's Phase 1 and Phase 2 answers on the allowlist).
+
+### Before the change
+
+- **Nothing checks what a live call is.** Code inspection, Dec 17, 2026, at `a0fc964`:
+  `LiveCaller._admit` (`services/api/app/meta/live.py:227-243`) checks the recorder, `LIVE=1`,
+  the call cap and the budget, never the caller, the model or the endpoint. The only model rule
+  is the Contributor refusal in config (`services/api/app/config.py:166-175`).
+- **The code already keeps to the planned table.** Fixture or mock output: every product call
+  site sends one of the five product pairs, every row goes ahead, and live calls happen only in
+  `live_client.py` and the four dev tools (15 tests pass at `a0fc964`).
+- **The contract tests before the implementation.** Fixture or mock output: 9 of 24 fail at
+  `a0fc964`, 1 at the missing interface and 8 on behavior. The 500 and its generic body
+  already hold there; the request is still sent.
+  [`evidence/raw/2026-12-17-step6-contract-tests-unmarked.txt`](evidence/raw/2026-12-17-step6-contract-tests-unmarked.txt).
+
