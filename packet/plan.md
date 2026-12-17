@@ -212,3 +212,285 @@ check it; the test that lists a published version's files gains `approvals.json`
 **Not covered.** The check binds a part to its fingerprint, not to the teacher's identity:
 there are no accounts (`PLAN.md` section 10). Nothing proves a person looked at the screen;
 the record proves which draft the page had loaded when the check was sent.
+
+### Contract 2: the budget stop
+
+Tests: [`services/api/tests/test_budget_stop.py`](../services/api/tests/test_budget_stop.py).
+Decision: `TRACKER.html`, Dec 17, 2026, "INFO 7375: budget stop" (Deepak's Phase 2 answer
+"Enforce it (small fix)", refined by his step 5 spec the same day: a worst-case check before
+every live call; and by his answer of the same day that the meter starts from the ledger's
+total, so a restart does not reset the budget).
+
+**Why.** Found in Phase 2 (Dec 17, 2026, code inspection): `CostMeter.check()`
+(`services/api/app/meta/cost.py:61`) is never called in `app/`; only the unit test
+`tests/test_meta.py:116` calls it. A live call records its cost after the response
+(`LiveCaller._done`, `services/api/app/meta/live.py:245-249`), so nothing stops a call before
+it is sent. The cost module's docstring (`cost.py:1-3`) and `docs/SECURITY.md:38` describe a
+budget stop that does not run.
+
+**Inputs.** `LiveCaller.post_json`, `post_sse` and `post_multipart` gain a required
+keyword-only argument `worst_case`: the call's largest possible price in cost meter units
+(`input_tokens`, `cached_tokens`, `output_tokens`, `images`, `audio_seconds`). Required, so no
+call site can leave it out.
+
+**Rule.** In `LiveCaller._admit`, before the call counts against the run's cap and before
+anything is sent, the meter prices `worst_case` for the model and refuses the call when that
+price is more than what is left: the budget (`meta.budget_usd`, 150, in
+`config/tactile_rules.yaml`) less what this process has spent, less the worst cases of calls
+still in flight. A call that goes ahead holds its worst case until it ends. Then the hold is
+released and the actual price is recorded from the usage, as today. A call that ends in an
+error answer, a broken connection or a malformed body releases its hold and records nothing,
+as today.
+
+**Worst case for each call site.**
+
+| Call site | Worst case | Exact? |
+|---|---|---|
+| S2 and Fix outline, `sam-3.1` | `images: 1` | yes: one image a call, priced per image |
+| Spoken question, `muse-voice-transcribe-1.0` | `audio_seconds`: the clip's length rounded up, as the units function prices it | yes: known before the call |
+| S1 list and locate, and answers, `muse-spark-1.3` | output: the call's `max_completion_tokens`; input: the request's text bytes plus a ceiling per image (below) | a bound, on the stated assumption |
+
+**The Spark worst case.** Decided by Deepak on Dec 17, 2026 (AskUserQuestion, "Cap S1
+output"). Why a cap is needed: the answer call already sends `max_completion_tokens` 2000
+(`ASK_MAX_TOKENS`, `services/api/app/meta/live_client.py:55`), but the S1 list and locate calls
+send none (`live_client.py:243-249` and `:256-262`), so their output has no bound the code
+knows.
+
+**No documented maximum.** Searched on Dec 17, 2026: every tracked text file (docs, spikes, the
+Meta client, the recorded requests and responses) for a maximum output or completion token
+count, a context window or a token limit for `muse-spark-1.3`. None exists. The Spark docs read
+on Oct 24, 2026 give only team rate limits: "Limits: 3,000 RPM and 4M TPM per team"
+(`spikes/muse-spark.md:23`). The only output caps in the repo are the ones this code sends
+(`live_client.py:55`; `eval/qa/VOICE.md:93` and `:104`). So the worst case cannot be a
+documented maximum times the output price, and the cap stays.
+
+- Every Spark call sends `max_completion_tokens`: the S1 list and locate calls send
+  `meta.spark_limits.s1_max_completion_tokens`, and the answer keeps `ASK_MAX_TOKENS`.
+- `spark_worst_case(body, rules)` in `services/api/app/meta/live_client.py` gives the units:
+  `output_tokens` is the body's `max_completion_tokens`; `input_tokens` is the UTF-8 length of
+  `json.dumps(body, ensure_ascii=False)` with each image's data URL emptied, plus
+  `meta.spark_limits.image_input_tokens` for each image. A body with no
+  `max_completion_tokens` is refused (`ValueError`), not guessed.
+- The cap joins S1's cache key, because a cap that cuts a plan short changes S1's answer.
+- **Assumption, stated:** one token is at least one byte of text, so the request's bytes bound
+  its text tokens. The image ceiling is an empirical bound from the ledger, not a documented
+  limit.
+
+**The numbers: empirical bounds from the ledger, not documented limits.** Approved by Deepak
+on Dec 17, 2026 (AskUserQuestion, "25,000" and "8,000"; `TRACKER.html` revs 517 and 518). They
+go into `config/tactile_rules.yaml` in the implementation commit. Derived on Dec 17, 2026 from
+`eval/live/ledger.jsonl` and `fixtures/recorded/` by the script in
+[`evidence/raw/2026-12-17-step5-ledger-bounds.txt`](evidence/raw/2026-12-17-step5-ledger-bounds.txt)
+(no call made). Ledger line numbers count from 1.
+
+Largest completion for each Spark call type (status 200, cache miss):
+
+| Caller | Calls | Largest completion (tokens) | Ledger line |
+|---|---|---|---|
+| `ask` (answers) | 489 | 1,876 | 731 |
+| `s1`, list | 8 | 2,633 | 292 |
+| `s1`, locate | 8 | 12,220 | 293 |
+| `latency_spike` (the S1 list request, Oct 29) | 10 | 2,498 | 70 |
+| `s2_armav2` (an S2 Arm A v2 test tool; deleted in `6460df6`) | 7 | 7,915 | 107 |
+| `s2_bakeoff`, list (`s2_bakeoff.py` today) | 3 | 3,120 | 36 |
+| `s2_bakeoff`, points (`s2_bakeoff.py` today) | 3 | 1,789 | 37 |
+| `s2_bakeoff`, name_regions (Arm B; its code deleted in `6460df6`) | 3 | 21,052 | 66 |
+| `smoke` | 2 | 384 | 1 |
+
+- `s1_max_completion_tokens`: **25,000**, at least 2× the largest S1 completion
+  (12,220, line 293: the flower's locate call of Oct 30, 2026, also the costliest S1 call at
+  $0.0566). It exceeds no known model limit: none is documented (above), and the only known
+  limit is 4M tokens a minute per team. The calls the code can still make are all far under
+  it: the bake-off tool today makes only list and points calls (largest 3,120, line 36). The
+  21,052 of line 66 came from Arm B's naming call, whose code was deleted in commit
+  `6460df6`; `s2_bakeoff.py:295-296` says it "is recorded there too
+  and never asked for now". 25,000 covers it, but not by 2×. The bake-off tool sends this same
+  cap (Deepak, Dec 17, 2026, AskUserQuestion, "S1 cap 25,000"; `TRACKER.html` rev 519). His
+  first answer, an own cap of 43,000, rested on my wrong statement that the tool still makes
+  the 21,052-token call; he answered again once I corrected it.
+- `image_input_tokens`: for each recorded Spark call with an image, prompt tokens minus the
+  request's text bytes (counted as above), per image. 110 recordings in `fixtures/recorded/`
+  hold a request body with an image; the ledger lines hold no body, so only these can be
+  counted. Largest: 3,571 (line 66, `bakeoff_japan_regions_name_regions.json`, Arm B's deleted
+  naming call, 2 images, 8,300 prompt tokens, 1,158 text bytes). Largest from a product call, S1 or an answer: 2,824 (line
+  310, `plan_japan_s1_list.json`). Ceiling **8,000**, at least 2× 3,571 (7,142). 74
+  of the 110 come out at or below zero, so their text bytes alone exceed the whole prompt:
+  all 73 answer recordings and the flower's locate call (line 293). Every figure is sent at
+  2048 px on its longest side (`services/api/app/pipeline/s0_ingest.py:224`,
+  `config/tactile_rules.yaml:40`), the size these calls used.
+- At these numbers an S1 list call's worst case is 1,545 + 8,000 input tokens and 25,000 output
+  tokens: $0.118, about twice the costliest S1 call in the ledger.
+
+**Mock replay and the cap.** Mock mode finds a recorded answer by the
+request, not by the cache key. `ReplayTransport._handle`
+(`services/api/app/meta/record.py:182`) matches on method, path and the sanitized request body
+(`:194`), and otherwise answers HTTP 599 "no recording" (`:198`). The mock wires it in at
+`services/api/app/meta/mock.py:100-103`. None of the 12 S1 recordings holds
+`max_completion_tokens`; only the `qa7_ask_*` answer recordings do. Proof, Dec 17, 2026
+([`evidence/raw/2026-12-17-step5-replay-proof.txt`](evidence/raw/2026-12-17-step5-replay-proof.txt)):
+in a scratch copy with only the cap (25,000) added to both S1 requests and to S1's cache key,
+`make demo-sheets` stopped at S1 with HTTP 599 on both eval figures, and `make eval` failed
+(the plan eval got 599 on each of the 4 public figures; the question eval did not run, with no
+published sheet). The unchanged copy passed both. So the cap as specified breaks mock mode, the
+replay tests that run S1, and `make eval`. The dev tools that call Spark
+(`services/api/app/meta/smoke.py:73`, `latency_spike.py:95`, `s2_bakeoff.py:207`) send no cap
+either, and need a worst case once it is required.
+
+Decided by Deepak on Dec 17, 2026 (AskUserQuestion, "Replay skips the cap";
+`TRACKER.html` rev 516):
+
+- When a request carries `max_completion_tokens` and a recording's body has none,
+  `ReplayTransport` compares the bodies without the cap. It serves that recording only if the
+  recording's `usage.completion_tokens` is at most the cap sent, so a replay never returns an
+  answer the cap would have cut. Otherwise it answers 599, as now.
+- A recording made with a cap (the `qa7_ask_*` answers, 2000) still needs that same cap.
+- Every other part of the body must still match exactly.
+- The recordings and the committed eval results stay as they are. The recorded S1 answers were
+  made with no cap; each is served under the cap only because it fits (the largest, 12,220, is
+  under 25,000).
+- The dev tools that call Spark (`smoke.py`, `latency_spike.py`, `s2_bakeoff.py`) send the S1
+  cap and pass `spark_worst_case` of their body, like the product calls; their recordings
+  replay under the same rule.
+- Tests: [`services/api/tests/test_replay_cap.py`](../services/api/tests/test_replay_cap.py),
+  3 tests. The existing replay tests and `make eval` then check the S1 recordings end to end
+  with the cap sent.
+
+**Refusals.**
+
+| Where | Answer |
+|---|---|
+| `LiveCaller` | `BudgetExceededError`, naming the model, the call's worst case in USD, what is left and the budget. Nothing is sent, no ledger line, the call cap is not used |
+| A pipeline job | job error code `budget` (`services/api/app/pipeline/runner.py:105`, unchanged) |
+| `POST /api/ask` | 429 `budget`, not retryable, with a sentence that says the budget is used up |
+| Fix outline preview | 429 `budget`, not retryable |
+
+**A response cut at the output cap.** Added at Deepak's request in his step 5 review (Dec 17,
+2026). The cap counts reasoning tokens too ("counting both visible output and reasoning
+tokens", `eval/qa/VOICE.md:95-96`), and a live cap of 400 cut 3 of 12 answers (`VOICE.md:93`).
+
+- **Today (code inspection, Dec 17, 2026).** No code in `services/api/app/` or its tests reads
+  `finish_reason`. A cut S1 response whose content still parses is used as if whole
+  (`live_client.py:224-234` parses the content and nothing else). A cut that does not parse
+  fails as `stage_failed` with a JSON decode error. A cut answer that parses is returned and
+  spoken (`live_client.py:370-376`). No recorded response in `fixtures/recorded/` reports
+  `finish_reason` "length", so the tests below use real recorded responses edited to report
+  the cut: fixture output, not a live cut.
+- **What a normal completion reports.** Every recorded Spark response, 111 choices in
+  `fixtures/recorded/`, has `"finish_reason": "stop"` (for example
+  `fixtures/recorded/plan_heart_s1_list.json:112`); the smoke spike saw the same
+  (`spikes/muse-spark.md:46`, "`finish_reason: stop`").
+- **The cut value is assumed.** No recording and no document in the repo shows what a cut
+  response reports. The three live answers that a 400-token cap cut were not recorded
+  (`eval/qa/VOICE.md:86`, "Not recorded"). "length" is assumed from the OpenAI-compatible
+  shape the docs describe (`spikes/muse-spark.md:46`), not quoted. The sign-off lists "real
+  API cut signal" as Not checked.
+- **Rule: two triggers, either one is a cut.** `LiveMetaClient` checks before reading the
+  content, for the S1 list and locate calls and the answer: (1) `choices[0].finish_reason` is
+  "length"; (2) `usage.completion_tokens` is at least the `max_completion_tokens` the request
+  sent, whatever reason the response reports. Either raises `OutputCapError`, a
+  `MalformedResponseError` in `services/api/app/meta/live.py`, naming the model, the call and
+  the cap it sent. This holds even when the content parses. The second trigger does not
+  depend on the assumed value.
+- **Cost.** The ledger line and the meter are already written with the real cost by
+  `LiveCaller._done` (`live.py:245-249`) before the client reads the body. Unchanged.
+- **A pipeline job.** `meta_failure` (`services/api/app/pipeline/runner.py:114`) maps
+  `OutputCapError` to `meta_output_cap`, checked before `meta_malformed`, with a sentence that
+  says Muse Spark stopped at its output cap and its answer was cut short. Not retryable: it is
+  not added to `_RETRYABLE_JOB_ERRORS` (`services/api/app/figures.py:86`), because the same
+  request would most likely stop at the cap again. The stage fails before its output is
+  stored, so nothing is cached and the next job calls again.
+- **A question.** `OutputCapError` is a `MalformedResponseError`, so `/api/ask` answers 502
+  `answer_failed`, as for any unreadable reply (`services/api/app/routes/ask.py:83-84`).
+  Unchanged.
+
+**The budget across runs (Deepak's step 5 answer, Dec 17, 2026).** Every live call appends one
+line with its cost to `eval/live/ledger.jsonl` (`services/api/app/meta/live.py:6-8`; the path,
+`services/api/app/paths.py:14`; `Ledger.append`, `live.py:125-128`; `LiveCaller._done`,
+`live.py:245-249`). The API process does too: `make_client` gives every caller one shared
+`Ledger()` and one `CostMeter` (`services/api/app/meta/client.py:127-132`). So the meter starts
+from that file's total spend, not from $0:
+
+- `LiveCaller.from_env` and `make_client` build the meter from the ledger they append to: the
+  sum of `cost_usd` over its lines. A failed call's `cost_usd` is null and counts 0.
+- `make_client` names the ledger path as `LEDGER`, imported from `app.paths` into
+  `client.py`, so a test can point it at a temporary file.
+- Mock replay keeps its own empty ledger and its own meter (`mock.py:91`, `:98`): mock calls
+  are free.
+- The ledger's total on Dec 17, 2026: $5.42 ($5.416195) over 1,038 lines, one a cache hit, the
+  last on Nov 4, 2026 (computed in this session). The ledger is committed, so a fresh clone
+  starts from that total.
+
+**Docs to correct in the implementation commit.** Each says a budget stop exists or runs:
+`services/api/app/meta/cost.py:1-3`; `docs/SECURITY.md:38`; `packet/REQUIREMENTS-MATRIX.md:20`
+and `:23`; and two review records, `docs/review/QA.md:300` and `:358`, and
+`docs/review/TRIAGE.md:56` and `:90`. The review records are dated history: each line gets a
+dated note under it and the review text stays as written (Deepak, Dec 17, 2026,
+AskUserQuestion, "Dated note").
+
+**Added beyond the spec, kept by Deepak (Dec 17, 2026, AskUserQuestion, "Keep it").** Calls in
+flight hold their worst case. Jobs,
+questions and Fix outline can run at the same time in one process, and without the hold two
+calls could each pass the check and together pass the budget.
+`test_calls_in_flight_count_against_the_budget` and
+`test_a_failed_call_gives_back_its_share_of_the_budget` cover it.
+
+**Tests (24).** 21 in [`services/api/tests/test_budget_stop.py`](../services/api/tests/test_budget_stop.py),
+on `LiveCaller` with a mock transport that counts requests: every live call method requires
+`worst_case`; a call over the remaining budget is refused with nothing sent, no ledger line
+and the call cap unused, once for each method (3); a call under it goes ahead, once for each
+method (3); the refusal names the model, the worst case, what is left and the budget; calls in
+flight count; a failed call gives back its hold. Through the API: a question past the budget
+and a Fix outline past the budget each get 429 `budget`. For Spark: the worst case is the
+output cap plus the input bound, and a body with no cap is refused; every Spark call sends its
+cap and passes `spark_worst_case` of its body; S1's cache key holds the cap. From the ledger: a
+new `LiveCaller` from a ledger whose total is near the budget starts from that total and
+refuses a call, with nothing sent and nothing appended; the client `make_client` builds for the
+API starts from the ledger it writes to. A response cut at the cap: an S1 job whose list call
+is cut fails at S1 with `meta_output_cap`, caches nothing (a second job calls again) and
+leaves each call's full price in the ledger, once with content that parses and once with
+content cut mid-string (2); an answer cut at the cap raises `OutputCapError` even though its
+content parses, and the ledger keeps its full price (1); a recorded response edited only in its
+usage, with completion tokens equal to the cap and its recorded "stop" kept, still raises
+`OutputCapError` and an S1 job on it caches nothing (1). 3 in
+[`services/api/tests/test_replay_cap.py`](../services/api/tests/test_replay_cap.py): a capped
+request replays an uncapped recording whose completion fits under the cap; a recording the cap
+would have cut is not served; a recording made with a cap still needs that cap.
+
+**Honest limit of these tests before the implementation.** Run on Dec 17, 2026 with the xfail
+mark taken off, on the code at `d3fe926`
+([`evidence/raw/2026-12-17-step5-contract-tests-unmarked.txt`](evidence/raw/2026-12-17-step5-contract-tests-unmarked.txt)).
+All 21 in `test_budget_stop.py` fail, and 1 of the 3 in `test_replay_cap.py`:
+
+- **9 fail on behavior:** the question route and the Fix outline route do not catch
+  `BudgetExceededError`, so it reaches the server as an unhandled error, not a 429; S1's cache
+  key has no `max_completion_tokens` (`KeyError`); and both ledger tests find a meter that
+  starts at $0 (`assert 0.0 == 149.99975`). Of the three cut tests, the S1 job with a cut that
+  parses goes on to the locate call (`meta_unreachable` from the test's 500, not
+  `meta_output_cap`); the S1 job with a cut mid-string fails as `stage_failed` with a JSON
+  decode error; the cut answer is returned (`DID NOT RAISE`); and the usage-only cut is
+  accepted, so the call goes on to locate and gets the test's 500 (`LiveCallError`, not
+  `OutputCapError`).
+- **12 fail at the missing interface:** the signature test finds no `worst_case`; 9 stop at
+  `TypeError: ... got an unexpected keyword argument 'worst_case'`; 2 stop at `ImportError:
+  cannot import name 'spark_worst_case'`. That shows the
+  interface is missing, not the behavior; the Phase 2 inspection above is the evidence for the
+  behavior.
+- **1 fails on behavior in `test_replay_cap.py`:** a capped request gets 599 from an uncapped
+  recording that fits (`assert 599 == 200`). It carries `xfail(strict=True)`.
+- **2 pass today, by design, and carry no mark:** a recording the cap would have cut is not
+  served, and a recording made with a cap still needs that cap. Today's replay already
+  refuses both; they guard that the new rule stays this narrow.
+
+**Stated limits (Deepak, Dec 17, 2026).**
+
+- A figure that always needs more than 25,000 completion tokens at S1 cannot be processed. The
+  teacher gets `meta_output_cap`, not a sheet.
+- The meter reads the ledger total at startup. Two processes running at once can each spend up
+  to the remaining budget.
+- `eval/live/ledger.jsonl` is tracked in git. A live run from any clone starts from the
+  committed total and appends to a tracked file.
+
+**Not covered.** Spending the ledger file does not show: calls from another clone or machine,
+or a ledger edited or deleted by hand. A call whose actual price comes
+out above its worst case is still recorded at its actual price; the next call then sees less
+room. Spending outside this repo's code, such as a request made by hand with the key.

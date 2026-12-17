@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 512,
- "updated_at": "2026-12-17T20:48:02.416Z",
+ "rev": 520,
+ "updated_at": "2026-12-17T22:20:34.213Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4209,6 +4209,62 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Option A, server side: at render a part is touchable only when its check is fresh and every drawn child is touchable, all the way down. Spill suggestions are exempt (a unit test on the rule with suggestion-shaped records). The integration test asserts only the paths it exercises (r2 inside r1 on the synthetic figure), and plan.md says which. Option B (silent holes in Explore) is noted as the better future design, not built.",
    "why": "Explore speaks the smallest region under the finger, so an unchecked child inside a checked parent would speak the parent's name over the child. Stated cost: deferring a child defers its parent. No published demo sheet has nested regions, so A's effect is shown only by the synthetic tests.",
    "changed_at": "2026-12-17T20:12:10.830Z"
+  },
+  {
+   "id": "dec-mxs266fteput",
+   "date": "2026-12-17",
+   "title": "INFO 7375: Spark worst case for the budget stop",
+   "decision": "Cap S1 output: every Spark call sends max_completion_tokens (S1 list and locate: meta.spark_limits.s1_max_completion_tokens; answers keep 2000); worst case = that cap as output, plus the request's text bytes and meta.spark_limits.image_input_tokens per image as input; the cap joins S1's cache key. The two numbers are still to be set by Deepak.",
+   "why": "Deepak's answer 'Cap S1 output (Recommended)' to the question headed 'Spark bound', Dec 17, 2026. S1 sent no output cap, so its cost had no bound the code knew (largest S1 completion in the ledger 12,220 tokens); no document gives a token count per image.",
+   "changed_at": "2026-12-17T21:15:27.648Z"
+  },
+  {
+   "id": "dec-mxs266h7g0vl",
+   "date": "2026-12-17",
+   "title": "INFO 7375: budget stop corrections in the review records",
+   "decision": "docs/review/QA.md (300, 358) and docs/review/TRIAGE.md (56, 90) keep their text; each line gets a dated note under it",
+   "why": "Deepak's answer 'Dated note (Recommended)' to the question headed 'Review docs', Dec 17, 2026: they are dated records of the November review.",
+   "changed_at": "2026-12-17T21:15:27.693Z"
+  },
+  {
+   "id": "dec-mxs266igr38m",
+   "date": "2026-12-17",
+   "title": "INFO 7375: in-flight hold in the budget stop",
+   "decision": "Keep it: a live call holds its worst case while in flight; a failed call gives its share back",
+   "why": "Deepak's answer 'Keep it (Recommended)' to the question headed 'In-flight', Dec 17, 2026: jobs, questions and Fix outline can run at once in one process, and two calls could each pass the check and together pass the budget.",
+   "changed_at": "2026-12-17T21:15:27.739Z"
+  },
+  {
+   "id": "dec-mxs3oeo7v47r",
+   "date": "2026-12-17",
+   "title": "INFO 7375: replay sets an uncapped recording's cap aside",
+   "decision": "ReplayTransport ignores max_completion_tokens when the recording has none, and serves it only if the recorded completion_tokens fit under the cap sent; otherwise 599 as now. A recording made with a cap still needs that cap. Dev tools that call Spark send the S1 cap too.",
+   "why": "Deepak's answer 'Replay skips the cap (Recommended)' to the question headed 'Replay', Dec 17, 2026. A scratch run showed the cap as specified makes every S1 recording miss (HTTP 599) and fails make demo-sheets and make eval (packet/evidence/raw/2026-12-17-step5-replay-proof.txt).",
+   "changed_at": "2026-12-17T21:57:37.743Z"
+  },
+  {
+   "id": "dec-mxs3oeplyrg3",
+   "date": "2026-12-17",
+   "title": "INFO 7375: S1 output cap 25,000 tokens",
+   "decision": "meta.spark_limits.s1_max_completion_tokens = 25000",
+   "why": "Deepak's answer '25,000 (Recommended)' to the question headed 'S1 cap', Dec 17, 2026. An empirical bound, not a documented limit: at least 2x the largest S1 completion in eval/live/ledger.jsonl (12,220 tokens, line 293). No maximum output is documented for muse-spark-1.3 in the repo.",
+   "changed_at": "2026-12-17T21:57:37.787Z"
+  },
+  {
+   "id": "dec-mxs3oequmk15",
+   "date": "2026-12-17",
+   "title": "INFO 7375: Spark image input ceiling 8,000 tokens",
+   "decision": "meta.spark_limits.image_input_tokens = 8000 per image",
+   "why": "Deepak's answer '8,000 (Recommended)' to the question headed 'Image cap', Dec 17, 2026. An empirical bound, not a documented limit: at least 2x the largest prompt-minus-text-bytes per image in 110 recordings (3,571 tokens, ledger line 66).",
+   "changed_at": "2026-12-17T21:57:37.832Z"
+  },
+  {
+   "id": "dec-mxs4ddxiauqd",
+   "date": "2026-12-17",
+   "title": "INFO 7375: the bake-off tool sends the S1 cap",
+   "decision": "s2_bakeoff.py, like smoke.py and latency_spike.py, sends meta.spark_limits.s1_max_completion_tokens (25,000); no separate cap",
+   "why": "Deepak's answer 'S1 cap 25,000 (Recommended)' to the question headed 'Bake-off', Dec 17, 2026. It replaces his first answer the same day ('Own cap 43,000'), which rested on my wrong premise: the 21,052-token call (ledger line 66) was Arm B's naming call, deleted in 6460df6. Today the tool makes only list (largest 3,120, line 36) and points (largest 1,789, line 37) calls. I also gave a wrong worst case in the first question (/bin/zsh.135; correct /bin/zsh.128).",
+   "changed_at": "2026-12-17T22:17:03.181Z"
   }
  ],
  "risks": [
@@ -4326,6 +4382,46 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-17T22:20:34.213Z",
+   "kind": "claude",
+   "text": "INFO 7375 sign-off reminder (Deepak, Dec 17, 2026): list 'real API cut signal' as Not checked. Contract 2 assumes a Spark response cut at max_completion_tokens reports finish_reason 'length'; every recorded response reports 'stop' and no doc in the repo shows a cut. The second trigger (completion_tokens at or above the cap) does not depend on it."
+  },
+  {
+   "ts": "2026-12-17T22:17:03.181Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: the bake-off tool sends the S1 cap."
+  },
+  {
+   "ts": "2026-12-17T21:57:37.832Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Spark image input ceiling 8,000 tokens."
+  },
+  {
+   "ts": "2026-12-17T21:57:37.787Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: S1 output cap 25,000 tokens."
+  },
+  {
+   "ts": "2026-12-17T21:57:37.743Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: replay sets an uncapped recording's cap aside."
+  },
+  {
+   "ts": "2026-12-17T21:15:27.739Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: in-flight hold in the budget stop."
+  },
+  {
+   "ts": "2026-12-17T21:15:27.693Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: budget stop corrections in the review records."
+  },
+  {
+   "ts": "2026-12-17T21:15:27.648Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Spark worst case for the budget stop."
+  },
   {
    "ts": "2026-12-17T20:48:02.416Z",
    "kind": "claude",
@@ -6785,46 +6881,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T06:44:03.857Z",
    "kind": "claude",
    "text": "Task d2-1 \"Camera module, newest frame only\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:41:58.912Z",
-   "kind": "claude",
-   "text": "Task d1-7 \"Spike Muse Voice Transcribe\" is now blocked. Note: Script and notes written from the docs: spikes/voice_spike.py (9.3 s say question with 6 domain terms; 24 kHz with and without keywords, 16 kHz with keywords, 4 runs each; plus the file endpoint), spikes/muse-voice.md. Client checked against a local fake server: pacing 1.005x real time, close 1000. PLAN.md section 17 updated. Blocked on the API key."
-  },
-  {
-   "ts": "2026-10-24T06:37:24.153Z",
-   "kind": "claude",
-   "text": "Task d1-7 \"Spike Muse Voice Transcribe\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:37:11.217Z",
-   "kind": "claude",
-   "text": "Task d1-6 \"Spike SAM 3.1\" is now blocked. Note: Script and notes written from the docs: spikes/sam_spike.py (5 heart phrases x2 plus text, streamed, parsed with meta-sam-parser, overlays to spikes/out/sam/), spikes/sam.md. Parser wiring and mask placement checked offline with the docs example. Blocked on the API key."
-  },
-  {
-   "ts": "2026-10-24T06:37:11.186Z",
-   "kind": "claude",
-   "text": "Decision: SAM 3.1 request shape from the docs."
-  },
-  {
-   "ts": "2026-10-24T06:34:59.955Z",
-   "kind": "claude",
-   "text": "Task d1-6 \"Spike SAM 3.1\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:34:06.910Z",
-   "kind": "claude",
-   "text": "Task d1-5 \"Spike Muse Spark\" is now blocked. Note: Script and notes written from the docs: spikes/spark_spike.py (understand case with heart.png and S1 schema, answer case streamed with TTFT and cache check), spikes/muse-spark.md. Dry run passes on Python 3.11 via uv. Blocked on the API key in services/api/.env."
-  },
-  {
-   "ts": "2026-10-24T06:32:57.545Z",
-   "kind": "claude",
-   "text": "Task d1-5 \"Spike Muse Spark\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:31:38.865Z",
-   "kind": "claude",
-   "text": "Task d0-8 \"List 20 openly licensed figures for the eval set\" is now done. Note: spikes/eval-figures.md: 20 figures, 5 per type, all on Wikimedia Commons. Licenses: 7 PD, 1 CC0, 7 CC BY 4.0, 5 CC BY-SA 3.0/4.0, each checked on the file page and the Commons API, then rechecked independently (20 of 20 match). fixtures/heart.png is Heart_diagram-en.svg by ZooFari, CC BY-SA 3.0, 2048x1612 on white. Learned: Commons thumbnails come back at 3840 px with transparent backgrounds, so S0 must flatten onto white and resize locally; CC BY-SA figures need the license carried onto the tactile sheet."
   }
  ],
  "notes": "",

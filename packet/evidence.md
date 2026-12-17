@@ -71,3 +71,55 @@ nothing, so the old button would have left the part untouchable.
   was sent, not that anyone read it. There are no accounts.
 - **The Author page in a browser by a teacher.** The page changes are covered by vitest and
   by the e2e scripts' scripted clicks, not by a person.
+
+## Code change 2: the budget stop
+
+Contract and tests: [`plan.md`](plan.md), "Contract 2". Decision: `TRACKER.html`, Dec 17,
+2026, "INFO 7375: budget stop".
+
+### Before the change
+
+- **Found in Phase 2, Dec 17, 2026.** Code inspection. `CostMeter.check()`
+  (`services/api/app/meta/cost.py:61`) is never called in `services/api/app/`; only the unit
+  test `services/api/tests/test_meta.py:116` calls it. A live call records its cost after the
+  response (`services/api/app/meta/live.py:245-249`). The cost module's docstring
+  (`cost.py:1-3`) and `docs/SECURITY.md:38` describe a budget stop that does not run. So the
+  $150 budget was tracked, not enforced.
+- **No documented maximum output for `muse-spark-1.3`.** Code inspection, Dec 17, 2026: a
+  search of every tracked text file found none; the Spark docs read on Oct 24, 2026 give only
+  team rate limits (`spikes/muse-spark.md:23`). So the worst case needs an output cap the code
+  sends.
+- **An output cap breaks mock replay as the recordings stand.** Fixture or mock output, Dec 17,
+  2026, in a scratch copy: with only the cap added to both S1 requests and S1's cache key,
+  `make demo-sheets` stopped at S1 with HTTP 599 "no recording" and `make eval` failed; the
+  unchanged copy passed both. Replay matches the whole sanitized request body
+  (`services/api/app/meta/record.py:182-198`), and no S1 recording holds a cap.
+  [`evidence/raw/2026-12-17-step5-replay-proof.txt`](evidence/raw/2026-12-17-step5-replay-proof.txt).
+- **Live calls already persist their cost.** Code inspection: every live call appends a line
+  with its `cost_usd` to `eval/live/ledger.jsonl` (`services/api/app/meta/live.py:6-8`,
+  `:245-249`), the API process included (`services/api/app/meta/client.py:127-132`), but a new
+  `CostMeter` starts at $0 (`services/api/app/meta/cost.py:32`). The ledger's total on Dec 17,
+  2026 is $5.42 over 1,038 lines.
+- **Empirical bounds for the Spark worst case.** Live model output, recorded Oct 28 to Nov 4,
+  2026 (UTC), read from `eval/live/ledger.jsonl` and `fixtures/recorded/` with no new call: the
+  largest S1 completion is 12,220 tokens (ledger line 293), and the largest prompt left after
+  the text-byte bound is 3,571 tokens per image (ledger line 66).
+  [`evidence/raw/2026-12-17-step5-ledger-bounds.txt`](evidence/raw/2026-12-17-step5-ledger-bounds.txt).
+  From them Deepak approved an S1 output cap of 25,000 tokens and an image ceiling of 8,000
+  tokens on Dec 17, 2026 ([`plan.md`](plan.md), "Contract 2").
+- **A response cut at the output cap is not detected.** Code inspection, Dec 17, 2026: no code
+  in `services/api/app/` reads `finish_reason`. A cut S1 response whose content parses is used
+  as if whole; a cut answer that parses is returned. Every recorded Spark response reports
+  `finish_reason` "stop" (111 choices); none reports a cut, so the cut value "length" the
+  tests use is assumed, not documented. The live evidence that cuts happen is
+  `eval/qa/VOICE.md:93-96` (a 400-token cap cut 3 of 12 answers, not recorded). A second
+  trigger, completion tokens at or above the cap, does not depend on that value.
+- **The contract tests before the implementation.** Fixture or mock output. All 21 in
+  `test_budget_stop.py` fail on the code at `d3fe926`: 9 on behavior (the question and Fix
+  outline routes let `BudgetExceededError` through unhandled; S1's cache key has no output
+  cap; a meter built from a ledger near the budget starts at $0, twice; a cut S1 call goes on
+  or fails as `stage_failed`, twice; a cut answer is returned; a usage-only cut is accepted), 12 at the missing interface
+  (`worst_case`, `spark_worst_case`). Of the 3 replay tests, 1 fails (a capped request gets
+  599 from an uncapped recording that fits) and 2 pass by design.
+  [`evidence/raw/2026-12-17-step5-contract-tests-unmarked.txt`](evidence/raw/2026-12-17-step5-contract-tests-unmarked.txt);
+  [`plan.md`](plan.md), "Contract 2", "Honest limit of these tests before the implementation".
