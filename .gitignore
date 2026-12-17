@@ -28,3 +28,8 @@ fixtures/recorded/private_*
 fixtures/private/
 # The iPhone's HTTPS certificate and key (npm run cert:phone)
 apps/web/.certs/
+
+# Video files never go to GitHub (INFO 7375 final project decision, Dec 17, 2026)
+*.mp4
+*.mov
+*.m4v
