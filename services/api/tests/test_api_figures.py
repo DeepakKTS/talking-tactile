@@ -27,6 +27,7 @@ from app.main import create_app
 from app.meta.mock import MockMetaClient
 from app.paths import FIXTURES_DIR
 from app.pipeline import s5_render
+from app.pipeline.approvals import SUGGESTION_ID
 
 RULES = load_tactile_rules()
 SYNTHETIC_PNG = (FIXTURES_DIR / "synthetic" / "figure.png").read_bytes()
@@ -57,16 +58,35 @@ class Api:
         assert body["job"]["status"] in FINISHED, body
         return body
 
-    async def check_all(self, fid: str) -> dict[str, Any]:
-        """The teacher marks every part checked, as Mark all parts checked does: one edit.
-        Publish refuses a sheet with nothing touchable."""
-        draft = (await self.http.get(f"/api/figures/{fid}/regions.json")).json()
-        ids = list(dict.fromkeys(r["id"].split("_")[0] for r in draft["regions"]))
-        r = await self.http.patch(
-            f"/api/figures/{fid}/regions/{ids[0]}", json={"op": "check", "also": ids[1:]}
-        )
+    async def seen(self, fid: str) -> dict[str, Any]:
+        """What the Author page shows: the draft's edit version and the ETags (sha256) of the
+        regions.json and rules report it rendered. A check must carry it (contract 1)."""
+        status = (await self.http.get(f"/api/figures/{fid}")).json()
+        regions = await self.http.get(f"/api/figures/{fid}/regions.json")
+        report = await self.http.get(f"/api/figures/{fid}/report.json")
+        return {
+            "edit_version": status["job"]["edit_version"],
+            "regions_sha256": regions.headers["etag"].strip('"'),
+            "report_sha256": report.headers["etag"].strip('"'),
+        }
+
+    async def check(self, fid: str, *ids: str) -> dict[str, Any]:
+        """The teacher marks these parts checked on the current draft: one edit."""
+        body = {"op": "check", "also": list(ids[1:]), "seen": await self.seen(fid)}
+        r = await self.http.patch(f"/api/figures/{fid}/regions/{ids[0]}", json=body)
         assert r.status_code == 202, r.text
         return await self.wait(fid)
+
+    async def check_all(self, fid: str) -> dict[str, Any]:
+        """The teacher marks every part checked, as Mark all parts checked does: one edit.
+        Publish refuses a sheet with nothing touchable. Spill suggestions are not parts."""
+        draft = (await self.http.get(f"/api/figures/{fid}/regions.json")).json()
+        ids = [
+            pid
+            for pid in dict.fromkeys(r["id"].split("_")[0] for r in draft["regions"])
+            if not SUGGESTION_ID.match(pid)
+        ]
+        return await self.check(fid, *ids)
 
     def understand_calls(self) -> int:
         return sum(c.call == "understand" for c in self.client.calls)
@@ -166,20 +186,23 @@ def test_upload_edit_publish_and_fetch(tmp_path: Path) -> None:
         edited = (await api.http.get(f"/api/figures/{fid}/regions.json")).json()
         regions = {x["id"]: x for x in edited["regions"]}
         assert regions["r1"]["label"] == "outer wall"
-        assert regions["r1"]["verified_by_teacher"] is True
         assert regions["r2"]["description"] == "The core."
         assert "r8" not in regions
-        assert regions["r7"]["verified_by_teacher"] is True
         assert "r9" not in regions
         assert regions["t1"]["label"] == "pore"
-        assert regions["t1"]["verified_by_teacher"] is True
+        # Only a check approves a part (contract 1, Dec 17, 2026): no edit above is one.
+        assert not any(x["verified_by_teacher"] for x in edited["regions"])
 
-        # Publish a locked version, then fetch it the way Explore does.
+        # The teacher checks every part, then publishes a locked version, and Explore
+        # fetches it.
+        await api.check_all(fid)
+        edited = (await api.http.get(f"/api/figures/{fid}/regions.json")).json()
+        assert all(x["verified_by_teacher"] for x in edited["regions"])
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert r.status_code == 201, r.text
         pub = r.json()
         assert pub["version"] == 1
-        assert pub["edit_version"] == len(edits)
+        assert pub["edit_version"] == len(edits) + 1
         for name, media in [("regions.json", "application/json"),
                             ("tactile.svg", "image/svg+xml"),
                             ("print.pdf", "application/pdf")]:  # fmt: skip
@@ -280,6 +303,7 @@ def test_publish_waits_for_pending_edits(tmp_path: Path) -> None:
     async def body(api: Api) -> None:
         fid = (await api.upload()).json()["figure_id"]
         await api.wait(fid)
+        await api.check(fid, "r3")
         async with api.service._run[fid]:  # hold the pipeline so the edit stays pending
             r = await api.http.patch(f"/api/figures/{fid}/regions/r1",
                                      json={"op": "label", "label": "shell"})  # fmt: skip
@@ -355,10 +379,7 @@ def test_a_part_is_touchable_only_once_the_teacher_checks_it(tmp_path: Path) -> 
         draft = (await api.http.get(f"/api/figures/{fid}/regions.json")).json()
         assert not any(r["touchable"] or r["verified_by_teacher"] for r in draft["regions"])
         assert all(not r.get("neighbors") for r in draft["regions"])
-        r = await api.http.patch(f"/api/figures/{fid}/regions/r1",
-                                 json={"op": "check", "also": ["r2", "r9"]})  # fmt: skip
-        assert r.status_code == 202, r.text
-        await api.wait(fid)
+        await api.check(fid, "r1", "r2", "r9")
         after = (await api.http.get(f"/api/figures/{fid}/regions.json")).json()
         touch = {x["id"].partition("_")[0] for x in after["regions"] if x["touchable"]}
         assert touch == {"r1", "r2", "r9"}
@@ -367,7 +388,8 @@ def test_a_part_is_touchable_only_once_the_teacher_checks_it(tmp_path: Path) -> 
             assert {n["id"].partition("_")[0] for n in x.get("neighbors", [])} <= touch
         assert check_references(RegionsFile.from_json_obj(after)) == []
         bad = await api.http.patch(f"/api/figures/{fid}/regions/r1",
-                                   json={"op": "check", "also": ["r99"]})  # fmt: skip
+                                   json={"op": "check", "also": ["r99"],
+                                         "seen": await api.seen(fid)})  # fmt: skip
         assert_envelope(bad, 422, "edit_invalid")
         assert (await api.http.post(f"/api/figures/{fid}/publish")).status_code == 201
         # Author's overlap warnings are a draft file for the teacher, never published.
@@ -681,15 +703,16 @@ def test_publish_refuses_a_version_that_breaks_a_rule(tmp_path: Path) -> None:
         assert status["published"] == []
         assert not (tmp_path / "published" / fid).exists()
 
-        # The fixing edit makes a new version, and that version publishes.
+        # The fixing edit makes a new version; checked, that version publishes.
         r = await api.http.patch(f"/api/figures/{fid}/regions/r3",
                                  json={"op": "label", "label": "left lobe"})  # fmt: skip
         assert r.status_code == 202
         await api.wait(fid)
+        await api.check(fid, "r3")
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert r.status_code == 201, r.text
         assert r.json()["version"] == 1
-        assert r.json()["edit_version"] == 2
+        assert r.json()["edit_version"] == 3
         pub = (await api.http.get(f"/api/figures/{fid}/published/1/regions.json")).json()
         assert {x["id"]: x["label"] for x in pub["regions"]}["r3"] == "left lobe"
 
@@ -761,6 +784,7 @@ def test_explore_can_never_load_an_unpublished_version(tmp_path: Path) -> None:
         await api.http.patch(f"/api/figures/{fid}/regions/r3",
                              json={"op": "label", "label": "left lobe"})  # fmt: skip
         await api.wait(fid)
+        await api.check(fid, "r3")
         assert (await api.http.post(f"/api/figures/{fid}/publish")).status_code == 201
         await api.http.patch(f"/api/figures/{fid}/regions/r1",
                              json={"op": "label", "label": "draft only"})  # fmt: skip
@@ -792,7 +816,7 @@ def test_the_teacher_gets_the_source_image_and_the_draft_rules_report(tmp_path: 
 
         # Neither is part of a published version, and Explore cannot ask for them there.
         pub = (await api.http.post(f"/api/figures/{fid}/publish")).json()
-        assert set(pub["files"]) == {"regions.json", "tactile.svg", "print.pdf"}
+        assert set(pub["files"]) == {"regions.json", "tactile.svg", "print.pdf", "approvals.json"}
         for name in ("source.png", "report.json"):
             r = await api.http.get(f"/api/figures/{fid}/published/1/{name}")
             assert_envelope(r, 404, "not_found")
@@ -860,7 +884,8 @@ def test_a_merge_that_breaks_a_rule_is_refused_naming_the_merged_part(tmp_path: 
             for x in (await api.http.get(f"/api/figures/{fid}/regions.json")).json()["regions"]
         }
         assert "r8" not in draft
-        assert (draft["r7"]["label"], draft["r7"]["verified_by_teacher"]) == ("left lobe", True)
+        # A merge approves nothing (contract 1, Dec 17, 2026); the report is checked first.
+        assert (draft["r7"]["label"], draft["r7"]["verified_by_teacher"]) == ("left lobe", False)
 
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert_envelope(r, 409, "rules_violated")
@@ -934,6 +959,7 @@ def test_draft_only_files_never_reach_a_published_version(tmp_path: Path) -> Non
             f"/api/figures/{fid}/regions/r1", json={"op": "label", "label": "chamber"}
         )
         await api.wait(fid)
+        await api.check(fid, "r1")  # the rename made r1's check stale: the teacher looks again
         assert (await api.http.post(f"/api/figures/{fid}/publish")).status_code == 201
 
         for v in ("1", "2", "latest", "3", "0"):
@@ -945,7 +971,7 @@ def test_draft_only_files_never_reach_a_published_version(tmp_path: Path) -> Non
 
         index = (await api.http.get(f"/api/figures/{fid}/published")).json()
         assert [set(p["files"]) for p in index["versions"]] == [
-            {"regions.json", "tactile.svg", "print.pdf"}
+            {"regions.json", "tactile.svg", "print.pdf", "approvals.json"}
         ] * 2
         on_disk = [p for p in (tmp_path / "published" / fid).rglob("*") if p.is_file()]
         assert on_disk
@@ -979,6 +1005,7 @@ def test_the_planted_violations_never_fire_in_production(tmp_path: Path) -> None
         labels = {x["id"]: x["label"] for x in draft["regions"]}
         assert "r8" not in labels and labels["r3"] == PLANTED
         assert (await api.http.get(f"/api/figures/{fid}/report.json")).json() == []
+        await api.check_all(fid)
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert r.status_code == 201, r.text
 

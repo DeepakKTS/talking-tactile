@@ -13,6 +13,7 @@ from app.errors import ApiError
 from app.figures import (
     DRAFT_ONLY_TYPES,
     MEDIA_TYPES,
+    PUBLISHED_ONLY_TYPES,
     FigureService,
     FixPoints,
     Publication,
@@ -25,7 +26,7 @@ from app.pipeline.jobs import JobOptions
 
 router = APIRouter(prefix="/api/figures")
 
-_REGION_OPS = {"label", "check", "describe", "merge", "delete"}
+_REGION_OPS = {"label", "check", "uncheck", "describe", "merge", "delete"}
 
 
 def _service(request: Request) -> FigureService:
@@ -105,7 +106,9 @@ async def edit_region(
         return await _accept_outline(request, fid, region_id, body)
     if body.get("op") not in _REGION_OPS or "region" in body:
         raise ApiError(
-            422, "invalid_request", "op is one of label, check, describe, merge, delete or outline."
+            422,
+            "invalid_request",
+            "op is one of label, check, uncheck, describe, merge, delete or outline.",
         )
     try:
         edit: Edit = EDIT.validate_python({**body, "region": region_id})
@@ -171,11 +174,14 @@ async def published_file(
     request: Request, figure_id: str, version: Literal["latest"] | int, name: str
 ) -> Response:
     service = _service(request)
-    media_type = _media_type(name)
+    media_type = _media_type(name, {**MEDIA_TYPES, **PUBLISHED_ONLY_TYPES})
     if isinstance(version, int) and version < 1:
         raise ApiError(404, "not_published", f"This figure has no published version {version}.")
     pub = service.published(_fid(figure_id), None if version == "latest" else version)
-    data = service.publications.path(pub, name).read_bytes()
+    path = service.publications.path(pub, name)
+    if not path.is_file():  # approvals.json: versions published before Dec 17, 2026 have none
+        raise ApiError(404, "not_found", f"Version {pub.version} has no file called {name}.")
+    data = path.read_bytes()
     return _file(request, data, media_type, immutable=version != "latest", version=pub.version)
 
 

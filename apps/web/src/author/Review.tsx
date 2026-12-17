@@ -1,6 +1,8 @@
 // The teacher's review: the figure as uploaded, the parts found, and the tactile sheet.
 // Each part can be marked checked, renamed, described, merged into another or deleted, and
-// a missing part added by name. Parts the system could not make touchable are listed under
+// a missing part added by name. A check names the view it was made on (api.ts Seen); only a
+// check approves a part, and a part with a part inside it waits until that one is checked too.
+// When publish finds a check gone stale, the parts are listed: check again or leave unchecked. Parts the system could not make touchable are listed under
 // Needs you, with the reason; publishing does not wait for them, and the publish area names
 // each one. For your information lists what needs no action: line parts and what each
 // separates, parts nested in another, and parts shown as a point symbol. Each merge proposal
@@ -9,7 +11,7 @@
 // violation in words. After publishing: print and explore.
 import { useEffect, useState } from "react";
 import { type MergeProposal, partId, type Region, type RegionsFile } from "../shared/regions";
-import { ApiError, type Edit, type FigureApi, type FixPreview, type OverlapWarning, type Point, type Repair, type Publication, type Status, type Violation, describeViolation } from "./api";
+import { ApiError, type Edit, type FigureApi, type FixPreview, type OverlapWarning, type Point, type Repair, type Publication, type Seen, type Status, type Violation, describeViolation } from "./api";
 
 interface Props {
   api: FigureApi;
@@ -21,6 +23,8 @@ interface Props {
 export function Review({ api, id, status, onEdited }: Props) {
   const [file, setFile] = useState<RegionsFile | null>(null);
   const [report, setReport] = useState<Violation[]>([]);
+  const [seen, setSeen] = useState<Seen | null>(null);
+  const [stale, setStale] = useState<string[]>([]);
   const [warnings, setWarnings] = useState<OverlapWarning[]>([]);
   const [repairs, setRepairs] = useState<Repair[]>([]);
   const [area, setArea] = useState<OverlapWarning | null>(null);
@@ -38,11 +42,12 @@ export function Review({ api, id, status, onEdited }: Props) {
   useEffect(() => {
     if (!settled) return;
     let live = true;
-    Promise.all([api.regions(id), api.report(id), api.warnings(id), api.repairs(id)])
-      .then(([f, r, w, fixes]) => {
+    Promise.all([api.draft(id, version), api.warnings(id), api.repairs(id)])
+      .then(([d, w, fixes]) => {
         if (!live) return;
-        setFile(f);
-        setReport(r);
+        setFile(d.file);
+        setReport(d.report);
+        setSeen(d.seen);
         setWarnings(w);
         setRepairs(fixes);
         setArea(null);
@@ -61,6 +66,7 @@ export function Review({ api, id, status, onEdited }: Props) {
   const send = async (what: string, call: () => Promise<unknown>): Promise<boolean> => {
     setBusy(true);
     setRefused(null);
+    setStale([]);
     setPublished(null);
     setMessage(`${what}.`);
     try {
@@ -76,6 +82,11 @@ export function Review({ api, id, status, onEdited }: Props) {
   };
 
   const edit = async (r: Region, e: Edit, what: string) => { await send(what, () => api.edit(id, r.id, e)); };
+  const check = (ids: string[], what: string) =>
+    send(what, async () => {
+      if (!seen || ids.length === 0) throw new ApiError(0, "not_ready", "The sheet is still loading. Try again.");
+      await api.edit(id, ids[0] ?? "", { op: "check", also: ids.slice(1), seen });
+    });
 
   const merge = (m: MergeProposal) =>
     send(`Merging ${joined(m.region_ids.map(labelOf))} as ${m.name}`, async () => {
@@ -89,6 +100,7 @@ export function Review({ api, id, status, onEdited }: Props) {
   const publish = async () => {
     setBusy(true);
     setRefused(null);
+    setStale([]);
     setMessage("Publishing.");
     try {
       const pub = await api.publish(id);
@@ -98,6 +110,9 @@ export function Review({ api, id, status, onEdited }: Props) {
       if (err instanceof ApiError && err.code === "rules_violated") {
         setRefused(err.violations);
         setMessage("Not published. The sheet breaks the tactile rules below.");
+      } else if (err instanceof ApiError && err.code === "checks_stale") {
+        setStale(err.parts);
+        setMessage(err.message);
       } else {
         setMessage(err instanceof ApiError ? err.message : "Publishing failed.");
       }
@@ -164,7 +179,7 @@ export function Review({ api, id, status, onEdited }: Props) {
               <button type="button" className="btn-primary" disabled={busy || !settled} onClick={() => {
                 setConfirmAll(false);
                 const ids = waiting.map((r) => partId(r.id));
-                void send(`Marking ${ids.length} parts checked`, () => api.edit(id, ids[0] ?? "", { op: "check", also: ids.slice(1) }));
+                void check(ids, `Marking ${ids.length} parts checked`);
               }}>Yes, mark all {waiting.length} checked</button>{" "}
               <button type="button" onClick={() => { setConfirmAll(false); }}>Cancel</button>
               </p>
@@ -175,6 +190,7 @@ export function Review({ api, id, status, onEdited }: Props) {
               // Keyed on the saved text too, so the fields start over after an edit lands.
               <PartRow key={`${r.id}\u0000${r.label}\u0000${r.description ?? ""}`} region={r} all={parts} busy={busy || !settled} selected={selected === r.id}
                 onSelect={() => { setSelected(selected === r.id ? null : r.id); }} onEdit={edit}
+                onCheck={() => void check([partId(r.id)], `Marking ${r.label} checked`)}
                 warnings={warnings.filter((w) => w.region_id === r.id)} shown={area}
                 onShowArea={(w) => { setArea(area === w ? null : w); setSelected(area === w ? null : r.id); }}
                 onFix={() => { setFixing({ region: r.id, label: r.label }); }} />
@@ -270,6 +286,26 @@ export function Review({ api, id, status, onEdited }: Props) {
           <p>Publishing was refused. Fix these with an edit, then publish again:</p>
           <ul aria-label="Refused because">
             {refused.map((v, i) => <li key={i}>{describeViolation(v, labelOf)}</li>)}
+          </ul>
+          </div>
+        </div>
+      )}
+      {stale.length > 0 && (
+        <div role="alert" className="notice notice-danger">
+          <div className="notice-body">
+          <p>Publishing was refused. These parts changed after you checked them. Look at each one again:</p>
+          <ul aria-label="Changed since checked">
+            {stale.map((pid) => (
+              <li key={pid}>
+                <strong>{labelOf(pid)}</strong>{" "}
+                <button type="button" disabled={busy || !settled} onClick={() => void check([pid], `Marking ${labelOf(pid)} checked`)}>
+                  Mark {labelOf(pid)} checked
+                </button>{" "}
+                <button type="button" disabled={busy || !settled} onClick={() => void send(`Leaving ${labelOf(pid)} unchecked`, () => api.edit(id, pid, { op: "uncheck" }))}>
+                  Leave {labelOf(pid)} unchecked
+                </button>
+              </li>
+            ))}
           </ul>
           </div>
         </div>
@@ -417,12 +453,13 @@ function PartRow(props: {
   selected: boolean;
   onSelect: () => void;
   onEdit: (r: Region, e: Edit, what: string) => Promise<void>;
+  onCheck: () => void;
   onFix: () => void;
   warnings: readonly OverlapWarning[];
   shown: OverlapWarning | null;
   onShowArea: (w: OverlapWarning) => void;
 }) {
-  const { region: r, all, busy, selected, onSelect, onEdit, onFix, warnings, shown, onShowArea } = props;
+  const { region: r, all, busy, selected, onSelect, onEdit, onCheck, onFix, warnings, shown, onShowArea } = props;
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState(r.label);
   const [description, setDescription] = useState(r.description ?? "");
@@ -430,6 +467,7 @@ function PartRow(props: {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const others = all.filter((o) => o.id !== r.id);
+  const inside = all.filter((o) => o.parent === partId(r.id) && !o.verified_by_teacher);
   const flag = r.verified_by_teacher ? "Checked" : "Not checked";
   return (
     <li data-tone={r.verified_by_teacher ? "ok" : "warn"}>
@@ -438,10 +476,13 @@ function PartRow(props: {
       {(r.flags ?? []).map((f) => <span key={f.reason}>{NOTES[f.reason] ?? f.detail} </span>)}
       <button type="button" onClick={onSelect} aria-pressed={selected}>Show on sheet</button>{" "}
       {!r.verified_by_teacher && (
-        <button type="button" disabled={busy} onClick={() => void onEdit(r, { op: "label", label: r.label }, `Marking ${r.label} checked`)}>
+        <button type="button" disabled={busy} onClick={onCheck}>
           Mark {r.label} checked
         </button>
       )}{" "}
+      {!r.verified_by_teacher && inside.length > 0 && (
+        <span>A student can touch it once the parts inside it are checked too: {joined(inside.map((o) => o.label))}. </span>
+      )}
       {r.source === "teacher" && <span>Outline set by teacher. </span>}
       {warnings.map((w) => (
         <span key={w.other} className="note-warn">

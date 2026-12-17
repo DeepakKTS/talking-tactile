@@ -8,7 +8,7 @@
 
 1. Starts the API in mock mode on a temporary data dir, builds the web app and serves it
    with vite preview. In /author: uploads the synthetic figure through the file input,
-   renames a part, marks one checked, publishes, and follows the print and Explore links.
+   renames a part, marks one checked (only the check approves it), publishes, and follows the print and Explore links.
 2. Explore, script mode (?source=script): hands are injected at 30 fps as worker results would
    arrive. Touches every part on the published sheet, checks earcon then label, then
    turns the network off and checks labels, earcons, guidance and the offline answer.
@@ -479,7 +479,8 @@ def author(page: Page, base: str, api: str, fail: list[str]) -> tuple[str, dict[
     page.get_by_role("button", name="Mark left lobe checked").wait_for(state="detached", timeout=30000)
     wait_js(page, "() => [...document.querySelectorAll('button')].some((b) => b.textContent === 'Publish for students' && !b.disabled)")
     out["not_checked_after_edits"] = parts.get_by_text("Not checked").count()
-    if out["not_checked_after_edits"] != out["not_checked_at_start"] - 2:
+    # Only the check counts: the rename approves nothing (packet/plan.md contract 1, Dec 17, 2026).
+    if out["not_checked_after_edits"] != out["not_checked_at_start"] - 1:
         fail.append(f"checked flags: {out['not_checked_at_start']} then {out['not_checked_after_edits']}")
     out["rules"] = page.get_by_text("All tactile rules pass.").count() == 1
     out["warnings_at_confirm"] = check_all(page)

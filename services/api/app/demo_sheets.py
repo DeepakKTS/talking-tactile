@@ -8,7 +8,12 @@ questions, and the question eval's replay, exist only for these sheets.
 No network and nothing spent: the pipeline answers from fixtures/recorded/. Writes into data/,
 as make dev serves it. It replays the teacher's edits behind each published version 4 through
 the API, publishes, and checks the result equals fixtures/qa/<figure>_v4_regions.json. A figure
-whose edits already differ from those is left alone, with a message saying why."""
+whose edits already differ from those is left alone, with a message saying why.
+
+Since Dec 17, 2026 a check is bound to the part as the teacher saw it (packet/plan.md, contract
+1), so a describe after a check makes that check stale. The edits below are version 4's edits
+with the checks moved last and the merged aortic arch (r10) checked by name, where version 4
+counted its rename as a check. Each check sends the view it was made on, read from the API."""
 
 import asyncio
 import json
@@ -24,7 +29,7 @@ from app.main import create_app
 from app.meta.client import make_client
 from app.paths import DATA_DIR, FIXTURES_DIR
 
-# name: (image, upload form, the teacher's edits in order, as stored for published version 4)
+# name: (image, upload form, the teacher's edits in order: version 4's, checks last)
 SHEETS: dict[str, tuple[Path, dict[str, str], list[dict[str, Any]]]] = {
     "heart": (
         FIXTURES_DIR / "heart.png",
@@ -34,23 +39,23 @@ SHEETS: dict[str, tuple[Path, dict[str, str], list[dict[str, Any]]]] = {
             {"op": "merge", "region": "r8", "into": "r10"},
             {"op": "merge", "region": "r9", "into": "r10"},
             {"op": "label", "region": "r10", "label": "aortic arch"},
-            {"op": "check", "region": "r2",
-             "also": ["r3", "r4", "r5", "r6", "r7", "r11", "r12", "r13", "r14"]},
             {"op": "describe", "region": "r14", "description":
              "The left ventricle pumps blood out to the whole body through the aortic arch."},
             {"op": "describe", "region": "r5",
              "description": "The right atrium collects blood coming back from the body."},
+            {"op": "check", "region": "r2",
+             "also": ["r3", "r4", "r5", "r6", "r7", "r10", "r11", "r12", "r13", "r14"]},
         ],
     ),
     "brain_lobes": (
         FIXTURES_DIR / "eval" / "brain_lobes.png",
         {"grade_band": "6_8"},
         [
-            {"op": "check", "region": "r1", "also": ["r2", "r3", "r4", "r5"]},
             {"op": "describe", "region": "r1", "description":
              "The frontal lobe helps you plan, make choices and move your body."},
             {"op": "describe", "region": "r4",
              "description": "The occipital lobe makes sense of what your eyes see."},
+            {"op": "check", "region": "r1", "also": ["r2", "r3", "r4", "r5"]},
         ],
     ),
 }  # fmt: skip
@@ -92,6 +97,24 @@ async def _wait(http: httpx.AsyncClient, service: Any, fid: str) -> dict[str, An
     return body
 
 
+async def seen(http: httpx.AsyncClient, fid: str) -> dict[str, Any]:
+    """What the Author page would show now: the draft's edit version and the ETags of its
+    regions.json and rules report."""
+    status = (await http.get(f"/api/figures/{fid}")).json()
+    regions = await http.get(f"/api/figures/{fid}/regions.json")
+    report = await http.get(f"/api/figures/{fid}/report.json")
+    return {
+        "edit_version": status["job"]["edit_version"],
+        "regions_sha256": regions.headers["etag"].strip('"'),
+        "report_sha256": report.headers["etag"].strip('"'),
+    }
+
+
+def _as_listed(edit: dict[str, Any]) -> dict[str, Any]:
+    """A stored edit as SHEETS lists it: without the view and fingerprints a check stores."""
+    return {k: v for k, v in edit.items() if k not in ("seen", "fingerprints")}
+
+
 async def make(name: str, http: httpx.AsyncClient, service: Any) -> tuple[str, int]:
     image, form, edits = SHEETS[name]
     files = {"file": (image.name, image.read_bytes(), "application/octet-stream")}
@@ -112,7 +135,7 @@ async def make(name: str, http: httpx.AsyncClient, service: Any) -> tuple[str, i
         pass
     stored = service.runner.edits
     done = [
-        e.model_dump(mode="json", exclude_defaults=True)
+        _as_listed(e.model_dump(mode="json", exclude_defaults=True))
         for e in stored.list(fid, stored.version(fid))
     ]
     if done != edits[: len(done)]:
@@ -122,6 +145,8 @@ async def make(name: str, http: httpx.AsyncClient, service: Any) -> tuple[str, i
         )
     for edit in edits[len(done) :]:
         body = {k: v for k, v in edit.items() if k != "region"}
+        if edit["op"] == "check":
+            body["seen"] = await seen(http, fid)
         r = await http.patch(f"/api/figures/{fid}/regions/{edit['region']}", json=body)
         if r.status_code != httpx.codes.ACCEPTED:
             raise SheetError(f"{name}: an edit was refused: {r.text}")

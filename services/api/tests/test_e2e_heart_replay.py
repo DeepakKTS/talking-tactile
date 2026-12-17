@@ -118,6 +118,25 @@ def test_fix_outline_on_replay_gives_the_live_fixes() -> None:
             )
             assert accepted.status_code == 202
             await service.drain()
+        # An accepted outline approves nothing (contract 1, Dec 17, 2026): the teacher checks
+        # both fixed parts, on the draft the page shows.
+        regions = await http.get(f"{base}/regions.json")
+        report = await http.get(f"{base}/report.json")
+        fixed = sorted(
+            {r["id"].partition("_")[0] for r in regions.json()["regions"]
+             if r["label"] in ("aorta", "left ventricle")}
+        )  # fmt: skip
+        status = (await http.get(base)).json()
+        seen = {
+            "edit_version": status["job"]["edit_version"],
+            "regions_sha256": regions.headers["etag"].strip('"'),
+            "report_sha256": report.headers["etag"].strip('"'),
+        }
+        r = await http.patch(
+            f"{base}/regions/{fixed[0]}", json={"op": "check", "also": fixed[1:], "seen": seen}
+        )
+        assert r.status_code == 202, r.text
+        await service.drain()
         out["draft"] = (await http.get(f"{base}/regions.json")).json()
         out["report"] = (await http.get(f"{base}/report.json")).json()
         out["publish"] = (await http.post(f"{base}/publish")).json()

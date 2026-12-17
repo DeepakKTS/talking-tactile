@@ -6,7 +6,10 @@ joins the S4 and S5 cache keys, so an edit re-runs layout and render and nothing
 
 - label: a new label for the part.
 - check: the teacher has looked at the part and its outline (Mark checked); also names
-  other regions, so "Mark all parts checked" is one edit.
+  other regions, so "Mark all parts checked" is one edit. It carries the view the Author
+  page had loaded (seen) and, set by the service, the fingerprint of each part it names
+  (app/pipeline/approvals.py).
+- uncheck: the teacher withdraws a check and leaves the part for later (defer).
 - describe: a description for the part, written to regions.json.
 - merge: the part's pixels join another part, which keeps its own label.
 - delete: the part goes; its children move up to its parent.
@@ -18,9 +21,9 @@ joins the S4 and S5 cache keys, so an edit re-runs layout and render and nothing
   a part S2 left to the teacher its first one, before S3: S3's rules run again on it. The
   hash of the outline edits joins the S3 key. Its mask is marked set by the teacher.
 
-A part a teacher checked, labelled, described, merged into or added is marked verified, as
-is one whose outline the teacher set (its mask's source is teacher). Only a verified part is
-touchable (Oct 30)."""
+Only a check approves a part (Dec 17, 2026; before that a rename, description, merge, add or
+outline also did). A check counts while the part's fingerprint is the one it stored, so any
+later change to the part clears it (packet/plan.md, contract 1)."""
 
 import hashlib
 import unicodedata
@@ -34,6 +37,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    NonNegativeInt,
     StringConstraints,
     TypeAdapter,
 )
@@ -76,8 +80,32 @@ class LabelEdit(_Edit):
     label: Text
 
 
+Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+
+class SeenView(BaseModel):
+    """What the Author page had loaded when the teacher pressed check: the draft's edit
+    version and the ETags (sha256) of the regions.json and report.json it rendered."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    edit_version: NonNegativeInt
+    regions_sha256: Sha256
+    report_sha256: Sha256
+
+
 class CheckEdit(_Edit):
     op: Literal["check"]
+    region: RegionId
+    also: Annotated[list[RegionId], Field(max_length=500)] = []
+    # Required from the Author page (the service refuses a check without it). None only in
+    # checks stored before Dec 17, 2026, which never count: they hold no fingerprint.
+    seen: SeenView | None = None
+    fingerprints: dict[str, Sha256] = {}  # part id -> fingerprint; set by the service only
+
+
+class UncheckEdit(_Edit):
+    op: Literal["uncheck"]
     region: RegionId
     also: Annotated[list[RegionId], Field(max_length=500)] = []
 
@@ -118,7 +146,14 @@ class OutlineEdit(_Edit):
 
 
 Edit = Annotated[
-    LabelEdit | CheckEdit | DescribeEdit | MergeEdit | DeleteEdit | AddEdit | OutlineEdit,
+    LabelEdit
+    | CheckEdit
+    | UncheckEdit
+    | DescribeEdit
+    | MergeEdit
+    | DeleteEdit
+    | AddEdit
+    | OutlineEdit,
     Field(discriminator="op"),
 ]
 EDIT = TypeAdapter(Edit)
@@ -152,7 +187,11 @@ class Annotations(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     descriptions: dict[str, str]  # part id -> description
-    verified: frozenset[str]  # part ids
+    # part id -> the fingerprint its latest check stored ("" for a check stored before
+    # checks were bound), or None when the latest word on the part is an uncheck
+    checks: dict[str, str | None]
+    members: dict[str, tuple[str, ...]]  # part id -> ids of the parts merged into it
+    seen: dict[str, SeenView | None]  # part id -> the view its latest check was made on
 
 
 def _added_id(n: int) -> str:
@@ -160,24 +199,30 @@ def _added_id(n: int) -> str:
 
 
 def annotations(edits: Sequence[Edit]) -> Annotations:
-    """What S5 writes into regions.json besides the geometry. Needs no masks."""
+    """What S5 writes into regions.json besides the geometry, and what each part's latest
+    check stored. Needs no masks."""
     descriptions: dict[str, str] = {}
-    verified: set[str] = set()
-    added = 0
+    checks: dict[str, str | None] = {}
+    seen: dict[str, SeenView | None] = {}
+    members: dict[str, tuple[str, ...]] = {}
     for e in edits:
-        if isinstance(e, LabelEdit):
-            verified.add(part_id_of(e.region))
-        elif isinstance(e, CheckEdit):
-            verified |= {part_id_of(r) for r in (e.region, *e.also)}
+        if isinstance(e, CheckEdit):
+            for r in (e.region, *e.also):
+                pid = part_id_of(r)
+                checks[pid] = e.fingerprints.get(pid, "")
+                seen[pid] = e.seen
+        elif isinstance(e, UncheckEdit):
+            for r in (e.region, *e.also):
+                checks[part_id_of(r)] = None
+                seen.pop(part_id_of(r), None)
         elif isinstance(e, DescribeEdit):
             descriptions[part_id_of(e.region)] = e.description
-            verified.add(part_id_of(e.region))
         elif isinstance(e, MergeEdit):
-            verified.add(part_id_of(e.into))
-        elif isinstance(e, AddEdit):
-            added += 1
-            verified.add(_added_id(added))
-    return Annotations(descriptions=descriptions, verified=frozenset(verified))
+            src, dst = part_id_of(e.region), part_id_of(e.into)
+            members[dst] = (*members.get(dst, ()), src, *members.pop(src, ()))
+        elif isinstance(e, DeleteEdit):
+            members.pop(part_id_of(e.region), None)
+    return Annotations(descriptions=descriptions, checks=checks, members=members, seen=seen)
 
 
 class _Parts:
@@ -279,7 +324,7 @@ def apply_edits(
             st.put(p.model_copy(update={"mask": p.mask.model_copy(update={"label": e.label})}))
         elif isinstance(e, DescribeEdit):
             st.get(e.region)
-        elif isinstance(e, CheckEdit):
+        elif isinstance(e, (CheckEdit, UncheckEdit)):
             for r in (e.region, *e.also):
                 st.get(r)
         elif isinstance(e, MergeEdit):

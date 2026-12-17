@@ -7,9 +7,14 @@ version number. Runs of one figure also queue behind each other on a second lock
 admission never waits on, so a request is not held up by a running pipeline.
 
 Publishing copies regions.json, tactile.svg and print.pdf into
-data/published/<figure_id>/<n>/, read-only and never overwritten. Explore loads these. A
+data/published/<figure_id>/<n>/, read-only and never overwritten, with approvals.json: each
+touchable part's check, its fingerprint and the view it was made on. Explore loads these. A
 version is published only when the tactile rules report written with those exact files has
-no violation; there is no override."""
+no violation and no check has gone stale; there is no override.
+
+A check is bound to what the teacher saw (packet/plan.md, contract 1): it names the draft's
+edit version and the sha256 of the regions.json and rules report the page rendered, and the
+server stores each named part's fingerprint from that same regions.json."""
 
 import asyncio
 import base64
@@ -20,6 +25,7 @@ import stat
 import time
 import uuid
 from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +42,17 @@ from app.meta.live import LiveCallCapError, LiveCallError
 from app.meta.mock import MockFixtureMissingError
 from app.models.regions import RegionsFile
 from app.pipeline import db
-from app.pipeline.edits import MAX_POINTS, Edit, EditError, EditStore, OutlineEdit
+from app.pipeline.approvals import check_state, fingerprints, part_views
+from app.pipeline.edits import (
+    MAX_POINTS,
+    CheckEdit,
+    Edit,
+    EditError,
+    EditStore,
+    OutlineEdit,
+    SeenView,
+    annotations,
+)
 from app.pipeline.jobs import JobOptions, JobRecord, JobStore
 from app.pipeline.outlines import OutlineError, check_points, old_outline, spill_of
 from app.pipeline.runner import NotReadyError, Runner
@@ -64,6 +80,9 @@ DRAFT_ONLY_TYPES = {
     REPAIRS_FILE: "application/json",
     SOURCE_FILE: "image/png",
 }
+APPROVALS_FILE = "approvals.json"
+# Written at publish, so only a published version has it.
+PUBLISHED_ONLY_TYPES = {APPROVALS_FILE: "application/json"}
 _RETRYABLE_JOB_ERRORS = {"stage_failed", "meta_busy", "meta_unreachable", "meta_malformed"}
 _READ_ONLY = stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH
 
@@ -106,8 +125,11 @@ class PublishStore:
     def path(self, pub: Publication, name: str) -> Path:
         return self.root / pub.figure_id / str(pub.version) / name
 
-    def publish(self, job: JobRecord, source: Path) -> Publication:
-        """Copies the job's outputs into the next numbered version, read-only."""
+    def publish(
+        self, job: JobRecord, source: Path, approvals: Sequence[dict[str, Any]] = ()
+    ) -> Publication:
+        """Copies the job's outputs into the next numbered version, read-only, with the
+        approval records of its touchable parts."""
         latest = self.get(job.figure_id, None)
         version = 1 if latest is None else latest.version + 1
         final = self.root / job.figure_id / str(version)
@@ -118,8 +140,17 @@ class PublishStore:
         try:
             for name in MEDIA_TYPES:
                 shutil.copyfile(source / name, tmp / name)
+            record = {
+                "figure_id": job.figure_id,
+                "version": version,
+                "edit_version": job.edit_version,
+                "approvals": list(approvals),
+            }
+            (tmp / APPROVALS_FILE).write_text(json.dumps(record, indent=1) + "\n", "utf-8")
+            names = [*MEDIA_TYPES, APPROVALS_FILE]
+            for name in names:
                 (tmp / name).chmod(_READ_ONLY)
-            files = {name: file_digest(tmp / name) for name in MEDIA_TYPES}
+            files = {name: file_digest(tmp / name) for name in names}
             tmp.rename(final)
         finally:
             if tmp.exists():
@@ -167,6 +198,9 @@ def job_json(job: JobRecord) -> dict[str, object]:
     }
 
 
+VIEW_STALE = (
+    "The figure changed after this page loaded it. Look at the parts again, then check them."
+)
 NOTHING_TOUCHABLE = (
     "No part is checked yet, so a student could touch nothing on this sheet. "
     "Check the parts you have looked at, then publish."
@@ -208,6 +242,45 @@ def check_report(out: Path, edit_version: int) -> None:
             ],
         },
     )
+
+
+def _part_order(pid: str) -> tuple[str, int]:
+    return pid[:1], int(pid[1:]) if pid[1:].isdigit() else 0
+
+
+def stale_message(stale: list[tuple[str, str]]) -> str:
+    named = ", ".join(f"{label} ({pid})" for pid, label in stale)
+    one = len(stale) == 1
+    return (
+        f"{'This part has' if one else 'These parts have'} changed since you checked "
+        f"{'it' if one else 'them'}: {named}. Check {'it' if one else 'them'} again, or leave "
+        f"{'it' if one else 'them'} unchecked, then publish."
+    )
+
+
+def approval_records(out: Path, edits: list[Edit]) -> list[dict[str, Any]]:
+    """The approval record of each touchable part of these outputs. Raises a 409 naming
+    every part whose latest check no longer matches the part as it is now."""
+    regions = RegionsFile.from_json_obj(json.loads((out / REGIONS_FILE).read_text("utf-8")))
+    notes = annotations(edits)
+    state = check_state(regions, notes.checks, notes.members)
+    labels = {r.id: r.label for r in regions.regions}
+    if state.stale:
+        stale = [(p, labels.get(p, p)) for p in state.stale]
+        extra = {"parts": list(state.stale)}
+        raise ApiError(409, "checks_stale", stale_message(stale), extra=extra)
+    records = []
+    for pid in sorted(state.touchable, key=_part_order):
+        seen = notes.seen.get(pid)
+        records.append(
+            {
+                "part": pid,
+                "label": labels.get(pid, pid),
+                "fingerprint": state.fingerprints[pid],
+                "seen": None if seen is None else seen.model_dump(),
+            }
+        )
+    return records
 
 
 # Fix outline: a teacher's points for one part, previewed and then accepted as an edit.
@@ -480,15 +553,48 @@ class FigureService(FixMixin):
                 raise ApiError(422, "edit_invalid", str(exc)) from exc
             except NotReadyError as exc:
                 raise ApiError(409, "not_ready", str(exc), True) from exc
+            if isinstance(edit, CheckEdit):
+                edit = self._bind_check(figure_id, base, prior, edit)
             version = self.edits.append(figure_id, edit)
             job = self.runner.create_job(figure_id, base.options, version)
             self._start(job)
             return version, job
 
+    def _bind_check(
+        self, figure_id: str, base: JobRecord, prior: list[Edit], edit: CheckEdit
+    ) -> CheckEdit:
+        """The check with each named part's fingerprint, taken from the draft the teacher
+        saw. Refused unless that draft is the current one, byte for byte."""
+        if edit.fingerprints:
+            raise ApiError(422, "invalid_request", "check.fingerprints: set by the server.")
+        if edit.seen is None:
+            raise ApiError(422, "invalid_request", "check.seen: Field required")
+        current = self.edits.version(figure_id)
+        if edit.seen.edit_version != current:
+            raise ApiError(409, "view_stale", VIEW_STALE)
+        out = self.runner.output_dir(base)
+        if base.edit_version != current or out is None:
+            raise ApiError(409, "not_ready", "The latest edits are still being applied.", True)
+        now = SeenView(
+            edit_version=current,
+            regions_sha256=file_digest(out / REGIONS_FILE),
+            report_sha256=file_digest(out / REPORT_FILE),
+        )
+        if edit.seen != now:
+            raise ApiError(409, "view_stale", VIEW_STALE)
+        regions = RegionsFile.from_json_obj(json.loads((out / REGIONS_FILE).read_text("utf-8")))
+        fps = fingerprints(part_views(regions, annotations(prior).members))
+        named = [edit.region, *edit.also]
+        missing = [p for p in named if p not in fps]
+        if missing:
+            raise ApiError(422, "edit_invalid", f"There is no part {missing[0]} to check.")
+        return edit.model_copy(update={"fingerprints": {p: fps[p] for p in named}})
+
     async def publish(self, figure_id: str) -> tuple[Publication, bool]:
         """A locked version of the output that has every edit so far, and whether it is
         new. Publishing the same output again returns the version it already has. Refused
-        with each violation when that output breaks a tactile rule."""
+        with each violation when that output breaks a tactile rule, and with each part
+        whose check went stale."""
         self._known(figure_id)
         async with self._admit[figure_id]:
             job = self.jobs.latest_done(figure_id, self.edits.version(figure_id))
@@ -499,8 +605,10 @@ class FigureService(FixMixin):
             if latest is not None and latest.job_id == job.id:
                 return latest, False
             check_report(out, job.edit_version)
+            records = approval_records(out, self.edits.list(figure_id, job.edit_version))
             check_touchable(out)
-            return await asyncio.to_thread(self.publications.publish, job, out), True
+            pub = await asyncio.to_thread(self.publications.publish, job, out, records)
+            return pub, True
 
     def published(self, figure_id: str, version: int | None) -> Publication:
         pub = self.publications.get(figure_id, version)

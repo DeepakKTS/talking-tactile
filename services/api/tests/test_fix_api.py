@@ -1,6 +1,7 @@
 """Fix outline through the API with no network, on the synthetic figure in points mode (the
 fake live client of test_runner_points): preview, the cache, refused points, accept as an
-edit that re-runs S3 and later only, and publish with the part touchable."""
+edit that re-runs S3 and later only, and publish once the teacher checks the fixed part (an
+accepted outline approves nothing, packet/plan.md contract 1, Dec 17, 2026)."""
 
 import asyncio
 import json
@@ -41,6 +42,21 @@ async def session(root: Path, client: FakeLive, body: Any) -> dict[str, Any]:
         return out
 
 
+async def check(http: httpx.AsyncClient, service: Any, fid: str, part: str) -> None:
+    """The teacher checks one part on the draft the page shows."""
+    status = (await http.get(f"/api/figures/{fid}")).json()
+    regions = await http.get(f"/api/figures/{fid}/regions.json")
+    report = await http.get(f"/api/figures/{fid}/report.json")
+    seen = {
+        "edit_version": status["job"]["edit_version"],
+        "regions_sha256": regions.headers["etag"].strip('"'),
+        "report_sha256": report.headers["etag"].strip('"'),
+    }
+    r = await http.patch(f"/api/figures/{fid}/regions/{part}", json={"op": "check", "seen": seen})
+    assert r.status_code == 202, r.text
+    await service.drain()
+
+
 def run(root: Path, client: FakeLive, body: Any) -> dict[str, Any]:
     return asyncio.run(session(root, client, body))
 
@@ -74,9 +90,15 @@ def test_preview_cache_accept_and_publish_a_spill_part(tmp_path: Path) -> None:
         assert accepted.status_code == 202
         await service.drain()
         out["status"] = (await http.get(base)).json()
+        fixed = (await http.get(f"{base}/regions.json")).json()
+        out["before_check"] = [r["label"] for r in fixed["regions"] if r["touchable"]]
+        (part,) = {
+            r["id"].partition("_")[0] for r in fixed["regions"] if r["label"] == "right chamber"
+        }
+        await check(http, service, fid, part)
         out["draft"] = (await http.get(f"{base}/regions.json")).json()
         pub = await http.post(f"{base}/publish")
-        assert pub.status_code == 201
+        assert pub.status_code == 201, pub.text
         out["published"] = (await http.get(f"{base}/published/1/regions.json")).json()
 
     got = run(tmp_path, client, body)
@@ -93,7 +115,8 @@ def test_preview_cache_accept_and_publish_a_spill_part(tmp_path: Path) -> None:
     f = RegionsFile.from_json_obj(got["published"])
     chamber = [r for r in f.regions if r.label == "right chamber"]
     assert chamber and all(r.touchable and r.source == "teacher" for r in chamber)
-    # The fixed part is checked by its accepted outline; the others wait for the teacher.
+    # The accepted outline approved nothing; the teacher's check did. The others still wait.
+    assert got["before_check"] == []
     assert {r.label for r in f.regions if r.touchable} == {"right chamber"}
     assert not any(r.flags and r.flags[0].reason == "spill" for r in f.regions)
     assert got["published"] == got["draft"]
@@ -119,9 +142,10 @@ def test_fixing_a_touchable_part_keeps_the_other_regions_ids(tmp_path: Path) -> 
     ids = lambda f: {r["label"]: r["id"] for r in f["regions"]}  # noqa: E731
     assert ids(got["after"]) == ids(got["before"])
     lobe = next(r for r in got["after"]["regions"] if r["id"] == got["lobe"])
-    # An accepted outline is the teacher's check: only that part is touchable.
-    assert lobe["source"] == "teacher" and lobe["touchable"] and lobe["verified_by_teacher"]
-    assert [r["label"] for r in got["after"]["regions"] if r["touchable"]] == ["left lobe"]
+    # An accepted outline approves nothing (contract 1, Dec 17, 2026): the teacher checks it.
+    assert lobe["source"] == "teacher" and not lobe["touchable"]
+    assert not lobe["verified_by_teacher"]
+    assert [r["label"] for r in got["after"]["regions"] if r["touchable"]] == []
 
 
 def test_a_part_added_by_name_or_an_unknown_region_cannot_be_fixed(tmp_path: Path) -> None:

@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 508,
- "updated_at": "2026-12-17T19:19:13.701Z",
+ "rev": 512,
+ "updated_at": "2026-12-17T20:48:02.416Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4201,6 +4201,14 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "(a) The fingerprint also holds a geometry hash for each child, not only the child ids. (c) A unit test on the fingerprint function, with no SAM: adding a child and changing a child's outline each change the parent's fingerprint. (d) plan.md says a part swallowed by a new parent also has its check cleared, though its own audible area did not change: deliberately conservative. Rev 506 stays",
    "why": "Deepak's answer, Dec 17, 2026: a parent's audible area is its outline minus its children's, so a child's outline fix changes what the parent speaks over with no change to the parent's own fields. Deepak confirmed he chose 'Add parent and children' himself",
    "changed_at": "2026-12-17T19:19:13.701Z"
+  },
+  {
+   "id": "dec-mxrzwssr8kd4",
+   "date": "2026-12-17",
+   "title": "INFO 7375: nested parts (option A)",
+   "decision": "Option A, server side: at render a part is touchable only when its check is fresh and every drawn child is touchable, all the way down. Spill suggestions are exempt (a unit test on the rule with suggestion-shaped records). The integration test asserts only the paths it exercises (r2 inside r1 on the synthetic figure), and plan.md says which. Option B (silent holes in Explore) is noted as the better future design, not built.",
+   "why": "Explore speaks the smallest region under the finger, so an unchecked child inside a checked parent would speak the parent's name over the child. Stated cost: deferring a child defers its parent. No published demo sheet has nested regions, so A's effect is shown only by the synthetic tests.",
+   "changed_at": "2026-12-17T20:12:10.830Z"
   }
  ],
  "risks": [
@@ -4318,6 +4326,26 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-17T20:48:02.416Z",
+   "kind": "claude",
+   "text": "INFO 7375 step 4: Deepak approved it on Dec 17, 2026 with changes. Split into two commits: e69b2de, the contract amendment for option A (test_gate_binding.py, test_approvals.py, plan.md; every amended or added test failed on the code at 88b7173 and stays xfail strict; test_a_check_may_not_carry_its_own_fingerprints passed there and comes with the implementation, unmarked), then the implementation. Home path replaced with ~ in packet/evidence/raw/2026-12-17-step4-make-check.txt, the only raw evidence file that had it. Drafts of packet/gates.md and packet/action-surface-map.md hold the stated limits for the subject and line labels. evidence.md records the Mark X checked defect (a rename to the same label, not a check) fixed in step 4."
+  },
+  {
+   "ts": "2026-12-17T20:27:44.829Z",
+   "kind": "claude",
+   "text": "INFO 7375 step 4 (gate binding + option A) implemented, not committed, waiting for Deepak's review. A check carries the view it was made on and the server stores each part's fingerprint; only a check approves; a parent waits for its drawn children; publish refuses stale checks (409 checks_stale) and writes approvals.json; new uncheck op. On the final working tree, Dec 17, 2026: make check 804 pytest and 405 vitest passed, lint and typecheck clean; from a fresh copy, make demo-sheets published both sheets byte for byte equal to fixtures/qa/*_v4_regions.json and make eval reproduced both replays; fix_e2e, plan_e2e, ask_e2e and explore_e2e passed. Outputs in packet/evidence/raw/2026-12-17-step4-*.txt. Mock and fixture output only, no live call."
+  },
+  {
+   "ts": "2026-12-17T20:12:10.830Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: nested parts (option A)."
+  },
+  {
+   "ts": "2026-12-17T19:37:16.639Z",
+   "kind": "claude",
+   "text": "Commit 1615294's message says 35 decisions (revs 474 to 508); the tracker holds 33; revs 505 and 507 were edits."
+  },
   {
    "ts": "2026-12-17T19:19:13.701Z",
    "kind": "claude",
@@ -6797,26 +6825,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T06:31:38.865Z",
    "kind": "claude",
    "text": "Task d0-8 \"List 20 openly licensed figures for the eval set\" is now done. Note: spikes/eval-figures.md: 20 figures, 5 per type, all on Wikimedia Commons. Licenses: 7 PD, 1 CC0, 7 CC BY 4.0, 5 CC BY-SA 3.0/4.0, each checked on the file page and the Commons API, then rechecked independently (20 of 20 match). fixtures/heart.png is Heart_diagram-en.svg by ZooFari, CC BY-SA 3.0, 2048x1612 on white. Learned: Commons thumbnails come back at 3840 px with transparent backgrounds, so S0 must flatten onto white and resize locally; CC BY-SA figures need the license carried onto the tactile sheet."
-  },
-  {
-   "ts": "2026-10-24T06:14:19.920Z",
-   "kind": "claude",
-   "text": "Task d0-8 \"List 20 openly licensed figures for the eval set\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:13:43.832Z",
-   "kind": "claude",
-   "text": "Task d1-2 \"Check what Muse Wonder is\" is now done. Note: Read dev.meta.ai/docs/models and pricing-rate-limits. Wonder is muse-wonder-1.0, preview, 1M context, same request shape as Spark, 4.00/20.00 per 1M tokens. Decision: no job in the product; optional S1 comparison only if Spark recall misses 80 percent. Also noted: rate limit table says sam-3.1, models table says sam-3-1; SAM spike will confirm."
-  },
-  {
-   "ts": "2026-10-24T06:13:43.802Z",
-   "kind": "claude",
-   "text": "Decision: Muse Wonder has no job here."
-  },
-  {
-   "ts": "2026-10-24T06:12:14.346Z",
-   "kind": "claude",
-   "text": "Task d1-2 \"Check what Muse Wonder is\" is now doing."
   }
  ],
  "notes": "",

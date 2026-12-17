@@ -1,22 +1,16 @@
 """The teacher's check is bound to what the teacher saw (INFO 7375 final project, Dec 17, 2026).
 
 Contract: packet/plan.md, "Contract 1: the check is bound to what the teacher saw".
-Written before the implementation. Every test here fails on the code at hackathon-submission
-(6d81bf7) and is marked xfail(strict=True) until the implementation commit removes the mark.
-Amended for option A after commit 88b7173 (plan.md, "Contract amendment for option A"); each
-amended or added test was run on the code at 88b7173 first and fails there.
+Written before the implementation: commit 88b7173, then the option A amendment (plan.md,
+"Contract amendment for option A"), each marked xfail(strict=True); the implementation commit
+removed the marks. test_a_check_may_not_carry_its_own_fingerprints came with the
+implementation, unmarked: it already passed on the code at 88b7173 (plan.md says why).
 """
 
 import re
 from typing import Any
 
-import pytest
-
 from tests.test_api_figures import Api, assert_envelope, run
-
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="contract 1 (gate binding) is written; the implementation is not"
-)
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -222,6 +216,16 @@ def test_a_checked_parent_waits_for_its_unchecked_child(tmp_path: Any) -> None:
         assert r.status_code == 201, r.text  # deferring a child defers its parent, not publish
         rec = (await api.http.get(f"/api/figures/{fid}/published/1/approvals.json")).json()
         assert [a["part"] for a in rec["approvals"]] == ["r3"]
+
+    run(tmp_path, body)
+
+
+def test_a_check_may_not_carry_its_own_fingerprints(tmp_path: Any) -> None:
+    async def body(api: Api) -> None:
+        fid = await started(api)
+        body = {"op": "check", "seen": await seen(api, fid), "fingerprints": {"r3": "0" * 64}}
+        r = await api.http.patch(f"/api/figures/{fid}/regions/r3", json=body)
+        assert_envelope(r, 422, "invalid_request")
 
     run(tmp_path, body)
 

@@ -1,17 +1,12 @@
 """The part fingerprint a teacher's check is bound to (INFO 7375 final project, Dec 17, 2026).
 
 Contract: packet/plan.md, "Contract 1", "Part fingerprint". Unit tests on plain part records:
-no SAM, no pipeline. Written before app/pipeline/approvals.py exists, so each test imports it
-inside the test and fails until the implementation commit removes the xfail mark.
+no SAM, no pipeline. Written before app/pipeline/approvals.py existed (commit 88b7173, marked
+xfail strict), so each test imports it inside the test; the implementation commit removed the
+mark.
 """
 
 from typing import Any
-
-import pytest
-
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="contract 1 (part fingerprint) is written; the implementation is not"
-)
 
 SQUARE = [[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0]]
 CORE = [[10.0, 10.0], [20.0, 10.0], [20.0, 20.0], [10.0, 20.0]]

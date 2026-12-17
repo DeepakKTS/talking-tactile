@@ -25,6 +25,7 @@ class FakeServer {
   warnings: OverlapWarning[] | null = null; // null: a draft from before warnings, 404
   repairs: Repair[] | null = null;
   refuse: Violation[] | null = null;
+  stale: string[] | null = null; // publish answers 409 checks_stale naming these parts
   editVersion = 0;
   jobVersion = 0;
   polls = 0;
@@ -43,8 +44,8 @@ class FakeServer {
     const body = typeof init?.body === "string" ? (JSON.parse(init.body) as unknown) : init?.body ?? null;
     this.calls.push({ method, url, body });
     const path = url.split("?")[0] ?? url;
-    const json = (data: unknown, status = 200) =>
-      new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+    const json = (data: unknown, status = 200, etag?: string) =>
+      new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...(etag ? { ETag: `"${etag}"` } : {}) } });
     if (method === "POST" && path === "/api/figures") {
       this.polls = 0;
       return json({ figure_id: ID, created: this.created, job: this.job() }, this.created ? 202 : 200);
@@ -53,8 +54,8 @@ class FakeServer {
       this.polls++;
       return json({ figure_id: ID, job: this.job(), edit_version: this.editVersion, published: [] });
     }
-    if (path === `/api/figures/${ID}/regions.json`) return json(this.regions);
-    if (path === `/api/figures/${ID}/report.json`) return json(this.report);
+    if (path === `/api/figures/${ID}/regions.json`) return json(this.regions, 200, `regions${this.editVersion}`);
+    if (path === `/api/figures/${ID}/report.json`) return json(this.report, 200, `report${this.editVersion}`);
     if (path === `/api/figures/${ID}/repairs.json`) {
       return this.repairs ? json(this.repairs) : json({ error: { code: "not_found", message: "x", retryable: false } }, 404);
     }
@@ -76,13 +77,18 @@ class FakeServer {
     }
     if (method === "PATCH" && edit) {
       const r = this.regions.regions.find((x) => x.id === edit[1]);
-      const e = body as { op: string; label?: string; description?: string; also?: string[] };
+      const e = body as { op: string; label?: string; description?: string; also?: string[]; seen?: { edit_version: number; regions_sha256: string } };
       const checked = { verified_by_teacher: true, touchable: !r?.flags?.some((f) => f.reason === "spill") };
-      if (r && e.op === "label" && e.label) Object.assign(r, { label: e.label, ...checked });
-      if (r && e.op === "describe") Object.assign(r, { description: e.description, ...checked });
-      if (e.op === "check") {
+      const cleared = { verified_by_teacher: false, touchable: false }; // the part changed: its check no longer counts
+      if (e.op === "check" && !e.seen) return json({ error: { code: "invalid_request", message: "check.seen: Field required", retryable: false } }, 422);
+      if (e.op === "check" && (e.seen?.edit_version !== this.editVersion || e.seen.regions_sha256 !== `regions${this.editVersion}`)) {
+        return json({ error: { code: "view_stale", message: "The figure changed after this page loaded it.", retryable: false } }, 409);
+      }
+      if (r && e.op === "label" && e.label) Object.assign(r, { label: e.label, ...cleared });
+      if (r && e.op === "describe") Object.assign(r, { description: e.description, ...cleared });
+      if (e.op === "check" || e.op === "uncheck") {
         const ids = [edit[1], ...(e.also ?? [])];
-        for (const x of this.regions.regions.filter((x) => ids.includes(x.id))) Object.assign(x, checked);
+        for (const x of this.regions.regions.filter((x) => ids.includes(x.id))) Object.assign(x, e.op === "check" ? checked : cleared);
       }
       if (e.op === "delete" || e.op === "merge") this.regions.regions = this.regions.regions.filter((x) => x !== r);
       this.editVersion++;
@@ -98,6 +104,10 @@ class FakeServer {
       if (this.refuse) {
         return json({ error: { code: "rules_violated", message: "This version breaks 1 tactile rule.", retryable: false,
           edit_version: this.editVersion, violations: this.refuse } }, 409);
+      }
+      if (this.stale) {
+        return json({ error: { code: "checks_stale", message: "These parts have changed since you checked them.", retryable: false,
+          parts: this.stale } }, 409);
       }
       if (!this.regions.regions.some((r) => r.touchable)) {
         return json({ error: { code: "nothing_touchable", message: NOTHING_TOUCHABLE, retryable: false } }, 409);
@@ -302,8 +312,16 @@ describe("author page", () => {
       ["r9", { op: "merge", into: "r10" }],
       ["r10", { op: "label", label: "aortic arch" }],
     ]);
-    // The review reloads after the rename; publish from the reloaded page, once enabled.
+    // The review reloads after the rename. A merge and a rename approve nothing: publish is
+    // refused until the teacher checks the merged part (contract 1, Dec 17, 2026).
     await screen.findByRole("button", { name: "Edit aortic arch" });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Publish for students" }).hasAttribute("disabled")).toBe(false);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Publish for students" }));
+    expect(await screen.findByText(NOTHING_TOUCHABLE)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mark aortic arch checked" }));
+    await waitFor(() => { expect(screen.queryByRole("button", { name: "Mark aortic arch checked" })).toBeNull(); });
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Publish for students" }).hasAttribute("disabled")).toBe(false);
     });
@@ -357,7 +375,8 @@ describe("author page", () => {
     await waitFor(() => { expect(server.calls.slice(before).some((c) => c.method === "PATCH")).toBe(true); });
     const ids = [...new Set(synthetic.regions.map((r) => r.id.split("_")[0]))];
     const sent = server.calls.slice(before).filter((c) => c.method === "PATCH");
-    expect(sent.map((c) => [c.url.split("/").at(-1), c.body])).toEqual([[ids[0], { op: "check", also: ids.slice(1) }]]);
+    const seen = { edit_version: 0, regions_sha256: "regions0", report_sha256: "report0" };
+    expect(sent.map((c) => [c.url.split("/").at(-1), c.body])).toEqual([[ids[0], { op: "check", also: ids.slice(1), seen }]]);
   });
 
   it("cancels marking all parts checked", async () => {
@@ -433,7 +452,8 @@ describe("author page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mark left lobe checked" }));
     await waitFor(() => { expect(screen.queryByRole("button", { name: "Mark left lobe checked" })).toBeNull(); });
     const patch = server.calls.filter((c) => c.method === "PATCH");
-    expect(patch[0]).toMatchObject({ url: `/api/figures/${ID}/regions/r7`, body: { op: "label", label: "left lobe" } });
+    expect(patch[0]).toMatchObject({ url: `/api/figures/${ID}/regions/r7`,
+      body: { op: "check", also: [], seen: { edit_version: 0, regions_sha256: "regions0", report_sha256: "report0" } } });
 
     fireEvent.click(screen.getByRole("button", { name: "Edit stem" }));
     fireEvent.change(screen.getByLabelText("New name for stem"), { target: { value: "stalk" } });
@@ -483,6 +503,35 @@ describe("author page", () => {
     const refused = await screen.findByRole("list", { name: "Refused because" });
     expect(refused.textContent).toBe("Point symbol size: pore. Measured 4.04 mm, limit 6.4 mm.");
     expect(screen.queryByRole("link", { name: /Explore/ })).toBeNull();
+  });
+
+  it("a check made on an older view is refused, and the message says so", async () => {
+    await upload();
+    server.editVersion = 1; // another tab changed the figure; this page still shows version 0
+    fireEvent.click(screen.getByRole("button", { name: "Mark left lobe checked" }));
+    expect(await screen.findByText("The figure changed after this page loaded it.")).toBeTruthy();
+  });
+
+  it("a part with an unchecked part inside it says it waits for that part", async () => {
+    await upload();
+    const parts = screen.getByRole("list", { name: "Parts" });
+    expect(within(parts).getByText("A student can touch it once the parts inside it are checked too: inner core.")).toBeTruthy();
+  });
+
+  it("a publish refused for stale checks lists the parts, to check again or leave unchecked", async () => {
+    server.stale = ["r7", "r8"];
+    await upload();
+    fireEvent.click(screen.getByRole("button", { name: "Mark right lobe checked" }));
+    await waitFor(() => { expect(screen.queryByRole("button", { name: "Mark right lobe checked" })).toBeNull(); });
+    fireEvent.click(screen.getByRole("button", { name: "Publish for students" }));
+    const list = await screen.findByRole("list", { name: "Changed since checked" });
+    expect(within(list).getAllByRole("listitem").map((li) => li.querySelector("strong")?.textContent)).toEqual(["left lobe", "right lobe"]);
+    expect(screen.queryByRole("link", { name: /Explore/ })).toBeNull();
+    server.stale = null;
+    fireEvent.click(within(list).getByRole("button", { name: "Leave right lobe unchecked" }));
+    await waitFor(() => {
+      expect(server.calls.filter((c) => c.method === "PATCH").at(-1)).toMatchObject({ url: `/api/figures/${ID}/regions/r8`, body: { op: "uncheck" } });
+    });
   });
 
   it("a publish gives the print PDF, the print steps and the Explore link for that version", async () => {

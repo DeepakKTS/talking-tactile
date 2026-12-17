@@ -2,14 +2,8 @@
 when every drawn child of it is touchable too. Unit tests on the rule with plain records,
 including suggestion-shaped ones, whatever the synthetic figure happens to contain. Each test
 imports app/pipeline/approvals.py inside it, as test_fingerprint.py does. Written before the
-module exists (the option A amendment after commit 88b7173), so every test fails until the
-implementation commit removes the xfail mark."""
-
-import pytest
-
-pytestmark = pytest.mark.xfail(
-    strict=True, reason="contract 1, option A, is written; the implementation is not"
-)
+module existed (the option A amendment, marked xfail strict); the implementation commit removed
+the mark."""
 
 
 def test_a_part_without_children_needs_only_its_own_check() -> None:

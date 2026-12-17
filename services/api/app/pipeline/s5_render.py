@@ -90,7 +90,14 @@ def render(
         figure_id=figure_id, title=u.title, figure_type=u.figure_type, summary=u.summary
     )
     regions = build_regions_file(
-        c.sheet, c.braille, info, rules, notes.descriptions, notes.verified, teacher
+        c.sheet,
+        c.braille,
+        info,
+        rules,
+        notes.descriptions,
+        teacher=teacher,
+        checks=notes.checks,
+        members=notes.members,
     )
     report = validate_sheet(c.sheet, rules) + check_svg_ids(svg, regions)
     repairs = [

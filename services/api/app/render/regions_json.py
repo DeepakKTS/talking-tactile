@@ -29,6 +29,7 @@ from app.models.regions import (
     Subject,
     TeacherEntry,
 )
+from app.pipeline.approvals import check_state
 
 MIN_MERGE = 2
 
@@ -62,28 +63,49 @@ class FigureInfo(BaseModel):
     summary: str
 
 
-def build_regions_file(
+def build_regions_file(  # noqa: PLR0913  the S5 inputs, each one passed by name
     sheet: Sheet,
     braille: BrailleLayout,
     info: FigureInfo,
     rules: TactileRules,
     descriptions: Mapping[str, str] | None = None,
+    *,
     verified: AbstractSet[str] = frozenset(),
     teacher: TeacherInfo | None = None,
+    checks: Mapping[str, str | None] | None = None,
+    members: Mapping[str, Sequence[str]] | None = None,
 ) -> RegionsFile:
-    """descriptions and verified come from teacher edits, keyed by reconciled part id; every
-    piece of a part shares them, and so do S2's flags in teacher."""
-    descriptions = descriptions or {}
+    """descriptions come from teacher edits, keyed by reconciled part id; every piece of a
+    part shares them, and so do S2's flags in teacher. With checks (each part's latest check,
+    from edits.annotations), a part is touchable only when its check's fingerprint matches the
+    part in this file and every drawn child of it is touchable (app/pipeline/approvals.py):
+    the file is built once with nothing touchable, its parts fingerprinted, then built again.
+    Without checks, verified names the touchable parts directly (the synthetic sheet)."""
+    if checks is not None:
+        base = _assemble(sheet, braille, info, rules, descriptions or {}, frozenset(), teacher)
+        verified = check_state(base, checks, members or {}).touchable
+    return _assemble(sheet, braille, info, rules, descriptions or {}, verified, teacher)
+
+
+def _assemble(
+    sheet: Sheet,
+    braille: BrailleLayout,
+    info: FigureInfo,
+    rules: TactileRules,
+    descriptions: Mapping[str, str],
+    verified: AbstractSet[str],
+    teacher: TeacherInfo | None,
+) -> RegionsFile:
     teacher = teacher or TeacherInfo()
     d = rules.render.coordinate_decimals
     width, height = rules.page.dimensions_mm[sheet.page]
     abbrev = {p.region_id: p.line.text for p in braille.placements if p.kind == "abbrev"}
     centers = centroids(sheet.regions, rules.layout.inside_point_tolerance_mm)
     neighbors = find_neighbors(sheet.regions, rules.layout.neighbor_max_gap_mm)
-    # Touch requires the teacher's check (Oct 30): a part is touchable once the teacher
-    # checked, renamed, described, merged into, added it or set its outline. S2's thin and
-    # under_point_symbol flags inform and leave it touchable; spill suggestions never are.
-    checked = {r.id for r in sheet.regions if r.group_key in verified or r.source == "teacher"}
+    # Touch requires the teacher's check: since Dec 17, 2026 only a check approves, bound to
+    # the part's fingerprint (build_regions_file). S2's thin and under_point_symbol flags
+    # inform and leave a part touchable; spill suggestions never are.
+    checked = {r.id for r in sheet.regions if r.group_key in verified}
     regions: list[Region] = []
     for r in sheet.regions:
         pts = ring_mm(list(r.polygon.exterior.coords)[:-1], d)

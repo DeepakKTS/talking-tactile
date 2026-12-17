@@ -10,8 +10,9 @@ Mock mode answers the heart from its live recordings (fixtures/recorded/replays.
 questions included (qa7_ask_*, the question eval of Nov 3 on answer prompt v2 at minimal effort, and the transcribe
 clips qa_ask_transcribe_* of Oct 30), so no request reaches the network.
 
-1. /author: upload heart.png; press the aortic arch merge; Mark all parts checked; describe
-   the left ventricle and the right atrium as the eval did. Publish. The published
+1. /author: upload heart.png; press the aortic arch merge; describe the left ventricle and the
+   right atrium as the eval did; Mark all parts checked (last: since Dec 17, 2026 an edit after
+   a check makes it stale, packet/plan.md contract 1). Publish. The published
    regions.json must equal fixtures/qa/heart_v4_regions.json, the version the answers were
    recorded on.
 2. /explore: type "What does the left ventricle do?". The answer comes from the teacher's
@@ -66,13 +67,14 @@ def author(page: Page) -> None:
     page.get_by_role("button", name=MERGE).click()
     page.get_by_role("button", name="Edit aortic arch", exact=True).wait_for(timeout=180000)
     enabled(page, "Publish for students")
-    check_all(page)
     for part, text in DESCRIPTIONS.items():
         page.get_by_role("button", name=f"Edit {part}", exact=True).click()
         page.get_by_label(f'Description of {part}, spoken on "more"').fill(text)
         page.get_by_role("button", name=f"Save description of {part}").click()
         page.get_by_role("button", name=f"Edit {part}", exact=True).wait_for(timeout=120000)
         enabled(page, "Publish for students")
+    check_all(page)
+    enabled(page, "Publish for students")
 
 
 def main() -> None:

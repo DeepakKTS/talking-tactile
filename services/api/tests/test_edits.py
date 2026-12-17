@@ -11,12 +11,15 @@ from app.models.mask import Mask
 from app.pipeline.edits import (
     EDIT,
     AddEdit,
+    CheckEdit,
     DeleteEdit,
     DescribeEdit,
     EditError,
     EditStore,
     LabelEdit,
     MergeEdit,
+    SeenView,
+    UncheckEdit,
     annotations,
     apply_edits,
     edits_digest,
@@ -139,7 +142,23 @@ def test_annotations_follow_the_same_numbering_as_apply() -> None:
     ]
     notes = annotations(edits)
     assert notes.descriptions == {"r2": "The middle layer."}
-    assert notes.verified == {"r1", "r2", "r4", "t1", "t2"}
+    assert notes.checks == {}  # only a check approves (contract 1, Dec 17, 2026)
+    assert notes.members == {"r4": ("r3",)}
+
+
+def test_annotations_keep_each_parts_latest_check_or_uncheck() -> None:
+    seen = SeenView(edit_version=2, regions_sha256="a" * 64, report_sha256="b" * 64)
+    fp = {"r1": "1" * 64, "r2": "2" * 64, "r3": "3" * 64}
+    edits = [
+        CheckEdit(op="check", region="r1", also=["r2_2", "r3"], seen=seen, fingerprints=fp),
+        UncheckEdit(op="uncheck", region="r2"),
+        CheckEdit(op="check", region="r4"),  # stored before checks were bound: no fingerprint
+        MergeEdit(op="merge", region="r5", into="r3"),
+    ]
+    notes = annotations(edits)
+    assert notes.checks == {"r1": "1" * 64, "r2": None, "r3": "3" * 64, "r4": ""}
+    assert notes.seen == {"r1": seen, "r3": seen, "r4": None}
+    assert notes.members == {"r3": ("r5",)}
 
 
 def test_edits_are_validated_before_they_are_stored() -> None:

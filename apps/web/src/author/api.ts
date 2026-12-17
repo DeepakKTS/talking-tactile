@@ -61,9 +61,19 @@ export interface OverlapWarning {
   text: string;
 }
 
+/** What the page showed when the teacher checked: the draft's edit version and the sha256
+ * (ETag) of the regions.json and rules report it rendered. The server refuses a check made on
+ * any other view and binds the check to each part as it was in that view. */
+export interface Seen {
+  edit_version: number;
+  regions_sha256: string;
+  report_sha256: string;
+}
+
 export type Edit =
   | { op: "label"; label: string }
-  | { op: "check"; also?: string[] }
+  | { op: "check"; also?: string[]; seen: Seen }
+  | { op: "uncheck"; also?: string[] }
   | { op: "describe"; description: string }
   | { op: "merge"; into: string }
   | { op: "delete" }
@@ -93,6 +103,7 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly violations: Violation[] = [],
+    readonly parts: string[] = [], // checks_stale: the parts whose check went stale
   ) {
     super(message);
   }
@@ -101,13 +112,19 @@ export class ApiError extends Error {
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 interface ErrorBody {
-  error?: { code?: string; message?: string; violations?: Violation[] };
+  error?: { code?: string; message?: string; violations?: Violation[]; parts?: string[] };
 }
+
+const tagOf = (res: Response) => (res.headers.get("ETag") ?? "").replace(/^W\//, "").replaceAll('"', "");
 
 export class FigureApi {
   constructor(private readonly fetchFn: Fetch = (u, i) => fetch(u, i)) {}
 
   private async json<T>(url: string, init?: RequestInit): Promise<T> {
+    return (await (await this.response(url, init)).json()) as T;
+  }
+
+  private async response(url: string, init?: RequestInit): Promise<Response> {
     let res: Response;
     try {
       res = await this.fetchFn(url, init);
@@ -121,9 +138,10 @@ export class FigureApi {
         body.error?.code ?? "http_error",
         body.error?.message ?? `The server answered ${res.status}.`,
         body.error?.violations ?? [],
+        body.error?.parts ?? [],
       );
     }
-    return (await res.json()) as T;
+    return res;
   }
 
   upload(file: Blob, name: string, opts: { page: "letter" | "a4"; gradeBand: string | null; pageIndex: number }) {
@@ -145,6 +163,19 @@ export class FigureApi {
 
   report(id: string) {
     return this.json<Violation[]>(`/api/figures/${id}/report.json`);
+  }
+
+  /** The draft's parts and rules report, with what a check made on them must say it saw. */
+  async draft(id: string, editVersion: number): Promise<{ file: RegionsFile; report: Violation[]; seen: Seen }> {
+    const [r, v] = await Promise.all([
+      this.response(`/api/figures/${id}/regions.json`),
+      this.response(`/api/figures/${id}/report.json`),
+    ]);
+    return {
+      file: parseRegions(await r.json()),
+      report: (await v.json()) as Violation[],
+      seen: { edit_version: editVersion, regions_sha256: tagOf(r), report_sha256: tagOf(v) },
+    };
   }
 
   /** S4's repairs on the sheet (pieces left out), for the teacher; older drafts have none. */
