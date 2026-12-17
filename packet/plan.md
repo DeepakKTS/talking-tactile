@@ -60,6 +60,8 @@ change when another part changes, and the teacher does not approve them part by 
   latest check or uncheck naming it is a check, and that check's fingerprint equals the
   part's fingerprint now. Only a check approves. A rename, description, merge, added part or
   accepted Fix outline no longer marks a part verified.
+- Option A (decided Dec 17, 2026, see below): a part with a fresh check is touchable only when
+  every drawn child of it is touchable too, all the way down.
 - A check is stale when the latest check or uncheck naming the part is a check and the
   fingerprints differ. This covers a later edit, merge, add or delete that changes the part,
   a pipeline re-run that changes it, and a part id that now names a different part.
@@ -73,6 +75,8 @@ change when another part changes, and the teacher does not approve them part by 
 | Case | Answer |
 |---|---|
 | A check with no `seen` | 422 `invalid_request` |
+| A check that carries its own `fingerprints` (only the server sets them) | 422 `invalid_request` |
+| A check sent while the latest edit is still being applied | 409 `not_ready` |
 | A check whose `seen` is not the current draft (edit version, or either sha256) | 409 `view_stale`, nothing stored |
 | Publish while any check is stale | 409 `checks_stale`, naming the parts |
 | Existing refusals (rule violations, no report, nothing touchable, not ready) | unchanged |
@@ -81,7 +85,38 @@ change when another part changes, and the teacher does not approve them part by 
 delete the part (refuse), or uncheck it (defer: it stays on the sheet, not touchable, and
 Explore names it in the intro, as for any unchecked part).
 
-**Tests (15).** In [`services/api/tests/test_gate_binding.py`](../services/api/tests/test_gate_binding.py),
+**Option A: a parent waits for its children.** Explore speaks the smallest region under the
+finger (`apps/web/src/explore/regionIndex.ts`, lines 109 and 151) and drops untouchable regions
+when it loads a sheet (`apps/web/src/explore/loader.ts`, line 94). So a checked parent with an
+unchecked child inside it would speak the parent's name over the child's area: a label the
+teacher never approved for that spot. Under option A the parent is not touchable until every
+drawn child is touchable. The rule is `with_children_checked` in
+[`services/api/app/pipeline/approvals.py`](../services/api/app/pipeline/approvals.py), applied
+in S5 after the fingerprint rule.
+
+- **Cost.** Deferring a child defers its parent. A teacher who leaves one small part unchecked
+  also loses touch on the part around it. Publish still goes ahead with the parts that are
+  touchable; the Author page says on the parent's row which parts inside it wait for a check.
+- **Exempt.** Spill suggestions (`s1`, ...) are drawn for the teacher and never touchable;
+  S5 gives them no parent, `part_views` leaves them out, and `with_children_checked` ignores
+  any id passed as a suggestion. The subject silhouette is a top-level field, not a region,
+  and lines are not regions; neither is a child in this rule.
+- **Which paths the tests exercise.** The synthetic figure has one nested pair, `r2` (inner
+  core) inside `r1` (outer chamber), and no spill suggestion. The API test
+  `test_a_checked_parent_waits_for_its_unchecked_child` exercises the parent waiting for an
+  unchecked child, both becoming touchable once the child is checked, and the parent waiting
+  again after the child is unchecked; `test_a_delete_never_moves_a_check_to_other_content`
+  exercises deleting a checked child. Grandchildren, a parent cycle, a part added by the
+  teacher as a parent, and the suggestion exemption are covered only by the unit tests in
+  [`services/api/tests/test_approvals.py`](../services/api/tests/test_approvals.py), on plain
+  records. No published demo sheet has nested regions, so no demo sheet shows option A.
+- **Option B, the better future design, not built.** Explore would keep unchecked drawn
+  regions in its index as silent holes: inside one it says nothing, or plays a short "not
+  checked" tone, and the parent stays touchable outside the child. It is more exact, but it
+  changes `loader.ts`, `regionIndex.ts` and the touch state machine, and needs its own
+  vitest, keyboard and accessibility checks.
+
+**Tests (15), as first written in `88b7173` (amended below for option A).** In [`services/api/tests/test_gate_binding.py`](../services/api/tests/test_gate_binding.py),
 through the API in mock mode on the synthetic figure (10): a check without `seen`; a check on
 an outdated view; the normal path, with the approval records in the published version; an
 edit after a check; a merge into a checked part; a re-run after a check; uncheck, then
@@ -118,6 +153,39 @@ xfail mark taken off (the code at `219bf15`). Of the 15 tests:
   a re-run) is not reproduced by any test: the mock replays one fixed order. The fingerprint
   rule covers it by construction, because the check holds the reviewed content, not the id.
 
+**Contract amendment for option A.** Written after commit `88b7173`, following Deepak's
+option A decision (`TRACKER.html` rev 510, Dec 17, 2026, "INFO 7375: nested parts (option
+A)"), and committed before the implementation, with the same xfail(strict=True) marks.
+
+- Under option A, `r1` alone is never touchable on the synthetic figure, because its child
+  `r2` is unchecked. So five tests that checked `r1` alone now use `r3` and `r5`, which have no
+  children: the normal path, the edit after a check, the re-run, uncheck, and the edit to
+  another part. The delete test now also checks `r2`, so that `r1` is touchable before `r2` is
+  deleted, and its clearing shows the fingerprint rule.
+- Added to `test_gate_binding.py`: `test_a_checked_parent_waits_for_its_unchecked_child`
+  (option A) and `test_a_version_published_before_approval_records_answers_404_for_them` (a
+  version published before Dec 17, 2026 has no `approvals.json`; asking for it must be a 404,
+  not a server error).
+- New file [`services/api/tests/test_approvals.py`](../services/api/tests/test_approvals.py):
+  five unit tests of the option A rule on plain records. Each imports the module inside the
+  test, so the file collects before the module exists.
+
+**Honest limit of the amendment, run on the code at `88b7173` on Dec 17, 2026** (the amended
+tests copied into an export of that commit, run with no xfail mark):
+
+- The 6 amended tests and the 2 added API tests fail only at their first check, with 422
+  `check.seen: Extra inputs are not permitted`. That shows the interface is missing, not the
+  behavior.
+- The 5 unit tests fail only at `ModuleNotFoundError: No module named
+  'app.pipeline.approvals'`.
+- One more test was written with the amendment and **passes** on the code at `88b7173`:
+  `test_a_check_may_not_carry_its_own_fingerprints`. A check that sends its own `fingerprints`
+  already gets 422 `invalid_request`, because the old check edit forbids any field it does not
+  know. So it is not in this commit: it comes with the implementation, unmarked. It guards the
+  rule after the change, when the check edit gains a `fingerprints` field that only the server
+  may set.
+- After the implementation: 13 API tests, 5 fingerprint tests, 5 option A tests.
+
 **Added parts and a neighbor's outline.** An added part takes only pixels no other part
 holds, or nests inside one part (`edits.py` docstring, lines 13 to 15), so an add does not move
 a neighbor's pixels as the code stands; when it nests, the parent gains a child, which the
@@ -127,12 +195,19 @@ a neighbor's polygon; `test_each_reviewed_field_changes_the_fingerprint` shows a
 pieces changes the fingerprint. No API test builds either case end to end with the mock: it
 has no recorded SAM answer for an added part or a new outline on this figure.
 
-**Known consequences, to change in the implementation commit.** The Author page sends `seen`
-with each check and offers uncheck. `app/demo_sheets.py` replays its edits with the checks
-last, so the published sheets keep the same touchable parts and the recorded question answers
-still match. The e2e scripts `fix_e2e.py` and `plan_e2e.py` gain a check step after the Fix
-outline and the merge. Existing tests that check parts send `seen`. The test that lists a
-published version's files gains `approvals.json`.
+**Consequences, to change in the implementation commit.** The Author page sends `seen` with
+each check (the ETags of the `regions.json` and `report.json` responses it rendered), and
+"Mark X checked" sends a check where it sent a rename to the same label. A publish refused
+with `checks_stale` lists the parts, each with "Mark X checked" and "Leave X unchecked" (the
+uncheck op). `app/demo_sheets.py` replays its edits with the checks last and checks the merged
+aortic arch (`r10`) by name, where version 4 counted its rename as a check, so the published
+sheets keep the same touchable parts and the recorded question answers still match.
+`ask_e2e.py` describes the two parts before Mark all parts checked. `explore_e2e.py` expects
+one part fewer to be checked after its rename and its check, because the rename approves
+nothing. `fix_e2e.py` and `plan_e2e.py` already press Mark all parts checked after the Fix
+outline and the merge, so they do not change. Existing tests that check parts send `seen`;
+tests that expected a rename, description, merge or accepted outline to make a part touchable
+check it; the test that lists a published version's files gains `approvals.json`.
 
 **Not covered.** The check binds a part to its fingerprint, not to the teacher's identity:
 there are no accounts (`PLAN.md` section 10). Nothing proves a person looked at the screen;

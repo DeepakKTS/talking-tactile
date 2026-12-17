@@ -3,6 +3,8 @@
 Contract: packet/plan.md, "Contract 1: the check is bound to what the teacher saw".
 Written before the implementation. Every test here fails on the code at hackathon-submission
 (6d81bf7) and is marked xfail(strict=True) until the implementation commit removes the mark.
+Amended for option A after commit 88b7173 (plan.md, "Contract amendment for option A"); each
+amended or added test was run on the code at 88b7173 first and fails there.
 """
 
 import re
@@ -81,15 +83,15 @@ def test_the_normal_path_publishes_the_approval_records(tmp_path: Any) -> None:
     async def body(api: Api) -> None:
         fid = await started(api)
         view = await seen(api, fid)
-        await check(api, fid, "r1", "r3")
-        assert await touchable(api, fid) == {"r1", "r3"}
+        await check(api, fid, "r3", "r5")
+        assert await touchable(api, fid) == {"r3", "r5"}
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert r.status_code == 201, r.text
         assert "approvals.json" in r.json()["files"]
         rec = (await api.http.get(f"/api/figures/{fid}/published/1/approvals.json")).json()
         assert rec["figure_id"] == fid
         assert rec["version"] == 1
-        assert [a["part"] for a in rec["approvals"]] == ["r1", "r3"]
+        assert [a["part"] for a in rec["approvals"]] == ["r3", "r5"]
         for a in rec["approvals"]:
             assert HEX64.match(a["fingerprint"])
             assert a["seen"] == view
@@ -101,14 +103,14 @@ def test_the_normal_path_publishes_the_approval_records(tmp_path: Any) -> None:
 def test_an_edit_to_a_checked_part_makes_its_check_stale(tmp_path: Any) -> None:
     async def body(api: Api) -> None:
         fid = await started(api)
-        await check(api, fid, "r1", "r3")
-        await edit(api, fid, "r1", {"op": "label", "label": "outer room"})
-        assert await touchable(api, fid) == {"r3"}
+        await check(api, fid, "r3", "r5")
+        await edit(api, fid, "r3", {"op": "label", "label": "right room"})
+        assert await touchable(api, fid) == {"r5"}
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert_envelope(r, 409, "checks_stale")
-        assert "r1" in r.json()["error"]["message"]
-        await check(api, fid, "r1")  # the teacher looks again and approves the new label
-        assert await touchable(api, fid) == {"r1", "r3"}
+        assert "r3" in r.json()["error"]["message"]
+        await check(api, fid, "r3")  # the teacher looks again and approves the new label
+        assert await touchable(api, fid) == {"r3", "r5"}
         assert (await api.http.post(f"/api/figures/{fid}/publish")).status_code == 201
 
     run(tmp_path, body)
@@ -128,10 +130,11 @@ def test_a_merge_into_a_checked_part_clears_its_check(tmp_path: Any) -> None:
 def test_a_rerun_that_changes_a_checked_part_makes_its_check_stale(tmp_path: Any) -> None:
     async def body(api: Api) -> None:
         fid = await started(api)
-        await check(api, fid, "r1")
+        await check(api, fid, "r3")
+        assert await touchable(api, fid) == {"r3"}
         assert (await api.upload(page="a4")).status_code == 202  # a new job, other geometry
         await api.wait(fid)
-        assert "r1" not in await touchable(api, fid)
+        assert "r3" not in await touchable(api, fid)
         assert_envelope(await api.http.post(f"/api/figures/{fid}/publish"), 409, "checks_stale")
 
     run(tmp_path, body)
@@ -140,14 +143,14 @@ def test_a_rerun_that_changes_a_checked_part_makes_its_check_stale(tmp_path: Any
 def test_uncheck_defers_a_part_and_publish_goes_ahead(tmp_path: Any) -> None:
     async def body(api: Api) -> None:
         fid = await started(api)
-        await check(api, fid, "r1", "r3")
-        await edit(api, fid, "r1", {"op": "label", "label": "outer room"})
-        await edit(api, fid, "r1", {"op": "uncheck"})
-        assert await touchable(api, fid) == {"r3"}
+        await check(api, fid, "r3", "r5")
+        await edit(api, fid, "r3", {"op": "label", "label": "right room"})
+        await edit(api, fid, "r3", {"op": "uncheck"})
+        assert await touchable(api, fid) == {"r5"}
         r = await api.http.post(f"/api/figures/{fid}/publish")
         assert r.status_code == 201, r.text
         rec = (await api.http.get(f"/api/figures/{fid}/published/1/approvals.json")).json()
-        assert [a["part"] for a in rec["approvals"]] == ["r3"]
+        assert [a["part"] for a in rec["approvals"]] == ["r5"]
 
     run(tmp_path, body)
 
@@ -166,23 +169,25 @@ def test_only_an_explicit_check_approves_a_part(tmp_path: Any) -> None:
 def test_a_check_survives_an_edit_that_leaves_the_part_unchanged(tmp_path: Any) -> None:
     async def body(api: Api) -> None:
         fid = await started(api)
-        await check(api, fid, "r1", "r3")
+        await check(api, fid, "r3", "r5")
         await edit(api, fid, "r9", {"op": "describe", "description": "A small round hole."})
-        assert await touchable(api, fid) == {"r1", "r3"}
+        assert await touchable(api, fid) == {"r3", "r5"}
         assert (await api.http.post(f"/api/figures/{fid}/publish")).status_code == 201
 
     run(tmp_path, body)
 
 
 def test_a_delete_never_moves_a_check_to_other_content(tmp_path: Any) -> None:
-    """Part ids are positions in S2's list. Check three parts, delete another one, and every
-    check either stays on the content the teacher reviewed or is cleared. The synthetic figure
-    has no r4, so r5 stands in. r1 is the deleted r2's parent: its children change, so its
-    check clears, as the fingerprint's nesting fields require."""
+    """Part ids are positions in S2's list. Check four parts, delete one of them, and every
+    other check either stays on the content the teacher reviewed or is cleared. The synthetic
+    figure has no r4, so r5 stands in. r1 is the deleted r2's parent: its children change, so
+    its check clears, as the fingerprint's nesting fields require. r2 is checked too, so that
+    r1 is touchable before the delete (option A: a parent waits for its children)."""
 
     async def body(api: Api) -> None:
         fid = await started(api)
-        await check(api, fid, "r1", "r3", "r5")
+        await check(api, fid, "r1", "r2", "r3", "r5")
+        assert await touchable(api, fid) == {"r1", "r2", "r3", "r5"}
         before = (await api.http.get(f"/api/figures/{fid}/regions.json")).json()
         reviewed = {
             r["id"]: (r["label"], r["polygon_mm"]) for r in before["regions"] if r["touchable"]
@@ -195,5 +200,42 @@ def test_a_delete_never_moves_a_check_to_other_content(tmp_path: Any) -> None:
         assert {r["id"] for r in after["regions"] if r["touchable"]} <= set(reviewed)
         # r1 lost its child, so what a finger inside r1 hears changed: its check clears.
         assert await touchable(api, fid) == {"r3", "r5"}
+
+    run(tmp_path, body)
+
+
+def test_a_checked_parent_waits_for_its_unchecked_child(tmp_path: Any) -> None:
+    """Option A (plan.md): Explore speaks the smallest region under the finger, so a checked
+    r1 with an unchecked r2 inside would speak r1's name over r2. r1 stays untouchable until
+    r2 is checked, and again once r2 is unchecked. This is the only nested pair in the
+    synthetic figure; the suggestion exemption is covered in tests/test_approvals.py."""
+
+    async def body(api: Api) -> None:
+        fid = await started(api)
+        await check(api, fid, "r1", "r3")
+        assert await touchable(api, fid) == {"r3"}
+        await check(api, fid, "r2")
+        assert await touchable(api, fid) == {"r1", "r2", "r3"}
+        await edit(api, fid, "r2", {"op": "uncheck"})
+        assert await touchable(api, fid) == {"r3"}
+        r = await api.http.post(f"/api/figures/{fid}/publish")
+        assert r.status_code == 201, r.text  # deferring a child defers its parent, not publish
+        rec = (await api.http.get(f"/api/figures/{fid}/published/1/approvals.json")).json()
+        assert [a["part"] for a in rec["approvals"]] == ["r3"]
+
+    run(tmp_path, body)
+
+
+def test_a_version_published_before_approval_records_answers_404_for_them(tmp_path: Any) -> None:
+    async def body(api: Api) -> None:
+        fid = await started(api)
+        await check(api, fid, "r3")
+        assert (await api.http.post(f"/api/figures/{fid}/publish")).status_code == 201
+        pub = api.service.publications.get(fid, 1)
+        assert pub is not None
+        api.service.publications.path(pub, "approvals.json").unlink()  # as before Dec 17
+        r = await api.http.get(f"/api/figures/{fid}/published/1/approvals.json")
+        assert_envelope(r, 404, "not_found")
+        assert (await api.http.get(f"/api/figures/{fid}/published/1/regions.json")).is_success
 
     run(tmp_path, body)
