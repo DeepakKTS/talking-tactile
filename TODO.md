@@ -2,7 +2,7 @@ Generated from TRACKER.html by scripts/tracker.py todo. Do not edit by hand.
 
 # TODO.md
 
-Tracker rev 528, updated 2026-12-18T00:45:59.478Z. Change tasks with scripts/tracker.py, then run scripts/tracker.py todo.
+Tracker rev 529, updated 2026-12-18T00:58:41.466Z. Change tasks with scripts/tracker.py, then run scripts/tracker.py todo.
 If a task runs 50 percent over its time box, take its fallback. If it has none, propose one first.
 
 ## Day 0: Oct 23 to 25
@@ -475,6 +475,8 @@ If a task runs 50 percent over its time box, take its fallback. If it has none, 
 - [x] d10-2 Submit by 3 PM ET (30 min)
   - The official deadline is 9 PM ET. Do not use it.
   - Note: Submitted Nov 4 before the 9 PM ET deadline, after the 3 PM ET target: team 3765, Indie track, Push the Frontier, repo and video https://www.youtube.com/watch?v=t0WsLi3jYXY. Submitted state tagged hackathon-submission (6d81bf7).
+- [ ] d10-3 INFO 7375 Phase 10: point tracker issue 2's note at the clean final-verify log
+  - After Phase 10 reruns make final-verify on a clean committed tree, add a note to issue i-mw2h5wtb9cmw citing the clean-hash explore_e2e log in place of the -dirty one (Deepak, Dec 17, 2026).
 
 ## Open issues
 
