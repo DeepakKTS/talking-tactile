@@ -282,3 +282,15 @@ demo-sheets itself and passed
 - **Phase 10.** `make final-verify` must run again on a clean committed tree after the last
   commit. The packet cites only logs named with a clean hash; the `-dirty` logs above are the
   step 7 review run (Deepak, Dec 17, 2026).
+
+## Preflight and the ledger count
+
+Added Dec 17, 2026, at Deepak's request.
+
+- **What preflight without `--live` shows (code inspection).** It checks only that the key file
+  exists: `services/api/.env` has a non-empty `MODEL_API_KEY` line and is git-ignored
+  (`scripts/preflight.py:6-7`, `:138-139`). It makes no Meta call, so it does not show that the key
+  works. The held-out live run is what confirms the key works.
+- **Ledger lines and live calls (code inspection).** `eval/live/ledger.jsonl` has 1,038 lines;
+  preflight reports 1037 live calls because line 5 is a cache hit (Oct 28, `sam-3.1`), which
+  `read_ledger` does not count as a call (`scripts/tracker.py:462-463`).

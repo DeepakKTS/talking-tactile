@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 534,
- "updated_at": "2026-12-18T01:06:07.911Z",
+ "rev": 538,
+ "updated_at": "2026-12-18T01:54:19.230Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4344,6 +4344,38 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Live run: approved in principle at about $0.15 for 20 questions. Run make preflight first and show me the result before any held-out call. Each call goes through the permission table, the budget stop and the ledger.",
    "why": "Deepak's words, verbatim, Dec 17, 2026.",
    "changed_at": "2026-12-18T01:06:07.911Z"
+  },
+  {
+   "id": "dec-mxsbjo88zw52",
+   "date": "2026-12-17",
+   "title": "INFO 7375: preflight failures before the held-out run",
+   "decision": "Preflight: accept the CI and push failures until Phase 11. The live run happens only after the freeze commit, with preflight rerun and git clean passing. In evidence.md, record that preflight without --live checks only that the key file exists, and that the held-out run is what confirms the key works.",
+   "why": "Deepak, Dec 17, 2026, verbatim.",
+   "changed_at": "2026-12-18T01:37:53.776Z"
+  },
+  {
+   "id": "dec-mxsbjo9okzza",
+   "date": "2026-12-17",
+   "title": "INFO 7375: contents of the held-out freeze commit",
+   "decision": "The evidence.md statement goes into the freeze commit. The freeze commit contains, and only after I send my questions and cases: the final deterministic cases (DRAFT line removed), my model questions, my own deterministic cases, the SHA-256 manifest and the evidence statement. Nothing runs on any of them before that commit.",
+   "why": "Deepak, Dec 17, 2026, verbatim.",
+   "changed_at": "2026-12-18T01:37:53.823Z"
+  },
+  {
+   "id": "dec-mxsc4skqbs2n",
+   "date": "2026-12-17",
+   "title": "INFO 7375: Batch 1 item 1b, Deepak's own deterministic cases",
+   "decision": "D1. Gap measurement exactly at the configured minimum: 3.2 mm. | expected: PASS if the configured minimum is inclusive (gap ≥ 3.2 mm).\nD2. Gap measurement immediately below the configured minimum: 3.19 mm. | expected: FAIL.\nD3. Gap measurement immediately above the configured minimum: 3.21 mm. | expected: PASS.\nD4. Texture count exactly at its configured threshold. | expected: determined by the actual configuration and comparison operator.\nD5. Braille size exactly at its configured threshold. | expected: determined by the actual configuration and comparison operator.\nAll numerical thresholds must be checked against `config/tactile_rules.yaml`. Claude Code must report the exact configuration line and preserve the attribution: \"expected from Claude Code's reading of the code\". Do not assume inclusive or exclusive boundaries without verifying the implementation.",
+   "why": "Deepak, Dec 17, 2026, Batch 1 item 1b, verbatim.",
+   "changed_at": "2026-12-18T01:54:19.185Z"
+  },
+  {
+   "id": "dec-mxsc4sm4r8f4",
+   "date": "2026-12-17",
+   "title": "INFO 7375: Batch 1 item 17, stranger run",
+   "decision": "No one available.\nNo participant has been identified, and no consent to be named has been obtained.",
+   "why": "Deepak, Dec 17, 2026, Batch 1 item 17, verbatim. His instruction with it: plan the labeled clean-clone self-test; he may still find someone for Dec 19.",
+   "changed_at": "2026-12-18T01:54:19.230Z"
   }
  ],
  "risks": [
@@ -4461,6 +4493,26 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-18T01:54:19.230Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 item 17, stranger run."
+  },
+  {
+   "ts": "2026-12-18T01:54:19.185Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 item 1b, Deepak's own deterministic cases."
+  },
+  {
+   "ts": "2026-12-18T01:37:53.823Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: contents of the held-out freeze commit."
+  },
+  {
+   "ts": "2026-12-18T01:37:53.776Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: preflight failures before the held-out run."
+  },
   {
    "ts": "2026-12-18T01:06:07.911Z",
    "kind": "claude",
@@ -6940,26 +6992,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T16:28:18.621Z",
    "kind": "claude",
    "text": "Task d1-10 \"Regions contract in code\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T16:28:18.587Z",
-   "kind": "claude",
-   "text": "Task d1-4 \"Repo skeleton and kit\" is now done. Note: Commit 3c3c1d4 on early-start. apps/web: Vite 8.3.5, React 19.3, TypeScript 6.0.3 strict (noUncheckedIndexedAccess, exactOptionalPropertyTypes), vitest 5, eslint strictTypeChecked, 2 tests. services/api: FastAPI 0.162 on Python 3.11.14 via uv, pytest with warnings as errors, ruff incl. PLR2004 magic-value check on app/, mypy strict, 1 test. make dev/test/lint/typecheck/eval/check. Hook runs make check; probe with a failing staged pytest and a passing unstaged copy: blocked, exit 1, unstaged copy restored."
-  },
-  {
-   "ts": "2026-10-24T16:25:17.389Z",
-   "kind": "claude",
-   "text": "Task d1-4 \"Repo skeleton and kit\" is now doing. Note: On branch early-start (worktree .worktrees/early-start): Vite React TS strict app, FastAPI uv Python 3.11 service, Makefile dev/test/lint/typecheck/eval, pre-commit hook extended to run pytest, vitest, ruff, mypy, eslint and tsc. CI is the pre-commit hook for now."
-  },
-  {
-   "ts": "2026-10-24T16:25:17.358Z",
-   "kind": "claude",
-   "text": "Task d1-11 \"Config loaders\" added to day 1."
-  },
-  {
-   "ts": "2026-10-24T16:25:17.325Z",
-   "kind": "claude",
-   "text": "Task d1-10 \"Regions contract in code\" added to day 1."
   }
  ],
  "notes": "",
