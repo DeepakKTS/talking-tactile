@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 529,
- "updated_at": "2026-12-18T00:58:41.466Z",
+ "rev": 534,
+ "updated_at": "2026-12-18T01:06:07.911Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4304,6 +4304,46 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Phase 10 reruns make final-verify on a clean committed tree after the last commit; the packet cites only logs named with a clean hash, never -dirty.",
    "why": "Deepak's instruction, Dec 17, 2026.",
    "changed_at": "2026-12-18T00:41:25.326Z"
+  },
+  {
+   "id": "dec-mxsaetimie8x",
+   "date": "2026-12-17",
+   "title": "INFO 7375: brief inappropriate conditions (Deepak, Dec 17)",
+   "decision": "Keep the five \"inappropriate\" conditions for now. I'll confirm or cut each when I write my brief sentences.",
+   "why": "Deepak's words, verbatim, Dec 17, 2026.",
+   "changed_at": "2026-12-18T01:06:07.730Z"
+  },
+  {
+   "id": "dec-mxsaetjx2k8s",
+   "date": "2026-12-17",
+   "title": "INFO 7375: Frictional candidates (Deepak, Dec 17)",
+   "decision": "Keep Gate B on the Frictional list. Drop the contract 2 test margin; it was your error and your catch, not my experience.",
+   "why": "Deepak's words, verbatim, Dec 17, 2026.",
+   "changed_at": "2026-12-18T01:06:07.776Z"
+  },
+  {
+   "id": "dec-mxsaetl6wzwt",
+   "date": "2026-12-17",
+   "title": "INFO 7375: draft packet files and final-verify (Deepak, Dec 17)",
+   "decision": "Keep brief.md at the packet root. Instead, add a guard to make final-verify, with a test in scripts/test_final_verify.py: it fails if any of the ten packet files still starts with the DRAFT line, and names each. Mark artifact.md, and any other packet file not yet final, with the same DRAFT line now. Show me which files carry it. One commit: \"final: final-verify fails on draft packet files\".",
+   "why": "Deepak's words, verbatim, Dec 17, 2026.",
+   "changed_at": "2026-12-18T01:06:07.821Z"
+  },
+  {
+   "id": "dec-mxsaetmgm2kw",
+   "date": "2026-12-17",
+   "title": "INFO 7375: held-out deterministic cases (Deepak, Dec 17)",
+   "decision": "Check the 33 non-intent cases against the existing tests. Report any that duplicate a development test's input, and replace those with new inputs. I'll add some cases of my own with my model questions. In evidence.md, state that these cases were written by Claude Code after the implementation, from its reading of the code, and frozen before running. So they show the code matches that reading, not independent validation. My model questions are the independent part.",
+   "why": "Deepak's words, verbatim, Dec 17, 2026.",
+   "changed_at": "2026-12-18T01:06:07.866Z"
+  },
+  {
+   "id": "dec-mxsaetnprrnj",
+   "date": "2026-12-17",
+   "title": "INFO 7375: held-out live run (Deepak, Dec 17)",
+   "decision": "Live run: approved in principle at about $0.15 for 20 questions. Run make preflight first and show me the result before any held-out call. Each call goes through the permission table, the budget stop and the ledger.",
+   "why": "Deepak's words, verbatim, Dec 17, 2026.",
+   "changed_at": "2026-12-18T01:06:07.911Z"
   }
  ],
  "risks": [
@@ -4421,6 +4461,31 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-18T01:06:07.911Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: held-out live run (Deepak, Dec 17)."
+  },
+  {
+   "ts": "2026-12-18T01:06:07.866Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: held-out deterministic cases (Deepak, Dec 17)."
+  },
+  {
+   "ts": "2026-12-18T01:06:07.821Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: draft packet files and final-verify (Deepak, Dec 17)."
+  },
+  {
+   "ts": "2026-12-18T01:06:07.776Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional candidates (Deepak, Dec 17)."
+  },
+  {
+   "ts": "2026-12-18T01:06:07.730Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: brief inappropriate conditions (Deepak, Dec 17)."
+  },
   {
    "ts": "2026-12-18T00:58:41.466Z",
    "kind": "claude",
@@ -6895,31 +6960,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T16:25:17.325Z",
    "kind": "claude",
    "text": "Task d1-10 \"Regions contract in code\" added to day 1."
-  },
-  {
-   "ts": "2026-10-24T16:24:59.090Z",
-   "kind": "claude",
-   "text": "Decision: Product code on branch early-start in a worktree."
-  },
-  {
-   "ts": "2026-10-24T07:30:29.109Z",
-   "kind": "claude",
-   "text": "Added tracker.py add to the CLAUDE.md Tracker section and to its handbook copy. Only the p-claude block in the handbook template changed; the JSON block was byte-identical before this entry. Last tooling change; no more tooling unless something blocks a task."
-  },
-  {
-   "ts": "2026-10-24T07:18:20.588Z",
-   "kind": "claude",
-   "text": "Task d9-4 \"README with measured numbers\" note updated, still todo."
-  },
-  {
-   "ts": "2026-10-24T07:18:20.556Z",
-   "kind": "claude",
-   "text": "Task d9-5 \"Credit the CC BY-SA heart figure in the README and demo video\" added to day 9."
-  },
-  {
-   "ts": "2026-10-24T07:04:41.104Z",
-   "kind": "claude",
-   "text": "Task d9-4 \"README with measured numbers\" note updated, still todo. Note: Credit fixtures/heart.png in the README and in the demo video, using the credit line in ATTRIBUTION.md: Heart diagram-en.svg by ZooFari, CC BY-SA 3.0, via Wikimedia Commons. State that the tactile sheet and its files are adaptations shared under CC BY-SA 3.0."
   }
  ],
  "notes": "",

@@ -24,10 +24,14 @@ rerun. It runs every step below in order, even after a failure, so one run shows
    of the course repository's `lessons/15-supervised-capstone/code/main.py` at commit
    `fa20c7084368105133747b5e04375b6d5ac1ee7b`, logic unchanged, with its source URL and that
    commit in a header comment. It fails while any of its ten documents is missing from
-   `packet/` or holds fewer than 40 characters. On Dec 17, 2026 it is expected to fail:
-   `brief.md`, `data-boundary.md`, `pre-mortem.md`, `audit-note.md` and
-   `transfer-reflection.md` do not exist yet, and no placeholder is made for them.
-5. **The link checker**, `scripts/check_links.py`: every relative link in `README.md` and in
+   `packet/` or holds fewer than 40 characters. At the step 7 run on Dec 17, 2026 it failed,
+   as expected: `brief.md`, `data-boundary.md`, `pre-mortem.md`, `audit-note.md` and
+   `transfer-reflection.md` did not exist, and no placeholder was made for them. `brief.md`
+   exists since then as a draft, which the draft guard below still fails.
+5. **The draft guard** (added Dec 17, 2026, Deepak's decision): it fails while any of the ten
+   packet documents still starts with the line "DRAFT, not final", and names each one. A
+   missing document is the validator's to report.
+6. **The link checker**, `scripts/check_links.py`: every relative link in `README.md` and in
    `packet/` (raw evidence apart) must name a file or folder in the repository, and a `#anchor`
    must name a heading of the Markdown file it points to. External links are listed, not
    fetched.

@@ -1,3 +1,5 @@
+DRAFT, not final
+
 # Plan
 
 INFO 7375 final project packet, document 4 of 10. Draft started Dec 17, 2026 on branch
@@ -696,3 +698,6 @@ before the code. What changed:
 - `scripts/check_links.py`: the link checker.
 - `scripts/test_final_verify.py` (12 tests), added to the pre-commit hook's list, and to the
   hook test's file list in `scripts/test_pre_commit.py`.
+- Added after the review (Deepak, Dec 17, 2026): the draft guard, a `make final-verify` step
+  that fails while any of the ten packet documents starts with "DRAFT, not final"
+  (`drafts()` in `scripts/final_verify.py`; 2 more tests, 14 in all).

@@ -5,7 +5,7 @@ log per step in packet/evidence/raw/ and one summary table. Spec: packet/artifac
 
 Steps: make check; make eval (it runs make demo-sheets first on a fresh clone); the four e2e
 scripts when Google Chrome is installed, else skipped; the course packet validator on packet/;
-the link checker. Every step runs even after a failure. LIVE is unset and UV_OFFLINE=1 is set
+the draft guard (no packet document may still start with the DRAFT line); the link checker. Every step runs even after a failure. LIVE is unset and UV_OFFLINE=1 is set
 for each. Exit 1 when any step fails; a skipped step is not a failure."""
 
 from __future__ import annotations
@@ -24,6 +24,11 @@ RAW = ROOT / "packet" / "evidence" / "raw"
 E2E = ("plan_e2e", "fix_e2e", "ask_e2e", "explore_e2e")
 CHROME_PATHS = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",)
 CHROME_NAMES = ("google-chrome", "google-chrome-stable", "chrome")
+DRAFT_LINE = "DRAFT, not final"  # the first line of a packet document that is not final yet
+DRAFTS = (
+    "import sys; sys.path.insert(0, 'scripts'); import final_verify as f; "
+    "sys.exit(f.drafts_main())"
+)
 VALIDATE = (
     "import json, sys; sys.path.insert(0, 'scripts'); import course_packet_validator as v; "
     "r = v.validate_packet('packet'); print(json.dumps(r, indent=2)); "
@@ -56,9 +61,37 @@ def steps() -> list[Step]:
     out += [Step(n, n, ("uv", "run", f"apps/web/e2e/{n}.py"), needs_chrome=True) for n in E2E]
     out += [
         Step("packet-validator", "course packet validator", (sys.executable, "-c", VALIDATE)),
+        Step("packet-drafts", "draft guard", (sys.executable, "-c", DRAFTS)),
         Step("links", "link checker", (sys.executable, "scripts/check_links.py")),
     ]
     return out
+
+
+def drafts(packet: Path) -> list[str]:
+    """The ten packet documents (the course validator's names) whose first line is still the
+    DRAFT line. A missing document is the validator's to report, not this check's."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from course_packet_validator import ARTIFACTS  # noqa: PLC0415
+
+    out = []
+    for name in ARTIFACTS:
+        path = packet / f"{name}.md"
+        if path.is_file():
+            lines = path.read_text(encoding="utf-8").splitlines()
+            if lines and lines[0].startswith(DRAFT_LINE):
+                out.append(f"{name}.md")
+    return out
+
+
+def drafts_main() -> int:
+    found = drafts(ROOT / "packet")
+    if not found:
+        print("No packet document starts with the DRAFT line.")
+        return 0
+    print(f'Packet documents still marked "{DRAFT_LINE}": {len(found)}')
+    for name in found:
+        print(f"  packet/{name}")
+    return 1
 
 
 def chrome() -> str | None:

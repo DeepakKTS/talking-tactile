@@ -149,7 +149,7 @@ class FinalVerify(unittest.TestCase):
         self.assertEqual(
             names,
             ["make check", "make eval", "plan_e2e", "fix_e2e", "ask_e2e", "explore_e2e",
-             "course packet validator", "link checker"],
+             "course packet validator", "draft guard", "link checker"],
         )
 
     def test_a_dirty_tree_is_marked(self) -> None:
@@ -162,6 +162,28 @@ class FinalVerify(unittest.TestCase):
         self.assertNotIn("dirty", rev)
         (self.root / "f").write_text("2", encoding="utf-8")
         self.assertEqual(final_verify.revision(self.root), rev + "-dirty")
+
+
+class DraftGuard(unittest.TestCase):
+    def test_each_packet_document_that_starts_with_the_draft_line_is_named(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            packet = Path(tmp)
+            (packet / "brief.md").write_text("DRAFT, not final. Prepared by ...\n\n# Brief\n", "utf-8")
+            (packet / "plan.md").write_text("DRAFT, not final\n\n# Plan\n", "utf-8")
+            (packet / "gates.md").write_text("# Gates\n\nDRAFT, not final, said later.\n", "utf-8")
+            (packet / "evidence.md").write_text("", encoding="utf-8")
+            (packet / "notes.md").write_text("DRAFT, not final\n", encoding="utf-8")
+            self.assertEqual(final_verify.drafts(packet), ["brief.md", "plan.md"])
+
+    def test_no_draft_passes_and_a_draft_fails_naming_it(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(final_verify, "ROOT", Path(tmp)):
+            (Path(tmp) / "packet").mkdir()
+            (Path(tmp) / "packet" / "artifact.md").write_text("# Artifact\n", encoding="utf-8")
+            self.assertEqual(final_verify.drafts_main(), 0)
+            (Path(tmp) / "packet" / "artifact.md").write_text("DRAFT, not final\n", "utf-8")
+            with mock.patch("builtins.print") as said:
+                self.assertEqual(final_verify.drafts_main(), 1)
+            self.assertIn(mock.call("  packet/artifact.md"), said.call_args_list)
 
 
 class MakeEval(unittest.TestCase):
