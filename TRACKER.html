@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 527,
- "updated_at": "2026-12-18T00:41:25.326Z",
+ "rev": 528,
+ "updated_at": "2026-12-18T00:45:59.478Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4364,9 +4364,9 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-11-04T18:53:26.495Z",
    "title": "Nov 4: holding to ask sent no question on the iPhone. The CSP of Nov 3 (c41ecdf, script-src 'self') refused the microphone's blob: AudioWorklet (WebKit: SecurityError, 'Refused to load blob:'), and voice.ts took that as a refused microphone. Fixed: the worklet is the app's own file, public/worklets/tt-tap.js; explore_e2e now holds to ask on Chrome's fake microphone under the built app's CSP (fails on the old code: 'The microphone did not open', no transcribe POST).",
    "severity": "high",
-   "status": "open",
-   "note": "",
-   "changed_at": "2026-11-04T18:53:26.495Z"
+   "status": "closed",
+   "note": "Closed Dec 17, 2026 (INFO 7375 step 8). Fixed in d4c82b9 (Nov 4): the worklet is the app's own file, apps/web/public/worklets/tt-tap.js, loaded from TAP_URL in apps/web/src/explore/voice.ts:158. explore_e2e passes its hold-to-ask check on Chrome's fake microphone under the built app's CSP (apps/web/e2e/explore_e2e.py:685-712): listen started and ended, 1 transcribe POST, no CSP console error (packet/evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-explore_e2e.txt, exit 0). Not checked: hold to ask on the iPhone (WebKit) after the fix; no retest there is recorded.",
+   "changed_at": "2026-12-18T00:45:59.478Z"
   },
   {
    "id": "i-mw18zsv34px3",
@@ -4406,6 +4406,11 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-18T00:45:59.478Z",
+   "kind": "claude",
+   "text": "Issue closed: Nov 4: holding to ask sent no question on the iPhone. The CSP of Nov 3 (c41ecdf, script-src 'self') refused the microphone's blob: AudioWorklet (WebKit: SecurityError, 'Refused to load blob:'), and voice.ts took that as a refused microphone. Fixed: the worklet is the app's own file, public/worklets/tt-tap.js; explore_e2e now holds to ask on Chrome's fake microphone under the built app's CSP (fails on the old code: 'The microphone did not open', no transcribe POST).. Closed Dec 17, 2026 (INFO 7375 step 8). Fixed in d4c82b9 (Nov 4): the worklet is the app's own file, apps/web/public/worklets/tt-tap.js, loaded from TAP_URL in apps/web/src/explore/voice.ts:158. explore_e2e passes its hold-to-ask check on Chrome's fake microphone under the built app's CSP (apps/web/e2e/explore_e2e.py:685-712): listen started and ended, 1 transcribe POST, no CSP console error (packet/evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-explore_e2e.txt, exit 0). Not checked: hold to ask on the iPhone (WebKit) after the fix; no retest there is recorded."
+  },
   {
    "ts": "2026-12-18T00:41:25.326Z",
    "kind": "claude",
@@ -6900,11 +6905,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T07:03:30.752Z",
    "kind": "claude",
    "text": "Handbook factual corrections: SAM id is sam-3.1 on POST /v1/responses; voice audio is mono PCM16 at 24 kHz native or 16 kHz resampled, chosen by the spike; POST /v1/asr/transcribe named as the push-to-talk fallback. Only the handbook template changed; the JSON block was byte-identical before this log entry."
-  },
-  {
-   "ts": "2026-10-24T06:59:07.663Z",
-   "kind": "claude",
-   "text": "Task d2-4 \"Run the 9 point touch test\" is now blocked. Note: Ready for the user to print and run. spikes/tracking/test-sheet.pdf (Letter, 4 lettered corners, 9 targets, 100 mm bar; measured at 300 dpi: bar 100.41 mm with end caps, target centers within 0.005 mm of sheet.json). Touch test mode: 45 touches (9 x 5, seeded, no back to back repeats), dwell capture 15 mm/s for 600 ms or Space, mean, p95, bias, per target, JSON download. 25 node tests; headless touch flow passes. Waiting on the physical test."
   }
  ],
  "notes": "",
