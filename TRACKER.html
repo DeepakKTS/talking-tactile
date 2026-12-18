@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 524,
- "updated_at": "2026-12-18T00:12:33.348Z",
+ "rev": 527,
+ "updated_at": "2026-12-18T00:41:25.326Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4273,6 +4273,22 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Keep stage_failed for a job and the server's 500 for a request. Add PermissionRefusedError, one log line naming caller, model id and endpoint (no key, headers or body), the same detail in the job's error message, and a 500 body that says only that the request failed.",
    "why": "Deepak's instruction, Dec 17, 2026: 'Keep stage_failed and 500. Add: a distinct exception class (for example PermissionRefusedError). One log line naming caller, model id and endpoint, with no key, no headers and no body.' Recorded in packet/plan.md, Contract 3.",
    "changed_at": "2026-12-17T23:31:53.145Z"
+  },
+  {
+   "id": "dec-mxs9j1ndqbfb",
+   "date": "2026-12-17",
+   "title": "INFO 7375: the four Meta API spike scripts",
+   "decision": "Keep spikes/meta_common.py, spark_spike.py, sam_spike.py and voice_spike.py as a stated gap, documented in spikes/README.md and packet/action-surface-map.md; do not delete, reroute or run them.",
+   "why": "Deepak's instruction, Dec 17, 2026: 'keep them as the stated gap. Don't delete or reroute.'",
+   "changed_at": "2026-12-18T00:41:25.280Z"
+  },
+  {
+   "id": "dec-mxs9j1os36wj",
+   "date": "2026-12-17",
+   "title": "INFO 7375: final-verify logs the packet may cite",
+   "decision": "Phase 10 reruns make final-verify on a clean committed tree after the last commit; the packet cites only logs named with a clean hash, never -dirty.",
+   "why": "Deepak's instruction, Dec 17, 2026.",
+   "changed_at": "2026-12-18T00:41:25.326Z"
   }
  ],
  "risks": [
@@ -4390,6 +4406,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-18T00:41:25.326Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: final-verify logs the packet may cite."
+  },
+  {
+   "ts": "2026-12-18T00:41:25.280Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: the four Meta API spike scripts."
+  },
+  {
+   "ts": "2026-12-18T00:34:01.519Z",
+   "kind": "claude",
+   "text": "INFO 7375 step 7 (uncommitted, for Deepak's review): make final-verify (scripts/final_verify.py, spec in packet/artifact.md); make eval runs demo-sheets on a fresh clone and fails when a replay suite did not run. Fresh clone in /tmp at 0cef1f3 plus the step 7 files: make check, make eval, four e2e and link checker pass; course packet validator FAIL (brief, data-boundary, pre-mortem, audit-note, transfer-reflection missing). Logs: packet/evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-*.txt."
+  },
   {
    "ts": "2026-12-18T00:12:33.348Z",
    "kind": "claude",
@@ -6874,21 +6905,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T06:59:07.663Z",
    "kind": "claude",
    "text": "Task d2-4 \"Run the 9 point touch test\" is now blocked. Note: Ready for the user to print and run. spikes/tracking/test-sheet.pdf (Letter, 4 lettered corners, 9 targets, 100 mm bar; measured at 300 dpi: bar 100.41 mm with end caps, target centers within 0.005 mm of sheet.json). Touch test mode: 45 touches (9 x 5, seeded, no back to back repeats), dwell capture 15 mm/s for 600 ms or Space, mean, p95, bias, per target, JSON download. 25 node tests; headless touch flow passes. Waiting on the physical test."
-  },
-  {
-   "ts": "2026-10-24T06:56:35.035Z",
-   "kind": "claude",
-   "text": "Task d2-4 \"Run the 9 point touch test\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:55:52.869Z",
-   "kind": "claude",
-   "text": "Task d2-3 \"Homography from 4 clicked corners\" is now done. Note: spikes/tracking: lib/homography.js (4 point DLT, convex check for click order), lib/oneeuro.js (per axis, config/explore.yaml values), lib/fingertip.js (pointing hand picker, 4 mm contact offset toward DIP), calib.js (click A to D, overlay of projected sheet and targets, saved per camera size). 18 node tests. Headless: whole frame as sheet, fingertip mapped to 62.7, 69.5 mm, matching the hand math within 0.1 mm, pointing pose recognized. Watch: MediaPipe warns NORM_RECT projection is exact only for square input; check in the touch test."
-  },
-  {
-   "ts": "2026-10-24T06:53:30.537Z",
-   "kind": "claude",
-   "text": "Task d2-3 \"Homography from 4 clicked corners\" is now doing."
   }
  ],
  "notes": "",

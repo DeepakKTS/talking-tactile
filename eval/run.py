@@ -4,13 +4,16 @@ eval/RESULTS.md, an index of every suite with its file. No live call, nothing sp
 - Part plan: app.meta.plan_eval on a fresh pipeline cache; eval/plan/ must come back unchanged.
 - Questions: app.meta.qa_eval on replay; its scores must match eval/qa/scores.json apart from
   timings (a replay is fast; the live timings stay). The committed files are put back as they
-  were. It needs the eval's sheets in data/ (make demo-sheets on a fresh clone).
+  were. It needs the eval's sheets in data/: when they are missing (a fresh clone), make eval
+  runs make demo-sheets first (mock mode, no network) and says so.
 - Touch, device latency: measured on the iPhone only (eval/gate-b/RESULTS.md, by make
   results); not measured until that file exists.
 
-A suite that cannot run says so, never a number."""
+A suite that cannot run says so, never a number. make eval exits 1 when a replay suite did not
+run or no longer reproduces (packet/artifact.md, make final-verify)."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -67,11 +70,29 @@ def plan() -> str:
             p.write_bytes(data)
 
 
+NO_SHEETS = "Run make demo-sheets."  # the end of app.demo_sheets.eval_version's SheetError
+QA_RUN = "import sys, app.meta.qa_eval as q; sys.argv = ['qa_eval']; q.main()"
+
+
+def _demo_sheets() -> subprocess.CompletedProcess[str]:
+    env = {k: v for k, v in os.environ.items() if k != "LIVE"} | {"MOCK_META": "1"}
+    cmd = ["uv", "run", "python", "-m", "app.demo_sheets"]
+    return subprocess.run(cmd, cwd=API, capture_output=True, text=True, env=env)
+
+
 def questions() -> str:
     kept = {p: p.read_bytes() for p in QA.glob("*") if p.is_file()}
     committed = json.loads((QA / "scores.json").read_text("utf-8"))
     try:
-        r = _api("import sys, app.meta.qa_eval as q; sys.argv = ['qa_eval']; q.main()")
+        r = _api(QA_RUN)
+        if r.returncode != 0 and NO_SHEETS in r.stderr:
+            print("The question eval's sheets are not in data/: running make demo-sheets first "
+                  "(mock mode, no network).", flush=True)
+            made = _demo_sheets()
+            if made.returncode != 0:
+                last = (made.stderr.strip().splitlines() or [str(made.returncode)])[-1]
+                return f"did not run: make demo-sheets failed ({last}). {NO_SHEETS}"
+            r = _api(QA_RUN)
         if r.returncode != 0:
             last = (r.stderr.strip().splitlines() or [str(r.returncode)])[-1]
             return f"did not run: {last}"
@@ -88,6 +109,11 @@ def touch() -> str:
     return "measured: eval/gate-b/RESULTS.md" if res.exists() else "not measured yet (Gate B on the iPhone)"
 
 
+def failed(rows: list[tuple[str, str, str]]) -> bool:
+    """A replay suite that changed or did not run fails make eval."""
+    return any(s.startswith(("CHANGED", "did not run")) for _, _, s in rows)
+
+
 def main() -> None:
     rows = [
         ("Part plan and S2 against graded references", "eval/plan/RESULTS.md", plan()),
@@ -101,7 +127,7 @@ def main() -> None:
     lines += [f"| {name} | `{path}` | {status} |" for name, path, status in rows]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(OUT.read_text("utf-8"))
-    sys.exit(1 if any("CHANGED" in s for _, _, s in rows) else 0)
+    sys.exit(1 if failed(rows) else 0)
 
 
 if __name__ == "__main__":

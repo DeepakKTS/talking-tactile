@@ -30,8 +30,23 @@ these four tools (`packet/plan.md`, Contract 3).
 `spikes/meta_common.py` (reads the key and the base URL), `spikes/spark_spike.py`,
 `spikes/sam_spike.py` and `spikes/voice_spike.py`. A run of one of them, without `--dry-run`,
 skips the permission table, the budget stop and the ledger. They need the key in
-`services/api/.env` and are run by hand; no product code or `make` target runs them (code
-inspection, Dec 17, 2026). The static test `test_no_module_calls_the_meta_api_directly`
+`services/api/.env` and are kept as a stated gap (Deepak, Dec 17, 2026), with a do-not-run note
+in [`spikes/README.md`](../spikes/README.md). Nothing runs them (code inspection, Dec 17, 2026,
+at `0cef1f3` plus step 7):
+
+- `Makefile` targets (`:8` install, `:14` dev, `:42` eval, `:46` synthetic-sheet, `:50` check,
+  `:55` final-verify, `:60` preflight, `:64` demo-live, `:69` demo-sheets, `:72` demo-mock,
+  `:77` results): none names them.
+- The pre-commit hook: its only `spikes/` path is `spikes/tracking`
+  (`scripts/hooks/pre-commit:72`), the touch test.
+- CI: `.github/workflows/tests.yml:51` is `spikes/tracking` too; `.github/workflows/pages.yml`
+  runs `scripts/test_site.py` only (`:34`).
+- `scripts/demo.sh:26` starts `spikes/tracking/serve.py`; `scripts/preflight.py` names no
+  spike.
+- `eval/run.py` and `make final-verify` (`scripts/final_verify.py`, `steps()`): no spike.
+- Other mentions are comments or docs, not runs: `services/api/app/meta/latency_spike.py:14`,
+  `s2_bakeoff.py:48`, `types.py:2` and `:93`, `spikes/tracking/lib/touchtest.js:58`,
+  `.env.example:4`. The static test `test_no_module_calls_the_meta_api_directly`
 (`services/api/tests/test_allowlist.py`) lists them by name as the only exception, so any other
 module that names the Meta API host or its base fails it, and
 `test_the_known_direct_callers_still_exist_and_still_name_the_host` fails when one of them is

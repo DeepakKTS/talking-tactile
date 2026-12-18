@@ -3,7 +3,7 @@ API := services/api
 WEB := apps/web
 UV := uv run --project $(API)
 
-.PHONY: dev api web install test test-api test-web lint typecheck eval check synthetic-sheet preflight demo-live demo-mock demo-sheets results
+.PHONY: dev api web install test test-api test-web lint typecheck eval check synthetic-sheet preflight demo-live demo-mock demo-sheets results final-verify
 
 install:
 	@command -v lou_translate > /dev/null || { echo "liblouis is missing: brew install liblouis"; exit 1; }
@@ -48,6 +48,12 @@ synthetic-sheet:
 
 # Everything the pre-commit hook runs for product code.
 check: test lint typecheck
+
+# INFO 7375: make check, make eval, the four e2e scripts (when Chrome is installed), the course
+# packet validator and the link checker, offline, with raw logs in packet/evidence/raw/ and one
+# summary table; non-zero on any failure (scripts/final_verify.py, spec in packet/artifact.md).
+final-verify:
+	python3 scripts/final_verify.py
 
 # Before a demo or a take: OK or FAIL per check, non-zero on any FAIL (scripts/preflight.py).
 # PREFLIGHT=--live adds the live smoke, one call per Meta model.

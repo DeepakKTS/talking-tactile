@@ -679,3 +679,20 @@ requirement row 21: the static test must fail on any module outside `permissions
 release to `services/api/app/meta/cost.py:74-93`. The drafts `gates.md` and
 `action-surface-map.md` and the requirements matrix now cite these lines. The line numbers
 earlier in this contract are for `a0fc964`.
+
+## Step 7: `make final-verify` and the fresh-clone fix
+
+No contract (Deepak, Dec 17, 2026). The spec is in [`artifact.md`](artifact.md), written
+before the code. What changed:
+
+- `eval/run.py`: when the question eval stops because its sheets are not in `data/` (the
+  message ends "Run make demo-sheets."), `make eval` runs `make demo-sheets` once, says so, and
+  runs the eval again. If demo-sheets fails, the row says "did not run" and names the command.
+  `make eval` now exits 1 when a replay suite did not run, not only when it changed.
+- `scripts/final_verify.py` and the `final-verify` target in the `Makefile`, as specified.
+- `scripts/course_packet_validator.py`: the course repository's
+  `lessons/15-supervised-capstone/code/main.py` at `fa20c708`, byte for byte after a header
+  comment with its source URL, the commit and the upstream blob id; a test checks the blob id.
+- `scripts/check_links.py`: the link checker.
+- `scripts/test_final_verify.py` (12 tests), added to the pre-commit hook's list, and to the
+  hook test's file list in `scripts/test_pre_commit.py`.

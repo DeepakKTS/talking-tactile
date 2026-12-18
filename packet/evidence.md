@@ -233,3 +233,50 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
   committed: 281 lines then, 301 now, 0 removed, 20 added.
 - **Not checked.** No live call was made, so the table has not met the real API.
 
+## Step 7: `make final-verify` from a fresh clone
+
+Uncommitted on Dec 17, 2026, on top of `0cef1f3`, for Deepak's review. Fixture or mock output;
+no live call.
+
+- **How it ran.** `git clone --branch final/info7375` of the local repository into
+  `/tmp/tt-final-verify` (commit `0cef1f3`), the uncommitted step 7 files copied in, then
+  `uv sync --frozen` and `npm ci --offline`. No `data/`, no `services/api/.env`. Then
+  `make final-verify`. The logs are named `0cef1f3-dirty` because the step 7 files were not
+  committed yet.
+- **Summary** ([`evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-summary.txt`](evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-summary.txt)):
+  `make check` pass (854 passed, 405 vitest, lint and types clean); `make eval` pass, after it
+  ran `make demo-sheets` itself, both replays reproduced; `plan_e2e`, `fix_e2e`, `ask_e2e` and
+  `explore_e2e` pass; the course packet validator FAIL; the link checker pass (58 links in 7
+  files, 0 broken). `make final-verify` exited non-zero.
+- **The validator's failure is expected and real.** It reports `brief`, `data-boundary`,
+  `pre-mortem`, `audit-note` and `transfer-reflection` missing. Those documents are not
+  written yet, and no placeholder was made. `artifact.md` passes its length check with the
+  final-verify spec only; the rest of it comes in Phase 6.
+### Defect found and fixed in step 7
+
+`make eval` exited 0 when a replay suite did not run. At `0cef1f3`, `eval/run.py` failed only on
+a changed result: `sys.exit(1 if any("CHANGED" in s for _, _, s in rows) else 0)` (`:104`),
+while `questions()` (`:70`) returned "did not run: ..." (`:77`) when the question eval stopped,
+for example on a fresh clone with no demo sheets in `data/` (the eval's own message ends "Run
+make demo-sheets."). The table then said "did not run" and the command still passed. Evidence
+class: code inspection, Dec 17, 2026.
+
+Fixed in step 7: `failed()` (`eval/run.py:112-114`) counts a row that starts with "CHANGED" or
+"did not run", and `main()` exits 1 on it (`:130`). `questions()` (`:83`) runs
+`make demo-sheets` once when the eval stops for missing sheets (`:88-91`), and says so. Tests:
+`scripts/test_final_verify.py`, class `MakeEval`. In the fresh clone, `make eval` ran
+demo-sheets itself and passed
+([`evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-make-eval.txt`](evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-make-eval.txt)).
+
+- **Script tests.** `python3 -m unittest` over the hook's list: 103 tests OK (91 before, plus
+  the 12 in `scripts/test_final_verify.py`). One of them found a bug in the link checker
+  before the run (a same-file anchor was compared through an unresolved path), fixed.
+- **The four Meta API spike scripts stay as a stated gap** (Deepak, Dec 17, 2026): documented in
+  [`../spikes/README.md`](../spikes/README.md) and `action-surface-map.md`, with file:line for
+  every runner that does not run them. Code inspection, Dec 17, 2026. The repository shows
+  them written on Oct 24, 2026, and the Gate A latency numbers of Oct 29 measured through
+  `app/meta/latency_spike.py`, not by these scripts (`spikes/muse-spark.md:34`,
+  `spikes/muse-voice.md:36`, `spikes/sam.md:77`).
+- **Phase 10.** `make final-verify` must run again on a clean committed tree after the last
+  commit. The packet cites only logs named with a clean hash; the `-dirty` logs above are the
+  step 7 review run (Deepak, Dec 17, 2026).
