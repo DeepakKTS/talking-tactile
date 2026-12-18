@@ -294,3 +294,29 @@ Added Dec 17, 2026, at Deepak's request.
 - **Ledger lines and live calls (code inspection).** `eval/live/ledger.jsonl` has 1,038 lines;
   preflight reports 1037 live calls because line 5 is a cache hit (Oct 28, `sam-3.1`), which
   `read_ledger` does not count as a call (`scripts/tracker.py:462-463`).
+
+## The answer path: cited part ids
+
+Added Dec 17, 2026, at Deepak's request. A finding, not fixed.
+
+- **Finding (code inspection).** A cited part id that is not in the figure is dropped silently
+  in `final()` (`services/api/app/ask.py:270-272`). Nothing is logged. The answer text is still
+  spoken and the source is unchanged. The one exception: a `teacher_description` answer left with
+  no described part becomes `unsure` (`:273-275`). The spoken text is not checked against part
+  names.
+- **The control that works (code inspection).** The strict answer schema lists the figure's part
+  ids for `cited_part_ids` (`ask.py:68`) and its described parts for `described_part_id`
+  (`:86`), and the live client sends it with `strict: true`
+  (`services/api/app/meta/live_client.py:405`). The schema and `final()` are built from the same
+  figure in the same call (`ask.py:367-372`).
+- **What the recordings show (live model output, recorded Nov 3, 2026).** The 73 recorded live
+  answers (`fixtures/recorded/qa7_ask_*.json`, `muse-spark-1.3`) were all sent with the id enum
+  and `strict: true`, and none cited an id outside the figure. Counted by a scan in this session
+  (Dec 17, 2026); an earlier scan read the wrong enum and was discarded.
+- **What this does not show.** The 73 recordings are not all 489 live answer calls in the
+  ledger (`eval/live/ledger.jsonl`, caller `ask`, model `muse-spark-1.3`, Oct 30 to Nov 4); the
+  rest were not recorded in full, and no other file in the repo holds their replies. 242 of the
+  489 are dated before commit `4d32e47` (Oct 30, 22:03 UTC), which added the id enum; before it,
+  `cited_part_ids` was any string. Whether any of those 242 cited an id outside the figure is
+  not known. That the Model API holds strict decoding on every
+  call rests on its documentation, quoted at `ask.py:59-63`.
