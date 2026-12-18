@@ -8,15 +8,19 @@ body): nothing sent, no ledger line, the call cap unused. A job fails as stage_f
 same detail in its error message; a request gets the server's 500, whose body says only that
 the request failed. Mock replay goes through the same LiveCaller, so it is refused offline too.
 
-Each test here fails on the code at the contract commit's parent (a0fc964) and is marked
-xfail(strict=True) until the implementation commit removes the mark. The tests that pass there
-(every row goes ahead, every product call site sends a listed pair, one way in) come with the
-implementation commit, unmarked (packet/plan.md, Contract 3). The transports are
-httpx.MockTransport or the ReplayTransport, so nothing here reaches the network.
+The first six test functions (nine cases) were written before the implementation (commit
+5a44735), marked xfail(strict=True) there; the implementation commit removed the mark. The
+tests that pass on the code before it, a0fc964 (every row goes ahead, every product call site
+sends a listed pair, one way in), came with the implementation commit, unmarked
+(packet/plan.md, Contract 3).
+The transports are httpx.MockTransport or the ReplayTransport, so nothing here reaches the
+network.
 """
 
 import asyncio
+import io
 import logging
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +34,6 @@ from tests.test_live_ledger import KEY
 MODELS = RULES.meta.models
 SPARK, SAM, VOICE = MODELS.spark, MODELS.sam, MODELS.voice
 CHAT, RESPONSES, TRANSCRIBE = "/chat/completions", "/responses", "/asr/transcribe"
-CONTRACT = "contract 3 (permission allowlist) is written; the implementation is not"
 REFUSED = "PermissionRefusedError"
 GATE_LOG = "app.meta.permissions"  # the logger of the one refusal line
 BODY_MARKER = "allowlist-test-body-7f3a"  # sent in every request body here; must never be logged
@@ -89,7 +92,6 @@ def refusal_line(caplog: pytest.LogCaptureFixture, who: str, model: str, path: s
         assert secret not in everything, secret
 
 
-@pytest.mark.xfail(strict=True, reason=CONTRACT)
 def test_the_table_is_the_product_calls_and_the_four_dev_tools() -> None:
     from app.meta import permissions  # noqa: PLC0415
 
@@ -112,7 +114,6 @@ UNLISTED = {
 }
 
 
-@pytest.mark.xfail(strict=True, reason=CONTRACT)
 @pytest.mark.parametrize("kind", list(UNLISTED))
 def test_an_unlisted_call_is_refused_before_anything_else(
     tmp_path: Path, caplog: pytest.LogCaptureFixture, kind: str
@@ -135,7 +136,6 @@ def test_an_unlisted_call_is_refused_before_anything_else(
     assert live.meter.held_usd == 0
 
 
-@pytest.mark.xfail(strict=True, reason=CONTRACT)
 def test_ask_with_sam_is_refused(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     """Deepak's Phase 2 decision: the question path may not call SAM."""
     caplog.set_level(logging.INFO)
@@ -149,7 +149,6 @@ def test_ask_with_sam_is_refused(tmp_path: Path, caplog: pytest.LogCaptureFixtur
     assert lines(tmp_path) == []
 
 
-@pytest.mark.xfail(strict=True, reason=CONTRACT)
 def test_a_refused_pair_is_refused_in_mock_replay_too(caplog: pytest.LogCaptureFixture) -> None:
     """Mock mode replays through a LiveCaller on a ReplayTransport, so the table applies
     offline: ask with SAM on the heart's replay is refused before the transport is asked."""
@@ -167,7 +166,6 @@ def test_a_refused_pair_is_refused_in_mock_replay_too(caplog: pytest.LogCaptureF
     refusal_line(caplog, "ask", SAM, RESPONSES)
 
 
-@pytest.mark.xfail(strict=True, reason=CONTRACT)
 def test_a_refused_call_fails_its_job_as_stage_failed_with_the_detail(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -203,7 +201,6 @@ def test_a_refused_call_fails_its_job_as_stage_failed_with_the_detail(
     refusal_line(caplog, "stranger", SPARK, CHAT)
 
 
-@pytest.mark.xfail(strict=True, reason=CONTRACT)
 def test_a_refused_call_in_a_request_is_a_plain_500(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -240,3 +237,222 @@ def test_a_refused_call_in_a_request_is_a_plain_500(
         assert part not in r.text, part
     assert handler.sent == 0
     refusal_line(caplog, "ask", SAM, RESPONSES)
+
+
+@pytest.mark.parametrize("row", sorted(PRODUCT | DEV))
+def test_every_row_goes_ahead(tmp_path: Path, row: tuple[str, str, str]) -> None:
+    handler = Counting()
+    live = caller(tmp_path, handler, spent=0.0)
+    asyncio.run(send(live, *row))
+    assert handler.sent == 1
+    assert len(lines(tmp_path)) == 1
+
+
+class SentError(Exception):
+    """Stops a spied call once its (caller, model, endpoint) is seen."""
+
+
+def test_every_product_call_site_sends_a_listed_pair(tmp_path: Path) -> None:
+    from tests.test_live_client import IMAGE, LOCATE, S1, S2, SHEET, client  # noqa: PLC0415
+
+    live, _, _ = client(tmp_path, [])
+    seen: set[tuple[str, str, str]] = set()
+
+    def spy(method: str) -> Any:
+        async def record(path: str, _body: Any, **kw: Any) -> Any:
+            seen.add((kw["caller"], kw["model"], path))
+            raise SentError(method)
+
+        return record
+
+    for method in ("post_json", "post_sse", "post_multipart"):
+        setattr(live._caller, method, spy(method))
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(b"\x00\x00" * 1600)
+    fid = "f" * 64
+    calls = [
+        live.understand(IMAGE, fid, S1, LOCATE, SHEET),
+        live.segment(IMAGE, fid, "box", S2),
+        live.segment_points(IMAGE, fid, "box", [([(10, 10)], [])], S2),
+        live.segment_points(IMAGE, fid, "box", [([(10, 10)], [])], S2, kind="fix"),
+        live.transcribe(fid, buf.getvalue(), ["box"]),
+        live.answer(fid, b"png", "system", "user", {"type": "object"}, "q"),
+    ]
+    for call in calls:
+        with pytest.raises(SentError):
+            asyncio.run(call)
+    assert seen == PRODUCT
+
+
+APP = Path(__file__).resolve().parents[1] / "app"
+GATE = "meta/live.py"
+DEV_TOOLS = {
+    "meta/smoke.py",
+    "meta/latency_spike.py",
+    "meta/s2_bakeoff.py",
+    "meta/sam_diagnostic.py",
+}
+CALL_SITES = {GATE, "meta/live_client.py", *DEV_TOOLS}
+IMPORTERS = {"meta/live_client.py", "meta/client.py", "meta/mock.py", "meta/cache_check.py"}
+IMPORTERS |= {GATE, *DEV_TOOLS}
+
+
+def test_one_way_in() -> None:
+    """Reads every module under app/ (ast, no import). Live calls happen only in the gate's
+    known callers, only they import LiveCaller, and only the gate names the Meta API host."""
+    import ast  # noqa: PLC0415
+
+    calls, imports, hosts = [], [], []
+    for path in sorted(APP.rglob("*.py")):
+        rel = path.relative_to(APP).as_posix()
+        text = path.read_text(encoding="utf-8")
+        if "api.meta.ai" in text and rel != GATE:
+            hosts.append(rel)
+        for node in ast.walk(ast.parse(text)):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"post_json", "post_sse", "post_multipart"}
+                and rel not in CALL_SITES
+            ):
+                calls.append(f"{rel}:{node.lineno}")
+            named = isinstance(node, ast.ImportFrom) and any(
+                a.name == "LiveCaller" for a in node.names
+            )
+            if named and rel not in IMPORTERS:
+                imports.append(f"{rel}:{node.lineno}")
+    assert calls == [], f"live calls outside the gate's callers: {calls}"
+    assert imports == [], f"LiveCaller imported outside the gate's callers: {imports}"
+    assert hosts == [], f"the Meta API host named outside the gate: {hosts}"
+
+
+REPO = APP.parents[2]
+HOST_MARKS = ("api.meta.ai", "META_API_BASE")  # the Meta API host, and the env name of its base
+GATE_FILES = {GATE, "meta/permissions.py"}
+NETWORK_IMPORTS = ("requests", "urllib.request", "http.client", "aiohttp", "socket", "websocket")
+HTTPX_SENDERS = {"get", "post", "put", "patch", "delete", "head", "options", "request", "stream"}
+HTTPX_SENDERS |= {"Client", "AsyncClient", "HTTPTransport", "AsyncHTTPTransport"}
+IN_PROCESS = {"httpx.ASGITransport", "httpx.MockTransport", "httpx.WSGITransport"}
+# Pre-event spike scripts (Oct 24, 2026) that call the Meta API with their own httpx client,
+# outside the gate: the stated gap in packet/action-surface-map.md. Listed by name, so any other
+# module that names the Meta API host or its base fails this test.
+KNOWN_DIRECT = {
+    "spikes/meta_common.py",
+    "spikes/spark_spike.py",
+    "spikes/sam_spike.py",
+    "spikes/voice_spike.py",
+}
+
+
+def _dotted(node: Any, names: dict[str, str]) -> str:
+    """The dotted name a call goes to, through the module's import aliases."""
+    import ast  # noqa: PLC0415
+
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return ""
+    return ".".join([names.get(node.id, node.id), *reversed(parts)])
+
+
+def _imports(tree: Any, rel: str) -> tuple[dict[str, str], list[str]]:
+    """The module's import aliases (local name to dotted name), and its network imports."""
+    import ast  # noqa: PLC0415
+
+    names: dict[str, str] = {}
+    found: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                top = a.name.split(".")[0]
+                names[a.asname or top] = a.name if a.asname else top
+                if a.name.startswith(NETWORK_IMPORTS):
+                    found.append(f"{rel}:{node.lineno}: imports {a.name}")
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for a in node.names:
+                names[a.asname or a.name] = f"{node.module}.{a.name}"
+            request = node.module == "urllib" and any(a.name == "request" for a in node.names)
+            if node.module.startswith(NETWORK_IMPORTS) or request:
+                found.append(f"{rel}:{node.lineno}: imports from {node.module}")
+    return names, found
+
+
+def _senders(tree: Any, rel: str, names: dict[str, str]) -> tuple[set[int], list[str]]:
+    """httpx requests and clients that are not in-process, and the nodes passed to LiveCaller
+    as base_url."""
+    import ast  # noqa: PLC0415
+
+    base_urls: set[int] = set()
+    found: list[str] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        target = _dotted(node.func, names)
+        if target.endswith("LiveCaller"):
+            base_urls |= {id(k.value) for k in node.keywords if k.arg == "base_url"}
+        head, _, leaf = target.rpartition(".")
+        if head == "httpx" and leaf in HTTPX_SENDERS:
+            transport = next((k.value for k in node.keywords if k.arg == "transport"), None)
+            local = isinstance(transport, ast.Call) and _dotted(transport.func, names) in IN_PROCESS
+            if not local:
+                found.append(f"{rel}:{node.lineno}: calls {target}")
+    return base_urls, found
+
+
+def direct_calls(rel: str, text: str) -> list[str]:
+    """Each way a module under app/ could reach the Meta API without LiveCaller: a network
+    library imported, an httpx request or client that is not in-process, the base URL constant
+    used other than as LiveCaller's base_url, or the host or its env name in the source."""
+    import ast  # noqa: PLC0415
+
+    tree = ast.parse(text)
+    names, found = _imports(tree, rel)
+    base_urls, sends = _senders(tree, rel, names)
+    found += sends + [f"{rel}: names {mark}" for mark in HOST_MARKS if mark in text]
+    for node in ast.walk(tree):
+        named = isinstance(node, ast.Name) and names.get(node.id, "").endswith("DEFAULT_BASE")
+        attr = isinstance(node, ast.Attribute) and node.attr == "DEFAULT_BASE"
+        if (named or attr) and id(node) not in base_urls:
+            found.append(f"{rel}:{node.lineno}: uses DEFAULT_BASE outside LiveCaller(base_url=)")
+    return found
+
+
+def _names_host(rel: str, text: str) -> list[str]:
+    return [f"{rel}: names {mark}" for mark in HOST_MARKS if mark in text]
+
+
+def test_no_module_calls_the_meta_api_directly() -> None:
+    """Every module under app/ but the gate (meta/live.py, meta/permissions.py) is read with ast:
+    none may import a network library, open an httpx request or client that is not in-process,
+    use the base URL constant other than as LiveCaller's base_url, or name the host. Every other
+    tracked Python and TypeScript file in the repository, tests apart, may not name the host or
+    its env name, except the listed pre-event spikes."""
+    found: list[str] = []
+    for path in sorted(APP.rglob("*.py")):
+        rel = path.relative_to(APP).as_posix()
+        if rel not in GATE_FILES:
+            found += direct_calls(rel, path.read_text(encoding="utf-8"))
+    for pattern in ("scripts/**/*.py", "spikes/**/*.py", "eval/**/*.py", "apps/web/**/*.py"):
+        for path in sorted(REPO.glob(pattern)):
+            rel = path.relative_to(REPO).as_posix()
+            skip = "/." in rel or "node_modules" in rel or path.name.startswith("test_")
+            if skip or rel in KNOWN_DIRECT:
+                continue
+            found += _names_host(rel, path.read_text(encoding="utf-8"))
+    for path in sorted((REPO / "apps/web/src").rglob("*.ts*")):
+        found += _names_host(path.relative_to(REPO).as_posix(), path.read_text(encoding="utf-8"))
+    assert found == [], f"direct calls to the Meta API outside the gate: {found}"
+
+
+def test_the_known_direct_callers_still_exist_and_still_name_the_host() -> None:
+    """The exception list stays true: each listed spike exists and names the host or its base.
+    When one is removed or routed through LiveCaller, this fails, and the list must shrink."""
+    for rel in sorted(KNOWN_DIRECT):
+        text = (REPO / rel).read_text(encoding="utf-8")
+        assert any(m in text for m in HOST_MARKS), rel

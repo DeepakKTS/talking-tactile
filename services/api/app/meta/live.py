@@ -3,7 +3,9 @@
 LIVE is read from the process environment only, never from services/api/.env, so the file
 that holds the key cannot turn spending on by itself. The pre-commit hook unsets it.
 
-Every live call goes through LiveCaller. It refuses the real network without LIVE=1, holds
+Every live call goes through LiveCaller. It first refuses any call whose (caller, model id,
+endpoint) is not in the permission allowlist (app.meta.permissions). It refuses the real
+network without LIVE=1, holds
 the call's worst-case price on the cost meter before sending it and refuses the call when that
 would pass the budget, stops the run at meta.live_call_cap calls, appends one line per call to
 eval/live/ledger.jsonl with the usage object exactly as the response returned it, prices the
@@ -23,8 +25,9 @@ from typing import Any
 
 import httpx
 
-from app.config import Meta
+from app.config import Meta, MetaModels
 from app.meta.cost import CostMeter
+from app.meta.permissions import check as check_permission
 from app.meta.record import Files, Recorder
 from app.paths import ENV_FILE, LEDGER
 
@@ -189,7 +192,10 @@ class LiveCaller:
         cap: int,
         transport: httpx.MockTransport | None = None,
         recorder: Recorder | None = None,
+        models: MetaModels | None = None,
     ) -> None:
+        """models: the ids the permission allowlist resolves its roles to. By default the
+        meter's, which come from meta.models in config/tactile_rules.yaml."""
         self._key = key
         self.base_url = base_url
         self.ledger = ledger
@@ -197,6 +203,7 @@ class LiveCaller:
         self.cap = cap
         self._transport = transport
         self.recorder = recorder
+        self.models = models if models is not None else meter.models
         self.calls = 0
 
     @classmethod
@@ -224,10 +231,15 @@ class LiveCaller:
     def redact(self, text: str) -> str:
         return text.replace(self._key, REDACTED) if self._key else text
 
-    def _admit(self, record_as: str | None, model: str, worst_case: WorstCase) -> float:
-        """Lets a call go ahead, or refuses it. The budget check comes before the call cap,
-        so a refused call does not use the cap. Returns the worst case now held on the meter;
-        the caller releases it when the call ends, however it ends."""
+    def _admit(
+        self, caller: str, model: str, path: str, record_as: str | None, worst_case: WorstCase
+    ) -> float:
+        """Lets a call go ahead, or refuses it. The permission allowlist comes first, so an
+        unlisted call is refused before anything else is checked or held. The budget check
+        comes before the call cap, so a refused call does not use the cap. Returns the worst
+        case now held on the meter; the caller releases it when the call ends, however it
+        ends."""
+        check_permission(caller, model, path, self.models)
         if record_as is not None:
             if self.recorder is None:
                 raise ValueError("record_as needs a LiveCaller with a recorder")
@@ -322,7 +334,7 @@ class LiveCaller:
         record_as: str | None = None,
         worst_case: WorstCase,
     ) -> LiveResult:
-        held = self._admit(record_as, model, worst_case)
+        held = self._admit(caller, model, path, record_as, worst_case)
         try:
             return await self._post_json(path, body, caller, model, describe, units, record_as)
         finally:
@@ -367,7 +379,7 @@ class LiveCaller:
         worst_case: WorstCase,
     ) -> LiveResult:
         """A streamed Responses call. The result body is the list of events in order."""
-        held = self._admit(record_as, model, worst_case)
+        held = self._admit(caller, model, path, record_as, worst_case)
         try:
             return await self._post_sse(path, body, caller, model, describe, units, record_as)
         finally:
@@ -422,7 +434,7 @@ class LiveCaller:
         record_as: str | None = None,
         worst_case: WorstCase,
     ) -> LiveResult:
-        held = self._admit(record_as, model, worst_case)
+        held = self._admit(caller, model, path, record_as, worst_case)
         try:
             return await self._post_multipart(
                 path, files, caller, model, describe, units, record_as

@@ -184,3 +184,52 @@ Contract and tests: [`plan.md`](plan.md), "Contract 3". Decisions: `TRACKER.html
   already hold there; the request is still sent.
   [`evidence/raw/2026-12-17-step6-contract-tests-unmarked.txt`](evidence/raw/2026-12-17-step6-contract-tests-unmarked.txt).
 
+### After the change
+
+Uncommitted on Dec 17, 2026, on top of `5a44735`, for Deepak's review. No live call: every run
+below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before and after
+(`42c043da250b73f9e128a237337dc455d0382a9f9314ddb300658ad4fd2b6971`).
+
+- **All contract tests pass, with no xfail mark left from contract 3.** Fixture or mock
+  output. `make check`: 854 passed (828 before, plus the 26 in `tests/test_allowlist.py`), 405
+  vitest, ruff, format, eslint, mypy (88 files) and tsc clean. The fresh-copy eval and the e2e
+  runs below were made before the two direct-call tests were added; no file under
+  `services/api/app/` changed after them.
+  [`evidence/raw/2026-12-17-step6-impl-make-check.txt`](evidence/raw/2026-12-17-step6-impl-make-check.txt).
+- **Mock replay still reproduces both evals through the table.** Fixture or mock output. In a
+  fresh copy, `make demo-sheets` and `make eval` exit 0: the part plan reproduced for every
+  public figure, the questions reproduced apart from timings.
+  [`evidence/raw/2026-12-17-step6-impl-fresh-eval.txt`](evidence/raw/2026-12-17-step6-impl-fresh-eval.txt).
+- **The browser checks pass on the mock API.** Fixture or mock output: `plan_e2e`, `fix_e2e`,
+  `ask_e2e` and `explore_e2e` each exit 0. The two `"failed": 1` counts in `explore_e2e` are
+  its planned network-failure loads, as in step 5.
+  [`evidence/raw/2026-12-17-step6-impl-plan_e2e.txt`](evidence/raw/2026-12-17-step6-impl-plan_e2e.txt),
+  [`fix_e2e`](evidence/raw/2026-12-17-step6-impl-fix_e2e.txt),
+  [`ask_e2e`](evidence/raw/2026-12-17-step6-impl-ask_e2e.txt),
+  [`explore_e2e`](evidence/raw/2026-12-17-step6-impl-explore_e2e.txt).
+- **The static test catches direct calls to the Meta API.** Fixture or mock output, Dec 17,
+  2026. Two temporary modules were added and removed. With a host string, one way in and the
+  new test both fail. With none (base constant, alias, attribute, `urllib`, `requests`), one way
+  in passes and the new test fails with 6 findings. After removal, all 26 allowlist tests pass.
+  [`evidence/raw/2026-12-17-step6-direct-call-check.txt`](evidence/raw/2026-12-17-step6-direct-call-check.txt).
+- **Direct callers outside the gate.** Code inspection, Dec 17, 2026: four pre-event spike
+  files (`spikes/meta_common.py`, `spark_spike.py`, `sam_spike.py`, `voice_spike.py`, Oct 24,
+  2026) call the Meta API with their own httpx client. Stated as a gap in
+  `action-surface-map.md`; row 21 reads "met for calls through the live client".
+- **Doc sweep for "allowlist" and "permission".** Code inspection, Dec 17, 2026, over
+  `README.md`, `PLAN.md`, `RULES.md`, `CLAUDE.md`, `docs/` and `packet/`. Fixed in this
+  commit: `packet/action-surface-map.md` (draft: the gate column, the dev tools paragraph, a
+  must-never row, moved `live.py` and `cost.py` lines), `packet/gates.md` (draft: a gate row,
+  moved lines), `packet/REQUIREMENTS-MATRIX.md` row 21 (rewritten, status partial to "met
+  for calls through the live client") and its section 2 gap (dated note), the budget row's moved lines, `docs/SECURITY.md`
+  (a bullet under known gaps). Another meaning, unchanged: `docs/SECURITY.md:225` (WebKit
+  permission grants), `PLAN.md:143` (camera and mic permission), `docs/PRIVACY.md:19`
+  (Contributor terms).
+- **Contracts 1 and 2 kept as written.** Code inspection, Dec 17, 2026, section by section with
+  `difflib` (Deepak's request). Contract 1 against `88b7173`: 127 lines then, 203 now; 7 lines
+  differ, all rewritten in `e69b2de`, the option A amendment approved before the
+  implementation (the "Tests (15)" heading and the "Known consequences" paragraph); no later
+  commit removes a line. Contract 2 is not in `88b7173`; against `1bbfef0`, where it was first
+  committed: 281 lines then, 301 now, 0 removed, 20 added.
+- **Not checked.** No live call was made, so the table has not met the real API.
+

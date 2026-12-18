@@ -70,7 +70,7 @@ def test_a_recording_has_no_key_no_auth_and_no_raw_image(tmp_path: Path) -> None
         live.post_json(
             "/chat/completions",
             body,
-            caller="t",
+            caller="s1",
             model=SPARK,
             describe="x",
             record_as="spark_case",
@@ -96,7 +96,7 @@ def test_a_json_call_replays_through_the_same_caller(tmp_path: Path) -> None:
         make(tmp_path, httpx.MockTransport(chat), rec).post_json(
             "/chat/completions",
             body,
-            caller="t",
+            caller="s1",
             model=SPARK,
             describe="x",
             record_as="c",
@@ -106,7 +106,7 @@ def test_a_json_call_replays_through_the_same_caller(tmp_path: Path) -> None:
     replay = ReplayTransport.from_files([tmp_path / "recorded" / "c.json"])
     again = asyncio.run(
         make(tmp_path, replay).post_json(
-            "/chat/completions", body, caller="t", model=SPARK, describe="x", worst_case=FREE
+            "/chat/completions", body, caller="s1", model=SPARK, describe="x", worst_case=FREE
         )
     )
     assert again.body == first.body
@@ -130,7 +130,7 @@ def test_a_stream_replays_event_for_event(tmp_path: Path) -> None:
         live.post_sse(
             "/responses",
             body,
-            caller="t",
+            caller="s2",
             model=SAM,
             describe="x",
             record_as="sam_case",
@@ -140,7 +140,7 @@ def test_a_stream_replays_event_for_event(tmp_path: Path) -> None:
     replay = ReplayTransport.from_files([tmp_path / "recorded" / "sam_case.json"])
     again = asyncio.run(
         make(tmp_path, replay).post_sse(
-            "/responses", body, caller="t", model=SAM, describe="x", worst_case=FREE
+            "/responses", body, caller="s2", model=SAM, describe="x", worst_case=FREE
         )
     )
     assert again.body == events and again.usage == {"n": 1}
@@ -163,7 +163,7 @@ def test_multipart_audio_is_saved_as_a_digest_and_replays(tmp_path: Path) -> Non
         live.post_multipart(
             "/asr/transcribe",
             files,
-            caller="t",
+            caller="ask",
             model=RULES.meta.models.voice,
             describe="x",
             record_as="voice_case",
@@ -179,7 +179,7 @@ def test_multipart_audio_is_saved_as_a_digest_and_replays(tmp_path: Path) -> Non
         make(tmp_path, replay).post_multipart(
             "/asr/transcribe",
             files,
-            caller="t",
+            caller="ask",
             model=RULES.meta.models.voice,
             describe="x",
             worst_case=FREE,
@@ -195,7 +195,7 @@ def test_a_request_with_no_recording_is_refused(tmp_path: Path) -> None:
             make(tmp_path, replay).post_json(
                 "/chat/completions",
                 {"x": 1},
-                caller="t",
+                caller="s1",
                 model=SPARK,
                 describe="x",
                 worst_case=FREE,
@@ -214,7 +214,7 @@ def test_a_failed_call_is_not_recorded(tmp_path: Path) -> None:
             live.post_json(
                 "/chat/completions",
                 {},
-                caller="t",
+                caller="s1",
                 model=SPARK,
                 describe="x",
                 record_as="bad",
@@ -232,7 +232,7 @@ def test_a_recording_never_overwrites_an_existing_one(tmp_path: Path) -> None:
         live.post_json(
             "/chat/completions",
             body,
-            caller="t",
+            caller="s1",
             model=SPARK,
             describe="x",
             record_as="once",
@@ -244,7 +244,7 @@ def test_a_recording_never_overwrites_an_existing_one(tmp_path: Path) -> None:
             live.post_json(
                 "/chat/completions",
                 body,
-                caller="t",
+                caller="s1",
                 model=SPARK,
                 describe="x",
                 record_as="once",

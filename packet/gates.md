@@ -11,9 +11,10 @@ list, with who opens each gate and what happens on a refusal, comes in Phase 6.
 
 | Gate | Where | Enforced in code |
 |---|---|---|
-| A live Meta call needs `LIVE=1` in the process environment | `services/api/app/meta/live.py:235` | yes |
-| A run stops at its live call cap | `services/api/app/meta/live.py:237-240`; per job `services/api/app/pipeline/s2_points.py:414`; Fix outline `services/api/app/figures.py:375`; questions `services/api/app/ask.py:340` and `:355` | yes |
-| The $150 budget stops live calls | Each live call's worst case is held and checked before it is sent (`services/api/app/meta/live.py:241`, `LiveCaller._admit`; `services/api/app/meta/cost.py:69-88`; the meter starts from the ledger total, `services/api/app/meta/client.py:131`) | yes, since code change 2 |
+| A live Meta call must be a row of the permission table (caller, model id, endpoint) | `services/api/app/meta/permissions.py`, checked first in `LiveCaller._admit` (`services/api/app/meta/live.py:242`) | yes, since code change 3 |
+| A live Meta call needs `LIVE=1` in the process environment | `services/api/app/meta/live.py:248` | yes |
+| A run stops at its live call cap | `services/api/app/meta/live.py:249-252`; per job `services/api/app/pipeline/s2_points.py:414`; Fix outline `services/api/app/figures.py:375`; questions `services/api/app/ask.py:340` and `:355` | yes |
+| The $150 budget stops live calls | Each live call's worst case is held and checked before it is sent (`services/api/app/meta/live.py:253`, `LiveCaller._admit`; `services/api/app/meta/cost.py:74-93`; the meter starts from the ledger total, `services/api/app/meta/client.py:131`) | yes, since code change 2 |
 | A teacher's check is bound to the draft the page showed | `_bind_check`, `services/api/app/figures.py:563`; `view_stale` at `:574` and `:584` | yes, since code change 1 |
 | Publish refuses a sheet that breaks a tactile rule or has no rules report | `check_report`, `services/api/app/figures.py:218` (`rules_unchecked` `:226`, `rules_violated` `:234`) | yes |
 | Publish refuses while any check is stale | `approval_records`, `services/api/app/figures.py:261` (`checks_stale` `:271`) | yes, since code change 1 |

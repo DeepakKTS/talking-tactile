@@ -626,3 +626,56 @@ it. A refusal would be a code error, so it keeps the code-error paths (Deepak, D
 - **What already holds there:** the request test's 500 and its generic body pass at
   `a0fc964` (any unexpected error gets them); that test fails only on the request being sent
   and on the missing log line.
+
+**How the implementation keeps the contract.** `services/api/app/meta/permissions.py` holds
+`ALLOWED` (13 rows: 5 product, 8 dev), `allowed(models)`, `check()` and
+`PermissionRefusedError`. `LiveCaller._admit` calls `check()` first
+(`services/api/app/meta/live.py:242`), before the recorder check, `LIVE=1` (`:248`), the call
+cap (`:249-252`) and the budget hold (`:253`). `LiveCaller` takes an optional `models`; by
+default it uses the cost meter's, `CostMeter.models` (`services/api/app/meta/cost.py:65-68`),
+which come from `meta.models` in config, so the prices and the table use the same ids.
+
+**Corrections in the implementation commit.** Changes to tests written before it, each
+because the test, not the code, had to keep to the new rule:
+
+- `tests/test_live_ledger.py` and `tests/test_live_record.py` (written before contract 3) sent
+  their calls under a made-up caller name, "t", which the table now refuses (11 tests failed
+  with `PermissionRefusedError`). Each call now uses the listed caller for its model and
+  endpoint: `s1` for Spark on `/chat/completions`, `s2` for SAM on `/responses`, `ask` for
+  voice on `/asr/transcribe`. No assertion read the caller name.
+- `docs/review/` holds no finding about unchecked callers, so it has no dated note.
+
+**Direct calls to the Meta API (added in the implementation commit, Deepak's review, Dec 17,
+2026).** The first static test, one way in, checks the `post_*` calls, the `LiveCaller`
+imports and the host string. It does not see a module that reaches the API with its own
+client and the base URL constant, `requests` or `urllib`. Deepak's condition for "met" on
+requirement row 21: the static test must fail on any module outside `permissions.py` and
+`live.py` that calls the Meta API host directly. Two tests were added:
+
+- `test_no_module_calls_the_meta_api_directly`. Every module under `services/api/app/` but the
+  gate is read with `ast`. It fails on an import of `requests`, `urllib.request`,
+  `http.client`, `aiohttp`, `socket` or `websocket`; on an httpx request or client that is not
+  in-process (an `ASGITransport` or `MockTransport` is in-process); on `DEFAULT_BASE` used
+  other than as `LiveCaller`'s `base_url`; and on the host, `api.meta.ai`, or its env name,
+  `META_API_BASE`, in the source. Import aliases are followed. Every other tracked Python file
+  in `scripts/`, `spikes/`, `eval/` and `apps/web/`, tests apart, and every TypeScript file in
+  `apps/web/src/`, may not name the host or its env name.
+- `test_the_known_direct_callers_still_exist_and_still_name_the_host`, which keeps the
+  exception list true.
+- Shown on temporary modules, then removed
+  ([`evidence/raw/2026-12-17-step6-direct-call-check.txt`](evidence/raw/2026-12-17-step6-direct-call-check.txt)):
+  with a host string, both tests fail; with no host string (the base constant, an alias, an
+  attribute, `urllib`, `requests`), one way in passes and the new test fails with 6 findings.
+- The condition is not met for the whole repository: four pre-event spike files call the API
+  directly (`spikes/meta_common.py`, `spark_spike.py`, `sam_spike.py`, `voice_spike.py`). They
+  are the test's named exception, so row 21 reads "met for calls through the live client" and
+  the gap is stated in `action-surface-map.md`, as Deepak set out.
+- Stated limit: a static scan. A host or env name built at run time from pieces (for example
+  `"META_API" + "_BASE"`) is not seen by the host check in files outside `app/`; inside `app/`
+  the network import or the httpx client is still caught.
+
+**Line numbers after the change.** The code at `5a44735` plus this commit moves
+`LiveCaller._admit` to `services/api/app/meta/live.py:234-255` and the meter's check, hold and
+release to `services/api/app/meta/cost.py:74-93`. The drafts `gates.md` and
+`action-surface-map.md` and the requirements matrix now cite these lines. The line numbers
+earlier in this contract are for `a0fc964`.

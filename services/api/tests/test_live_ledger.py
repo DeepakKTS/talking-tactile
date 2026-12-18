@@ -110,7 +110,7 @@ def test_a_response_without_usage_logs_null_and_no_guessed_cost(tmp_path: Path) 
         live.post_json(
             "/chat/completions",
             {},
-            caller="t",
+            caller="s1",
             model=SPARK,
             describe="x",
             units=spark_units,
@@ -162,11 +162,11 @@ def test_the_run_stops_at_the_cap_before_sending(tmp_path: Path) -> None:
     async def go() -> None:
         for _ in range(2):
             await live.post_json(
-                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+                "/chat/completions", {}, caller="s1", model=SPARK, describe="x", worst_case=FREE
             )
         with pytest.raises(LiveCallCapError, match="2"):
             await live.post_json(
-                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+                "/chat/completions", {}, caller="s1", model=SPARK, describe="x", worst_case=FREE
             )
 
     asyncio.run(go())
@@ -190,7 +190,7 @@ def test_an_error_is_logged_and_raised_with_the_key_redacted(tmp_path: Path) -> 
     with pytest.raises(LiveCallError) as err:
         asyncio.run(
             live.post_json(
-                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+                "/chat/completions", {}, caller="s1", model=SPARK, describe="x", worst_case=FREE
             )
         )
     assert err.value.status == 401
@@ -201,7 +201,7 @@ def test_an_error_is_logged_and_raised_with_the_key_redacted(tmp_path: Path) -> 
     with pytest.raises(LiveCallCapError):  # a failed call still counts toward the cap
         asyncio.run(
             live.post_json(
-                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+                "/chat/completions", {}, caller="s1", model=SPARK, describe="x", worst_case=FREE
             )
         )
 
@@ -218,7 +218,7 @@ def test_the_real_network_needs_live_1(tmp_path: Path, monkeypatch: pytest.Monke
     with pytest.raises(LiveDisabledError, match="LIVE=1"):
         asyncio.run(
             live.post_json(
-                "/chat/completions", {}, caller="t", model=SPARK, describe="x", worst_case=FREE
+                "/chat/completions", {}, caller="s1", model=SPARK, describe="x", worst_case=FREE
             )
         )
     assert lines(tmp_path) == []

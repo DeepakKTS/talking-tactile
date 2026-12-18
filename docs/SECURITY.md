@@ -41,6 +41,14 @@ open internet.
   The total is read once at startup: two processes running at once can each spend up to what
   is left. The ledger is tracked in git, so a live run from any clone starts from the committed
   total and appends to a tracked file.
+- The permission allowlist (Dec 17, 2026): every live Meta call must be a row of one table of
+  (caller, model id, endpoint), `services/api/app/meta/permissions.py`, checked before anything
+  else in `LiveCaller` and before anything is sent. A refused call writes one log line naming
+  the three, with no key, headers or body. The question path may not call SAM. Static tests
+  (`services/api/tests/test_allowlist.py`) fail when a module in the API reaches the Meta API
+  another way, or when any other file names the API host. The exception: four pre-event spike
+  scripts in `spikes/` call the API with their own client, outside the table, the budget stop
+  and the ledger (`packet/action-surface-map.md`).
 
 ## What was checked
 

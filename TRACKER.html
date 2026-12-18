@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 522,
- "updated_at": "2026-12-17T23:31:53.145Z",
+ "rev": 524,
+ "updated_at": "2026-12-18T00:12:33.348Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4391,6 +4391,16 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
  ],
  "log": [
   {
+   "ts": "2026-12-18T00:12:33.348Z",
+   "kind": "claude",
+   "text": "INFO 7375 step 6: static test extended at Deepak's review to catch direct calls to the Meta API (network imports, httpx clients, DEFAULT_BASE, host and META_API_BASE strings), shown on temporary modules then removed. Four pre-event spike files in spikes/ call the API directly: named exception, gap stated in packet/action-surface-map.md, requirements row 21 'met for calls through the live client'. make check 854 passed, 405 vitest, clean."
+  },
+  {
+   "ts": "2026-12-17T23:58:57.986Z",
+   "kind": "claude",
+   "text": "INFO 7375 step 6 implementation (uncommitted, for Deepak's review): app/meta/permissions.py holds the allowlist (13 rows), checked first in LiveCaller._admit; a refusal raises PermissionRefusedError with one log line. make check 852 passed, 405 vitest, clean; fresh-copy make eval reproduced both replays; plan, fix, ask and explore e2e exit 0; ledger sha256 unchanged; no live call. Evidence: packet/evidence/raw/2026-12-17-step6-impl-*.txt."
+  },
+  {
    "ts": "2026-12-17T23:31:53.145Z",
    "kind": "claude",
    "text": "Decision: INFO 7375: how a permission refusal fails."
@@ -6879,16 +6889,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T06:53:30.537Z",
    "kind": "claude",
    "text": "Task d2-3 \"Homography from 4 clicked corners\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T06:52:36.543Z",
-   "kind": "claude",
-   "text": "Task d2-2 \"Hand worker with MediaPipe Hand Landmarker\" is now done. Note: spikes/tracking/worker.js: MediaPipe tasks-vision 1.1.0 Hand Landmarker in a module worker, VIDEO mode, 2 hands, landmarks only back to the page. Needed forVisionTasks(base, true): module workers have no importScripts (error was 'ModuleFactory not set'). Headless Chrome, 640x480 15 fps clip of a public domain pointing hand: CPU 149 of 155 frames with a hand, infer p50 33.6 ms, keeps up; GPU infer p50 20.7 ms but 8.4 fps processed headless, recheck on real hardware. Load about 0.6 s. Product must vendor the wasm and model for offline (RULES 5.4)."
-  },
-  {
-   "ts": "2026-10-24T06:46:05.720Z",
-   "kind": "claude",
-   "text": "Task d2-2 \"Hand worker with MediaPipe Hand Landmarker\" is now doing."
   }
  ],
  "notes": "",

@@ -7,7 +7,7 @@ Warns once at each configured share of the budget."""
 import logging
 from typing import Literal
 
-from app.config import Meta, Prices
+from app.config import Meta, MetaModels, Prices
 
 log = logging.getLogger(__name__)
 
@@ -61,6 +61,11 @@ class CostMeter:
         if audio_seconds:
             usd += audio_seconds * _need(p, "per_audio_hour") / _SECONDS_PER_HOUR
         return usd
+
+    @property
+    def models(self) -> MetaModels:
+        """The model ids these prices are for, from meta.models in config."""
+        return self._rules.models
 
     @property
     def left_usd(self) -> float:
