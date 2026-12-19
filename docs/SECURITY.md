@@ -174,6 +174,11 @@ Left, with the reason:
   `@eslint/js`, `typescript-eslint` and their `minimatch` and `@eslint/*` dependencies), which
   never ships to the browser. Every fix npm offers is a major version change of those tools,
   which is not a patch; left for after the hackathon.
+- Dated note, Dec 19, 2026: `npm audit` on `apps/web` now reports 11 advisories, 10 moderate and
+  1 critical. The critical one is `cross-spawn` 7.0.6 (command and argument injection on
+  Windows), a dependency of `eslint`. The moderate ones are in `eslint`, `typescript-eslint`,
+  `eslint-plugin-react-hooks` and their `minimatch` and `semver` dependencies. All are in the
+  lint tool chain; `npm audit --omit=dev` finds 0 vulnerabilities. Not upgraded.
 
 Dependabot alerts:
 
