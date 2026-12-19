@@ -267,7 +267,7 @@ Not run in this project:
 | Release to first spoken word, Mac, live | p50 5.0 s over 12 questions; two took 13.8 and 14.7 s | `eval/qa/VOICE.md` |
 | Release to first spoken word, iPhone | <!-- tt:voice-device -->not measured: the latency film was cut<!-- /tt:voice-device --> (the Mac figure is above) | `eval/gate-b/README.md` |
 | Touch to tone, iPhone | <!-- tt:earcon-device -->not measured: the latency film was cut<!-- /tt:earcon-device --> | `eval/gate-b/README.md` |
-| Fingertip error on the 9-point sheet (Gate B, goal 4 mm) | <!-- tt:gate-b -->mean 7.93 mm, median 4.0 mm, p95 25.77 mm over 45 touches (`eval/gate-b/RESULTS.md`)<!-- /tt:gate-b --> | `eval/gate-b/README.md` |
+| Fingertip error on the 9-point sheet (Gate B, goal 4 mm) | <!-- tt:gate-b -->mean 7.93 mm, median 4.0 mm, p95 25.77 mm over 45 touches (`eval/gate-b/RESULTS.md`)<!-- /tt:gate-b -->; the same file flags the video's x over y scale (1.0963) as suspect | `eval/gate-b/README.md` |
 | Meta credits spent | $5.42 of $150 by Nov 4; $5.53 by Dec 18, 2026, after the 15 held-out questions | `eval/live/ledger.jsonl` |
 
 The questions ran on prompt `ask_answer.v2` at minimal effort. The "without the image" picture
