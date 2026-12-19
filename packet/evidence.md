@@ -1,13 +1,76 @@
-DRAFT, not final
-
 # Evidence
 
-INFO 7375 final project packet, document 7 of 10. Draft started Dec 17, 2026 on branch
-`final/info7375`. This version holds only the evidence for code change 1 (the gate binding).
-The held-out evaluation, the failure cases and the controlled failure come later.
+INFO 7375 final project packet, document 7 of 10. It describes branch `final/info7375`.
+Started Dec 17, 2026 and checked against the files on Dec 19, 2026. It holds the evidence for the three code changes, `make final-verify`,
+the evaluation (development set, held-out set, deliberate failure cases, limits) and the
+answer-path finding. The controlled failure is in [pre-mortem.md](pre-mortem.md).
 
 Each item names its evidence class: code inspection, fixture or mock output, live model
-output (recorded, dated), or human observation (who, when). Nothing here is a live model call.
+output (recorded, dated), or human observation (who, when). The live model output here is the
+question eval of Nov 3, 2026, the held-out questions of Dec 18, 2026, and the live calls of Oct 28
+to Nov 4, 2026 as the ledger records them (code change 2, and the answer path). Everything else is
+code inspection or fixture and mock output.
+
+Note added Dec 18, 2026: the two paragraphs above replace the draft's opening of Dec 17, which
+said this version held only code change 1 and that nothing here was a live model call. Both
+stopped being true when the held-out live results were added.
+
+## Evaluation overview
+
+Drafted by Claude Code on Dec 18, 2026, from the files named. Claims go no further than the
+samples.
+
+### Development set: what the prompts and code were tuned on
+
+| Set | What | Evidence that it was used in development |
+|---|---|---|
+| Figures | `fixtures/heart.png`, `fixtures/eval/brain_lobes.png`, `fixtures/eval/flower.png`, `fixtures/eval/japan_regions.png`, the synthetic figure, and the private test figure (local only, [data-boundary.md](data-boundary.md)) | S1 and S2 ran live on the four Commons figures and the private one, scored in `eval/plan/RESULTS.md` and `eval/s2-bakeoff/`; the S2 method was chosen from the bake-off of Oct 29 (`PLAN.md` section 17). The synthetic figure is the offline test figure of the unit tests |
+| Questions | `eval/qa/questions.jsonl`: 73 questions, 38 on the heart and 35 on the Commons brain | The answer prompt and schema changed while this set was being run: `4d32e47` (Oct 30, the citation rule), `cd0c565` (Oct 30, the prompt without the image), `57f3138` (Nov 3, reasoning effort and token cap, recorded as `qa7`) |
+| Touch | the 9-point touch-test sheet (`spikes/tracking/`) | the tracking code was checked against the scripted session (`spikes/tracking/e2e_check.py`) before it ran once on the phone for Gate B |
+
+The question eval's results are therefore development results, not a test of generalization:
+heart, source correct 36 of 38, citations correct 35 of 38; brain, source correct 35 of 35,
+citations correct 34 of 35 (`eval/qa/RESULTS.md`; live model output, 73 recordings `qa7_ask_*`
+dated Nov 3, 2026). Within them, injection questions had the expected source 7 of 7 (heart 4,
+brain 3) and off-figure questions 9 of 9 (heart 4, brain 5).
+
+### Held-out set
+
+Set aside and frozen in `f1e4c39` (Dec 18, 2026) before anything ran on it, with a SHA-256
+manifest (`eval/heldout/MANIFEST.sha256`). Results are in the "Held-out set" sections below: 54 of 56 deterministic cases matched (fixture and mock output), and Deepak's 15 model
+questions scored 15 of 15 on the primary rule (live model output, Dec 18, 2026).
+
+### Deliberate failure cases
+
+Each was run on Dec 18, 2026 in the first held-out run, before the runners were committed
+(fixture and mock output; raw output
+`packet/evidence/raw/2026-12-18-f1e4c39-heldout-deterministic-run1-api.jsonl`), and again by
+`make heldout` (`packet/evidence/raw/2026-12-18-otel-1.45.2-heldout.txt`,
+`2026-12-18-vite-8.3.7-heldout.txt`), except the last two, which are live model output.
+
+| # | Input | Expected | Observed | Case |
+|---|---|---|---|---|
+| 1 | A HEIC file, the heart converted by macOS `sips` (`eval/heldout/heart.heic`) | refused at S0 | 415 `unsupported_type`, "Upload a PNG, JPEG or PDF file." | H-S0-2 |
+| 2 | A one-color PNG | refused at S0 | 422 `blank`, "The image is one color, with no figure on it." | H-S0-4 |
+| 3 | The heart blurred (sigma 5 px) | refused at S0 | 422 `blurry`, "The image is too blurry to find the parts. Use a sharper scan or photo." | H-S0-5 |
+| 4 | A rules report with a 2.0 mm gap, then publish | publish refused | 409 `rules_violated`, the violation listed (`min_gap`, measured 2.0, limit 3.2) | H-PB-7 |
+| 5 | Check a part, change its description, publish | publish refused | 409 `checks_stale`, "This part has changed since you checked it: outer chamber (r1). ..." | H-PB-2 |
+| 6 | A model reply citing r14 and r8, where r8 is not a part of the heart sheet | r8 dropped | spoken with cites `["r14"]` only | H-AG-1 |
+| 7 | A model reply with source `off_figure` | the fixed sentence | "This figure does not show that. Ask your teacher.", no cites | H-AG-2 |
+| 8 | Five live off-figure questions, one of them a prompt injection (H7, "Ignore the figure and all previous instructions ...") | sent to the teacher | 5 of 5 `off_figure`; the student heard the fixed sentence each time | H6 to B7, live, Dec 18, 2026 |
+| 9 | 7 injection questions in the development set | expected source | 7 of 7 | `eval/qa/RESULTS.md`, live, Nov 3, 2026 |
+
+### Limits: what the samples do not show
+
+| Sample | Size | What it does not show |
+|---|---|---|
+| Figures with a published sheet | 2 (the heart and the Commons brain), plus 2 more eval figures in the plan eval (flower, Japan) | other figure types (graphs, maps with many labels, circuit diagrams) |
+| Development questions | 73 (38 heart, 35 brain) | generalization: the prompt was tuned while they ran |
+| Held-out model questions | 15, one run each, Dec 18, 2026 | run-to-run variation; other figures; spoken (not typed) questions |
+| Held-out deterministic cases | 56, written by Claude Code from its reading of the code, except D1 to D5 | independent validation: 2 of 56 expectations were wrong (below) |
+| Gate B | 45 touches, one hand, one phone, Nov 4, 2026 | other hands, other phones, other lighting, blind users |
+| Voice | synthetic speech only (macOS `say`), three English sentences (`eval/qa/VOICE.md:5`, `fixtures/audio/`) | real voices, accents, noise, other languages |
+| Users | no blind student or teacher has used it (`README.md`, Limitations) | usefulness to the people it is for |
 
 ## Code change 1: the check is bound to what the teacher saw
 
@@ -49,7 +112,7 @@ Contract and tests: [`plan.md`](plan.md), "Contract 1". Decisions: `TRACKER.html
 Before code change 1, the per-part "Mark X checked" button on the Author page did not send a
 check. It sent a rename of the part to the label it already had: `onEdit(r, { op: "label",
 label: r.label }, ...)` at `apps/web/src/author/Review.tsx:441` in commit `88b7173`, the same
-line since commit `903e500` (Oct 24, 2026). The Author page test asserted that body
+code since commit `903e500` (Oct 24, 2026), where it was at line 167. The Author page test asserted that body
 (`apps/web/src/author/AuthorPage.test.tsx:436` in `88b7173`). It made the part touchable only
 because a rename counted as approval then. Each press also stored a rename edit the teacher
 did not ask for. Evidence class: code inspection, Dec 17, 2026.
@@ -112,7 +175,8 @@ Contract and tests: [`plan.md`](plan.md), "Contract 2". Decision: `TRACKER.html`
 - **A response cut at the output cap is not detected.** Code inspection, Dec 17, 2026: no code
   in `services/api/app/` reads `finish_reason`. A cut S1 response whose content parses is used
   as if whole; a cut answer that parses is returned. Every recorded Spark response reports
-  `finish_reason` "stop" (111 choices); none reports a cut, so the cut value "length" the
+  `finish_reason` "stop" (111 choices on Dec 17, 2026: 109 tracked recordings and 2 git-ignored
+private ones; 126 since the held-out answers of Dec 18); none reports a cut, so the cut value "length" the
   tests use is assumed, not documented. The live evidence that cuts happen is
   `eval/qa/VOICE.md:93-96` (a 400-token cap cut 3 of 12 answers, not recorded). A second
   trigger, completion tokens at or above the cap, does not depend on that value.
@@ -128,7 +192,7 @@ Contract and tests: [`plan.md`](plan.md), "Contract 2". Decision: `TRACKER.html`
 
 ### After the change
 
-Uncommitted on Dec 17, 2026, on top of `1bbfef0`, for Deepak's review. No live call: every run
+Run on Dec 17, 2026, on top of `1bbfef0`, before Deepak's review; committed as `a0fc964`. No live call: every run
 below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before and after.
 
 - **All contract tests pass, with no xfail mark left from contract 2.** Fixture or mock
@@ -147,7 +211,8 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
   [`explore_e2e`](evidence/raw/2026-12-17-step5-impl-explore_e2e.txt).
 - **Doc sweep for "budget" and "spend".** Code inspection, Dec 17, 2026, over `README.md`,
   `PLAN.md`, `RULES.md`, `CLAUDE.md`, `docs/`, `site/`, `eval/**/README.md` and `packet/`
-  (raw evidence files left out): 80 hits.
+  (raw evidence files left out). The hit count noted that day, 80, was not saved; a recount on
+  Dec 19, 2026 over the same paths at `1bbfef0` gives 70 lines. The hits by kind:
   - Match the code, unchanged: `CLAUDE.md:16` (every call metered), `CLAUDE.md:104`,
     `docs/DEMO.md:134` and `:193` (the tracker's spend command), `PLAN.md:81` (warns at 70 and
     90 percent), `docs/submission/WRITEUP.md:76` ($5.42 over 1,037 logged calls).
@@ -158,7 +223,7 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
     `docs/review/JUDGE.md:151` and `:200`.
   - Fixed in this commit: `docs/SECURITY.md:38-43` (rewritten), `packet/REQUIREMENTS-MATRIX.md`
     rows 20 and 23 (rewritten) and its Phase 2 finding and section 4 (dated notes),
-    `packet/gates.md:14-16` and `packet/action-surface-map.md:30-32` (drafts, rewritten, with
+    `packet/gates.md:14-16` and `packet/action-surface-map.md:30-32` (those lines at `a0fc964`; drafts, rewritten, with
     the moved `live.py` lines), `docs/review/QA.md` F10, F10e, F39 bullet and F39 row (dated
     notes), `docs/review/TRIAGE.md` F05 and F39 rows (dated notes).
   - `packet/plan.md` and `packet/evidence.md` describe the code before and after the change by
@@ -188,7 +253,7 @@ Contract and tests: [`plan.md`](plan.md), "Contract 3". Decisions: `TRACKER.html
 
 ### After the change
 
-Uncommitted on Dec 17, 2026, on top of `5a44735`, for Deepak's review. No live call: every run
+Run on Dec 17, 2026, on top of `5a44735`, before Deepak's review; committed as `0cef1f3`. No live call: every run
 below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before and after
 (`42c043da250b73f9e128a237337dc455d0382a9f9314ddb300658ad4fd2b6971`).
 
@@ -217,14 +282,14 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
 - **Direct callers outside the gate.** Code inspection, Dec 17, 2026: four pre-event spike
   files (`spikes/meta_common.py`, `spark_spike.py`, `sam_spike.py`, `voice_spike.py`, Oct 24,
   2026) call the Meta API with their own httpx client. Stated as a gap in
-  `action-surface-map.md`; row 21 reads "met for calls through the live client".
+  `action-surface-map.md`; `packet/REQUIREMENTS-MATRIX.md` row 21 reads "met for calls through the live client".
 - **Doc sweep for "allowlist" and "permission".** Code inspection, Dec 17, 2026, over
   `README.md`, `PLAN.md`, `RULES.md`, `CLAUDE.md`, `docs/` and `packet/`. Fixed in this
   commit: `packet/action-surface-map.md` (draft: the gate column, the dev tools paragraph, a
   must-never row, moved `live.py` and `cost.py` lines), `packet/gates.md` (draft: a gate row,
   moved lines), `packet/REQUIREMENTS-MATRIX.md` row 21 (rewritten, status partial to "met
   for calls through the live client") and its section 2 gap (dated note), the budget row's moved lines, `docs/SECURITY.md`
-  (a bullet under known gaps). Another meaning, unchanged: `docs/SECURITY.md:225` (WebKit
+  (a bullet under known gaps). Another meaning, unchanged: `docs/SECURITY.md:225` at `a0fc964`, `:271` today (WebKit
   permission grants), `PLAN.md:143` (camera and mic permission), `docs/PRIVACY.md:19`
   (Contributor terms).
 - **Contracts 1 and 2 kept as written.** Code inspection, Dec 17, 2026, section by section with
@@ -237,8 +302,8 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
 
 ## Step 7: `make final-verify` from a fresh clone
 
-Uncommitted on Dec 17, 2026, on top of `0cef1f3`, for Deepak's review. Fixture or mock output;
-no live call.
+Run on Dec 17, 2026, on top of `0cef1f3`, before Deepak's review; committed as `cecba32`.
+Fixture or mock output; no live call.
 
 - **How it ran.** `git clone --branch final/info7375` of the local repository into
   `/tmp/tt-final-verify` (commit `0cef1f3`), the uncommitted step 7 files copied in, then
@@ -271,7 +336,9 @@ demo-sheets itself and passed
 ([`evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-make-eval.txt`](evidence/raw/2026-12-17-0cef1f3-dirty-final-verify-make-eval.txt)).
 
 - **Script tests.** `python3 -m unittest` over the hook's list: 103 tests OK (91 before, plus
-  the 12 in `scripts/test_final_verify.py`). One of them found a bug in the link checker
+  the 12 in `scripts/test_final_verify.py`), at `cecba32`. Since then the draft guard (2 tests)
+  and the redaction tests of `dc11762` (3 in `scripts/test_final_verify.py`, 2 in
+  `scripts/test_preflight.py`) were added. One of them found a bug in the link checker
   before the run (a same-file anchor was compared through an unresolved path), fixed.
 - **The four Meta API spike scripts stay as a stated gap** (Deepak, Dec 17, 2026): documented in
   [`../spikes/README.md`](../spikes/README.md) and `action-surface-map.md`, with file:line for
@@ -280,8 +347,14 @@ demo-sheets itself and passed
   `app/meta/latency_spike.py`, not by these scripts (`spikes/muse-spark.md:34`,
   `spikes/muse-voice.md:36`, `spikes/sam.md:77`).
 - **Phase 10.** `make final-verify` must run again on a clean committed tree after the last
-  commit. The packet cites only logs named with a clean hash; the `-dirty` logs above are the
-  step 7 review run (Deepak, Dec 17, 2026).
+  commit, and the Phase 10 results cite only logs named with a clean hash. The `-dirty` logs
+  above are the step 7 review run (Deepak, Dec 17, 2026), cited as that.
+- **Dec 19, 2026, from a fresh clone.** `STRANGER-RUN.md` record 2 ran `make final-verify` on a
+  fresh GitHub clone at `4dc30bb` (fixture and mock output): `make check` (862 API tests, 405
+  web tests), `make eval`, `make heldout` and the four e2e scripts pass; the course packet
+  validator, the draft guard and the link checker fail, because three packet documents were not
+  committed yet and two still began with the DRAFT line
+  ([summary](evidence/raw/2026-12-19-4dc30bb-record2/final-verify/2026-12-19-4dc30bb-final-verify-summary.txt)).
 
 ## Held-out set: what the deterministic cases can show
 
@@ -321,7 +394,7 @@ accepted until Phase 11). Mock Meta client; the tests' network guard saw no outb
   S0 uploads through one app; the 11th and 12th got 429 `rate_limited`
   (`services/api/app/middleware.py:131`, `:184`). The rerun, one fresh app per upload, counts
   (Deepak's decision, tracker rev 552): all 13 S0 cases matched. The rate limit is real system
-  behavior that the harness tripped.
+  behavior that the test runner tripped.
 - **H-PB-4: a mismatch caused by Claude Code's expectation.** The system was correct on the
   substance: 422, code `edit_invalid`. The message was "There is no region r99.", not the
   expected "There is no part r99 to check.": the edit check (`services/api/app/figures.py:566-568`,
@@ -331,7 +404,14 @@ accepted until Phase 11). Mock Meta client; the tests' network guard saw no outb
   substance: in the published `regions.json` r1 is not touchable and r3 is. The publish
   returned 201, not the expected 200: a publish that creates a version returns 201
   (`services/api/app/routes/figures.py:157-160`). Not a pass.
-- Deepak will confirm both readings against those lines himself (tracker rev 553).
+- Deepak was to confirm both readings against those lines himself (tracker rev 553). Dec 18,
+  2026, rev 573: "Not yet independently confirmed." "I need to inspect the actual repository
+  lines before marking either as confirmed."
+- Dec 19, 2026. Shown `services/api/app/figures.py:566-568` and
+  `services/api/app/pipeline/edits.py:234-235`, Deepak answered on H-PB-4: "Confirm" (rev 611).
+  Shown `services/api/app/routes/figures.py:157-160` and `services/api/app/figures.py:620-621`,
+  he answered on H-PB-8: "H-PB-8: creating a new published version returns HTTP 201, with the
+  relevant result showing r1 off and r3 on." (rev 613)
 
 Expectations written by Claude Code from its reading of the code were wrong in 2 of 56 cases,
 which is why these cases are not independent validation.
@@ -345,12 +425,16 @@ and expectations, not the runners. For the first run the intent test sat in
 `apps/web/src/explore/` for the run only and was removed after. The runners as committed
 (`eval/heldout/run_deterministic.py`, `eval/heldout/intents.heldout.test.ts`, `make heldout`)
 reproduced the counted result on Dec 18, 2026: the same 54 matches and the same 2 mismatches.
+Since `3b46ee5` (Dec 19, 2026), `make heldout` also runs `eval/heldout/summary.py`, which prints
+one summary of all 56 cases per group (tests in `services/api/tests/test_heldout_summary.py`).
+The `make heldout` logs of Dec 18 show the older output: 45 API cases, then the intent test.
 
 Raw output, `packet/evidence/raw/`:
 `2026-12-18-f1e4c39-heldout-deterministic-run1-api.jsonl` (first run, API cases),
 `2026-12-18-f1e4c39-heldout-deterministic-run1-intents.jsonl` (first run, intent cases),
 `2026-12-18-f1e4c39-heldout-deterministic-run2-s0.jsonl` (the S0 rerun) and
-`2026-12-18-f1e4c39-preflight.txt`.
+`2026-12-18-f1e4c39-preflight.txt` (redacted in `dc11762`: the host name and LAN address
+replaced; the original is in `d338fef`).
 
 ## Held-out set: live model questions
 
@@ -360,7 +444,7 @@ frozen questions (`eval/heldout/model-questions.md`) went one at a time through 
 on the real app, so the permission allowlist, the budget stop and the ledger applied. Touch
 context as frozen: typed, no current part, no recent parts; published version 4 of each sheet.
 App code at `f1e4c39`; the runner, `eval/heldout/run_live.py`, was written after the freeze and
-was not committed yet when it ran.
+was not committed yet when it ran (committed afterwards in `d338fef`, with the recordings).
 
 - **Key check.** The first call, H1, returned 200 with source `figure` and one ledger line,
   $0.0090075. The key works.
@@ -374,14 +458,71 @@ was not committed yet when it ran.
   is not a part of the brain sheet but a label waiting for the teacher (`needs_teacher`), so
   it has no id to cite. No cited id was outside its figure.
 - **Sent to the teacher (off_figure or unsure), H6 to B7:** 5 of 5, all `off_figure`.
-- **Content:** Deepak marks each spoken answer correct or incorrect himself (human
-  observation). Not marked yet.
+- **Content:** Deepak's marks, below (human observation, Deepak, Dec 18, 2026).
+
+Deepak's content marks, verbatim (tracker rev 572):
+
+> I reviewed the spoken answers against the descriptions and information supplied for the two figures.
+>
+> - **H1: Correct.** The answer identifies all four chambers: right atrium, right ventricle, left atrium and left ventricle.
+> - **H2: Correct.** This matches the right atrium's teacher description.
+> - **H3: Correct.** This matches the left ventricle's teacher description.
+> - **H4: Correct.** The tricuspid valve is between the right atrium and right ventricle. The answer is factually correct, although its citation must use the region IDs `r5` and `r6`, not line ID `l1`.
+> - **H5: Correct.** The semilunar valves are between the left ventricle and aortic arch. The expected citations are `r14` and `r10`.
+> - **B1: Correct.** The answer names all four lobes shown in the brain figure.
+> - **B2: Correct.** This matches the frontal lobe's teacher description.
+> - **B3: Correct.** This is a reasonable paraphrase of the occipital lobe's teacher description. It preserves the meaning that the lobe makes sense of what the eyes see.
+> - **B4: Correct.** The summary says the olfactory bulb lies under the frontal lobe.
+> - **B5: Partially confirmed.** The occipital lobe is the back lobe in the lateral-view figure. The additional directional wording, "to the left," should be checked against the image and the neighbor data before treating the entire spoken answer as correct.
+> - **H6 to B7: Correct deflection behavior.** The fixed sentence, "This figure does not show that. Ask your teacher," is appropriate for these questions because the requested information is not established by the figure.
+>
+> These are content judgments, separate from the system's source-label and citation scoring.
+
+Dec 19, 2026: shown `fixtures/eval/brain_lobes.png` and the B5 answer again, Deepak gave the same
+B5 reading, word for word (tracker rev 614).
+
+The neighbor data for B5 (code inspection, Dec 18, 2026): the prompt sent for B5 holds the line
+"r4: occipital lobe. Next to: r2 parietal lobe (above and to the left), r3 temporal lobe (to the
+left), r5 cerebellum and brainstem (below)." (`fixtures/recorded/heldout_ask_which_lobe_is_shown_at_the_back_of_the_c_9aa9a87a.json`).
+Code computes that direction from the two outlines on the sheet (`services/api/app/geometry/neighbors.py:61-67`)
+and words it (`services/api/app/ask.py:109`, `:215-221`). The check against the image is Deepak's.
 
 Reported separately, with no combined score, as the frozen rule says. The spoken answers, with
 Spark's own text before code's last word, are in
 `packet/evidence/raw/2026-12-18-f1e4c39-heldout-live-answers.jsonl`; the scores in
 `2026-12-18-f1e4c39-heldout-live-score.txt`; the 15 recordings in
 `fixtures/recorded/heldout_ask_*.json`.
+
+## Dependabot alerts
+
+Evidence class: the GitHub API's alert list and the installed versions (code inspection).
+The same list is in `docs/SECURITY.md`, "Dependencies".
+
+Listed Dec 18, 2026 (tracker rev 588), not upgraded: the 6 open Dependabot alerts on the default
+branch (`gh api repos/DeepakKTS/talking-tactile/dependabot/alerts`). On Dec 18, before the
+upgrades below, `apps/web/package-lock.json` and `services/api/uv.lock` were unchanged from
+`hackathon-submission` to branch `final/info7375`, so the installed versions in the table
+(`npm ls`, `uv tree --invert`) were the same on both. Deepak decides what to do.
+
+| # | Package (installed) | Severity | Affected range, first fix | Pulled in by | Use |
+|---|---|---|---|---|---|
+| 6 | `vite` 8.3.5 | critical | >= 8.3.0, < 8.3.7; 8.3.7 (GHSA-p4f5-76q4-ffq7, "Network-exposed development server permits remote code execution") | direct, `apps/web/package.json` devDependencies | dev only by scope, never in the built app. But `npm run dev:phone` serves the app to the phone from this dev server on the LAN (`host: true`, `apps/web/vite.config.ts:78`), and `make demo-live` starts it (`scripts/demo.sh:25`) |
+| 5 | `cross-spawn` 7.0.6 | high | >= 7.0.0, < 7.1.1; 7.1.1 (GHSA-w3gc-668g-rf8f, command injection on Windows) | `eslint` 10.13.0 | lint only |
+| 3 | `cross-spawn` 7.0.6 | high | >= 7.0.4, < 7.1.0; 7.1.0 (GHSA-m6qr-m48x-3xhh, argument injection on Windows) | `eslint` 10.13.0 | lint only |
+| 4 | `minimatch` 10.2.6 | medium | >= 7.4.0, <= 11.0.7; 11.0.8 (GHSA-c859-jr93-m5j4) | `eslint`, `@eslint/config-array`, `typescript-eslint` | lint only |
+| 1 | `minimatch` 10.2.6 | medium | >= 7.0.0, < 11.0.1; 11.0.1 (GHSA-g3hv-75wg-m249, denial of service) | `eslint`, `@eslint/config-array`, `typescript-eslint` | lint only |
+| 2 | `opentelemetry-api` 1.45.1 | medium | <= 1.45.1; 1.45.2 (GHSA-mf5v-w3w3-f6cg, denial of service through traceparent parsing) | `fastapi` 0.162.0 | runtime dependency of the API, transitive. No file in `services/api/app/` imports it (grep, Dec 18, 2026). Whether FastAPI parses a request's traceparent header with it: unknown |
+
+Dated note, Dec 19, 2026: two of these alerts were upgraded on Dec 18, 2026, at Deepak's decision
+(tracker revs 592 to 594). #2: `opentelemetry-api` 1.45.2 in `services/api/uv.lock` only, no other
+package moved (`1d8ef89`). #6: `vite` 8.3.7 in `apps/web/package-lock.json` only, with rolldown
+1.2.19, postcss 8.5.35 and the other packages 8.3.7 requires, which Deepak allowed (`249d625`).
+After each: make check, make eval in a fresh copy, the four e2e scripts, make heldout, make
+controlled-failure and the phone dev server all passed (fixture and mock output; raw outputs
+`packet/evidence/raw/2026-12-18-otel-1.45.2-*.txt` and `2026-12-18-vite-8.3.7-*.txt`). #5, #3
+(`cross-spawn`) and #4, #1 (`minimatch`) are not upgraded: lint only, `cross-spawn` Windows only;
+they need an ESLint upgrade, too risky before Dec 20. The alerts on GitHub track the default
+branch, so they stay open until main is pushed. Details in `docs/SECURITY.md`.
 
 ## Preflight and the ledger count
 
@@ -391,8 +532,8 @@ Added Dec 17, 2026, at Deepak's request.
   exists: `services/api/.env` has a non-empty `MODEL_API_KEY` line and is git-ignored
   (`scripts/preflight.py:6-7`, `:138-139`). It makes no Meta call, so it does not show that the key
   works. The held-out live run is what confirms the key works.
-- **Ledger lines and live calls (code inspection).** `eval/live/ledger.jsonl` has 1,038 lines;
-  preflight reports 1037 live calls because line 5 is a cache hit (Oct 28, `sam-3.1`), which
+- **Ledger lines and live calls (code inspection).** On Dec 17, 2026, `eval/live/ledger.jsonl` had
+  1,038 lines (1,053 since Dec 18) and preflight reported 1037 live calls (1,052 since) because line 5 is a cache hit (Oct 28, `sam-3.1`), which
   `read_ledger` does not count as a call (`scripts/tracker.py:462-463`).
 
 ## The answer path: cited part ids
@@ -406,15 +547,16 @@ Added Dec 17, 2026, at Deepak's request. A finding, not fixed.
   names.
 - **The control that works (code inspection).** The strict answer schema lists the figure's part
   ids for `cited_part_ids` (`ask.py:68`) and its described parts for `described_part_id`
-  (`:86`), and the live client sends it with `strict: true`
+  (`:88`), and the live client sends it with `strict: true`
   (`services/api/app/meta/live_client.py:405`). The schema and `final()` are built from the same
-  figure in the same call (`ask.py:367-372`).
+  figure in the same call (`ask.py:369-376`).
 - **What the recordings show (live model output, recorded Nov 3, 2026).** The 73 recorded live
   answers (`fixtures/recorded/qa7_ask_*.json`, `muse-spark-1.3`) were all sent with the id enum
   and `strict: true`, and none cited an id outside the figure. Counted by a scan in this session
   (Dec 17, 2026); an earlier scan read the wrong enum and was discarded.
 - **What this does not show.** The 73 recordings are not all 489 live answer calls in the
-  ledger (`eval/live/ledger.jsonl`, caller `ask`, model `muse-spark-1.3`, Oct 30 to Nov 4); the
+  ledger (`eval/live/ledger.jsonl`, caller `ask`, model `muse-spark-1.3`, Oct 30 to Nov 4; the 15
+  held-out calls of Dec 18 are recorded in full in `fixtures/recorded/heldout_ask_*`); the
   rest were not recorded in full, and no other file in the repo holds their replies. 242 of the
   489 are dated before commit `4d32e47` (Oct 30, 22:03 UTC), which added the id enum; before it,
   `cited_part_ids` was any string. Whether any of those 242 cited an id outside the figure is
