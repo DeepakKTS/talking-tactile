@@ -195,6 +195,12 @@ Mock mode replays recorded live answers (`fixtures/recorded/`). No key, no netwo
 MOCK_META=1 make dev        # API on :8000, web on http://localhost:5173
 ```
 
+If you ran `make final-verify` or `make eval` first, the heart and the brain are already
+published in `data/` as the question eval published them: step 1 then shows "You uploaded this
+figure before." with every part checked, and a typed question gets its recorded answer. To
+walk the steps from the start, stop the servers (Ctrl-C) and move `data/` aside
+(`mv data data.before`), then start them again.
+
 1. Once the API answers (the first start can take 40 s), open http://localhost:5173/author,
    choose `fixtures/heart.png`, keep the default options and press "Make a tactile sheet".
 2. Wait for "Ready for review." (about 25 s). The "Needs you" list shows the septum, and a
