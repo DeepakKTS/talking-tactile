@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 568,
- "updated_at": "2026-12-19T03:43:27.534Z",
+ "rev": 589,
+ "updated_at": "2026-12-19T04:09:12.410Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4608,6 +4608,174 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "1. Approved: commit the stale-check trigger script, the make controlled-failure target and the pre-mortem structure as \"final: the stale-check trigger and the pre-mortem structure\". Don't run the trigger.",
    "why": "Deepak, Dec 18, 2026, verbatim.",
    "changed_at": "2026-12-19T03:43:27.534Z"
+  },
+  {
+   "id": "dec-mxtvml16fxff",
+   "date": "2026-12-18",
+   "title": "INFO 7375: backup push of the branch",
+   "decision": "2. Backup push, a change to the earlier no-push rule. First scan every commit from 6d81bf7 to HEAD and the HEAD tree for secrets: MODEL_API_KEY values, tokens, private keys, .env files, and \"deepakzedler\". Report the result. If clean, push only the branch final/info7375 to origin, with: git push -u origin final/info7375. Don't push main, don't push tags, don't open a PR. Then report the GitHub Actions run status for that branch (gh run list --branch final/info7375). Record this as a tracker decision: \"Branch pushed as backup on Dec 18; main and tags still wait for Phase 11.\"",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T03:47:48.094Z"
+  },
+  {
+   "id": "dec-mxtvml2hmsni",
+   "date": "2026-12-18",
+   "title": "INFO 7375: course folder",
+   "decision": "3. Item 11: yes, fall-2026/deepak-s/final-project/ (already decided, rev 2).",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T03:47:48.140Z"
+  },
+  {
+   "id": "dec-mxtvngklhxwg",
+   "date": "2026-12-18",
+   "title": "INFO 7375: backup push done",
+   "decision": "Branch pushed as backup on Dec 18; main and tags still wait for Phase 11.",
+   "why": "Deepak, Dec 18, 2026, verbatim text he asked to record. Pushed at 1e5e1d4 after a clean secret scan of 6d81bf7^..HEAD and the HEAD tree.",
+   "changed_at": "2026-12-19T03:48:28.968Z"
+  },
+  {
+   "id": "dec-mxtvombe0rcc",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 1. Content marks",
+   "decision": "## 1. Content marks\nI reviewed the spoken answers against the descriptions and information supplied for the two figures.\n\n- **H1: Correct.** The answer identifies all four chambers: right atrium, right ventricle, left atrium and left ventricle.\n- **H2: Correct.** This matches the right atrium's teacher description.\n- **H3: Correct.** This matches the left ventricle's teacher description.\n- **H4: Correct.** The tricuspid valve is between the right atrium and right ventricle. The answer is factually correct, although its citation must use the region IDs `r5` and `r6`, not line ID `l1`.\n- **H5: Correct.** The semilunar valves are between the left ventricle and aortic arch. The expected citations are `r14` and `r10`.\n- **B1: Correct.** The answer names all four lobes shown in the brain figure.\n- **B2: Correct.** This matches the frontal lobe's teacher description.\n- **B3: Correct.** This is a reasonable paraphrase of the occipital lobe's teacher description. It preserves the meaning that the lobe makes sense of what the eyes see.\n- **B4: Correct.** The summary says the olfactory bulb lies under the frontal lobe.\n- **B5: Partially confirmed.** The occipital lobe is the back lobe in the lateral-view figure. The additional directional wording, \"to the left,\" should be checked against the image and the neighbor data before treating the entire spoken answer as correct.\n- **H6 to B7: Correct deflection behavior.** The fixed sentence, \"This figure does not show that. Ask your teacher,\" is appropriate for these questions because the requested information is not established by the figure.\n\nThese are content judgments, separate from the system's source-label and citation scoring.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.069Z"
+  },
+  {
+   "id": "dec-mxtvomcn8aw2",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 2. H-PB-4 and H-PB-8",
+   "decision": "## 2. H-PB-4 and H-PB-8\n**Not yet independently confirmed.**\n\nThe explanations provided are plausible:\n- H-PB-4: an earlier edit validation returns the 422 `edit_invalid` response before the later check for a nonexistent region.\n- H-PB-8: creating a new published version returns HTTP 201, with the relevant result showing r1 off and r3 on.\n\nI need to inspect the actual repository lines before marking either as confirmed. I will not claim to have independently verified code I have not opened.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.113Z"
+  },
+  {
+   "id": "dec-mxtvomdvdnwf",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 3. Item 14 — My contribution",
+   "decision": "## 3. Item 14 — My contribution\nMy contribution was primarily in project design. I shaped the problem, defined what the system should demonstrate, and focused the design on evidence-grounded answers, appropriate refusals, and the limits of what a figure can establish.\n\nIn terms of code, Claude Code wrote most of it — approximately 70 to 90 percent by my estimate. My contribution was the design, the decisions recorded in the tracker, reviewing each change before it was committed, and the physical testing.\n\nI am describing my contribution as project design, decision-making, review and testing rather than claiming that I personally wrote code I did not write.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.158Z"
+  },
+  {
+   "id": "dec-mxtvomf3x4ra",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 4. My prediction for the stale check",
+   "decision": "## 4. My prediction for the stale check\n**What will happen:**\n\nI expect that changing a part after it has been checked will make that check stale. Publishing should be refused with a 409 `checks_stale` response that identifies the changed part. After the part is checked again, publishing should be allowed and the approval record should be updated.\n\n**What will catch it:**\n\nThe stale-check validation should compare the current edit state with the state associated with the previous check. A mismatch should prevent publication until the affected part is addressed.\n\n**What would prove me wrong:**\n\nIt would prove my prediction wrong if publishing succeeded while relying on the old check, or if the system failed to identify the changed part and allowed an outdated approval to stand.\n\n**One thing I'm not sure about:**\n\nI am not completely sure whether the 409 response will identify only the changed part or also include related parts. I expect it to identify only the part that actually changed. A response listing unrelated unchanged parts would contradict that prediction.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.202Z"
+  },
+  {
+   "id": "dec-mxtvomgbzomh",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 5. Gate B — Why it isn't recovered yet",
+   "decision": "## 5. Gate B — Why it isn't recovered yet\nGate B was not recovered because the November 4 iPhone test showed that the touch accuracy was not reliable enough. Across 45 touches, the mean error was 7.93 mm, above the 4 mm goal. The largest problem was target 9, which had a mean error of 27.41 mm and an initial error of 77.96 mm.\n\nThe proposed corner-snapping improvement, which would align tapped corners with the printed L marks, was considered but kept out of scope for this submission. The test also involved only one phone and one hand, so it is not enough to establish reliable performance across users and devices.\n\nTo recover Gate B properly, the alignment issue needs to be addressed and the touch test repeated under a documented protocol. Testing with additional devices and users, including blind and low-vision participants, would be needed before making a broader accessibility claim.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.246Z"
+  },
+  {
+   "id": "dec-mxtvomhkoxvz",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 6. gates.md and action-surface-map.md",
+   "decision": "## 6. gates.md and action-surface-map.md\n**Status: Not yet independently reviewed in this response.**\n\nI should only request removal of the DRAFT markers after checking the actual contents of both files against the required decisions, recorded evidence, enforcement boundaries, and pending gates.\n\nFor now: **Do not remove DRAFT until that review is complete.**",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.291Z"
+  },
+  {
+   "id": "dec-mxtvomiton66",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 7. The brief",
+   "decision": "## 7. The brief\n**Success looks like:**\n\nA teacher can upload a tactile worksheet, review the generated result, inspect the relevant parts, and explicitly approve it before publication. The system should make the approval process understandable and prevent stale or unchecked work from being treated as approved.\n\nA student should be able to touch a labeled area and hear the correct spoken label. When asking a question, the student should receive an answer grounded in the figure or a teacher-written description. If the figure does not contain the answer, the system should clearly say so rather than inventing information.\n\nThe intended timing targets should be measured against the documented budgets. In particular, the under-two-second question target has not yet been demonstrated and should not be presented as achieved.\n\n**Who is affected:**\n\n- Teachers and transcribers who prepare and review tactile sheets.\n- Blind and low-vision students who use the sheets.\n- Sighted helpers who assist with initial phone and sheet alignment.\n\n**The five inappropriate-use or out-of-scope conditions:**\n\nKeep all five:\n1. Sheets nobody has checked.\n2. Touch tasks requiring millimetre accuracy beyond demonstrated performance.\n3. The sheet or phone moving after setup.\n4. Answers required in under two seconds when that response time has not been demonstrated.\n5. Languages other than English.\n\nThese are limitations, not claims that the system has solved those conditions.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.336Z"
+  },
+  {
+   "id": "dec-mxtvomk2nyfm",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 8. Data boundary",
+   "decision": "## 8. Data boundary\nThese two answers need my direct confirmation before they can be recorded:\n\n- The demo recording shows only my voice and hands: **Not confirmed here.**\n- All 45 Gate B touches were made by my own hand: **Not confirmed here.**\n\nI should not make either claim without checking the recording and test records.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.381Z"
+  },
+  {
+   "id": "dec-mxtvomlb9lxa",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 9. Audit — \"Not checked\" lines",
+   "decision": "## 9. Audit — \"Not checked\" lines\nThe audit should retain every limitation that remains genuinely untested. The following are candidates to compare against the current `packet/audit-note.md`:\n\n- The real API's signal for a response cut at the output cap.\n- Phone latency.\n- Touch accuracy since November 4.\n- Testing with blind users or teachers of students with visual impairments.\n- VoiceOver on the iPhone.\n- Hold-to-ask on the iPhone after the CSP fix.\n- Concurrent pipeline runs.\n- Standards compliance reviewed by a certified braille transcriber.\n- The allowlist and budget stop under live conditions.\n- Brain replay on Linux.\n\nThese should not automatically be added or retained without checking the existing audit and test evidence. Anything that has since been tested should be updated accurately.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.425Z"
+  },
+  {
+   "id": "dec-mxtvommjxbnv",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 10. Sources",
+   "decision": "## 10. Sources\nSame contribution and authorship account as Item 14.\n\nThe project design, tracker decisions, review and physical testing were my contributions. Claude Code wrote most of the implementation, approximately 70 to 90 percent by my estimate.\n\nCourse AI policy:\nhttps://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/blob/main/prerequisites/ai-policy.md",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.469Z"
+  },
+  {
+   "id": "dec-mxtvomnr4en4",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Batch 1 response 13. Recording",
+   "decision": "## 13. Recording\nThe recording details are not available in the information supplied here. They must be checked against the actual video.\n\n- **File path:** Not supplied.\n- **Link:** Not supplied.\n- **Filmed on:** Not confirmed.\n- **My voice throughout:** Not confirmed.\n- **Length from ffprobe:** Not checked.\n- **Loop shown at:** Not checked.\n- **Tools shown at:** Not checked.\n- **Human gate shown at:** Not checked.\n\nThe recording should be checked to confirm that it is five minutes or less, narrated in my own voice, and visibly demonstrates the system loop, the tools used, and a human approval or refusal gate.",
+   "why": "Deepak, Dec 18, 2026, verbatim (\"Talking Tactile, Batch 1 responses\").",
+   "changed_at": "2026-12-19T03:49:23.514Z"
+  },
+  {
+   "id": "dec-mxtw3ve8vjym",
+   "date": "2026-12-18",
+   "title": "INFO 7375: item 14 dash",
+   "decision": "\"Comma (Recommended)\": 'Claude Code wrote most of it, approximately 70 to 90 percent by my estimate.' Noted as your one-character change.",
+   "why": "Deepak, Dec 18, 2026, AskUserQuestion answer, verbatim (option label and its description).",
+   "changed_at": "2026-12-19T04:01:14.677Z"
+  },
+  {
+   "id": "dec-mxtw3vfkq3qf",
+   "date": "2026-12-18",
+   "title": "INFO 7375: approval record follow-up check",
+   "decision": "\"Add a follow-up check\": Claude Code adds a step that reads version 1's approvals.json (r14's fingerprint and view), shows you the diff, then runs it as a second, separately labeled raw output. $0, offline.",
+   "why": "Deepak, Dec 18, 2026, AskUserQuestion answer, verbatim (option label and its description).",
+   "changed_at": "2026-12-19T04:01:14.723Z"
+  },
+  {
+   "id": "dec-mxtwe3vpz9m1",
+   "date": "2026-12-18",
+   "title": "INFO 7375: meaning of don't run the trigger",
+   "decision": "1. Yes: \"Don't run the trigger\" meant not before my prediction was committed. Running it after 83703b2 was correct.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:09:12.232Z"
+  },
+  {
+   "id": "dec-mxtwe3wy7n9a",
+   "date": "2026-12-18",
+   "title": "INFO 7375: step 6 commit and run 2",
+   "decision": "2. Approved: commit step 6 as \"final: check the approval record in the controlled failure\", run make controlled-failure on that clean commit, and save it as a second raw output labeled \"run 2, adds the approval-record check, written after run 1\". Keep run 1's file as it is.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:09:12.277Z"
+  },
+  {
+   "id": "dec-mxtwe3y6pjnr",
+   "date": "2026-12-18",
+   "title": "INFO 7375: dated note on the Gate B tester",
+   "decision": "3. Approved: add a dated note at REQUIREMENTS-MATRIX.md:104 saying the Gate B tester isn't recorded in the Gate B files. I'll confirm it in my answers.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:09:12.321Z"
+  },
+  {
+   "id": "dec-mxtwe3zfip1w",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Dependabot alerts listed, not upgraded",
+   "decision": "4. Dependabot: list the 6 alerts (gh api repos/DeepakKTS/talking-tactile/dependabot/alerts) with package, severity, and whether each is a runtime dependency of the API or web app, or dev or lint only. Don't upgrade anything. Record the list in docs/SECURITY.md and evidence.md. I'll decide after seeing it.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:09:12.366Z"
+  },
+  {
+   "id": "dec-mxtwe40nqk0y",
+   "date": "2026-12-18",
+   "title": "INFO 7375: push the backup branch after each commit",
+   "decision": "5. Push 83703b2 and later commits to the backup branch after each commit from now on. Same rule: branch only, no main, no tags, no PR. CI will run when main is pushed in Phase 11.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:09:12.410Z"
   }
  ],
  "risks": [
@@ -4725,6 +4893,111 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T04:09:12.410Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: push the backup branch after each commit."
+  },
+  {
+   "ts": "2026-12-19T04:09:12.366Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Dependabot alerts listed, not upgraded."
+  },
+  {
+   "ts": "2026-12-19T04:09:12.321Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: dated note on the Gate B tester."
+  },
+  {
+   "ts": "2026-12-19T04:09:12.277Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: step 6 commit and run 2."
+  },
+  {
+   "ts": "2026-12-19T04:09:12.232Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: meaning of don't run the trigger."
+  },
+  {
+   "ts": "2026-12-19T04:01:14.723Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: approval record follow-up check."
+  },
+  {
+   "ts": "2026-12-19T04:01:14.677Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: item 14 dash."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.514Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 13. Recording."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.469Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 10. Sources."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.425Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 9. Audit — \"Not checked\" lines."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.381Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 8. Data boundary."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.336Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 7. The brief."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.291Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 6. gates.md and action-surface-map.md."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.246Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 5. Gate B — Why it isn't recovered yet."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.202Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 4. My prediction for the stale check."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.158Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 3. Item 14 — My contribution."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.113Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 2. H-PB-4 and H-PB-8."
+  },
+  {
+   "ts": "2026-12-19T03:49:23.069Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Batch 1 response 1. Content marks."
+  },
+  {
+   "ts": "2026-12-19T03:48:28.968Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: backup push done."
+  },
+  {
+   "ts": "2026-12-19T03:47:48.140Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: course folder."
+  },
+  {
+   "ts": "2026-12-19T03:47:48.094Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: backup push of the branch."
+  },
   {
    "ts": "2026-12-19T03:43:27.534Z",
    "kind": "claude",
@@ -7119,111 +7392,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T20:49:31.069Z",
    "kind": "claude",
    "text": "Task d6-5 \"Guidance mode\" is now done. Note: Commit fc6117e on early-start. guidance.ts: direction to the part's centroid in 8 sectors (same as the Python neighbors code, reversal property tested), distance to the outline in whole cm, said once when a finger is seen; beeps from 1.5 per s at 150 mm to 10 per s at the edge, updated every 300 ms, none over its own speech; chime and label after 200 ms inside. Headless offline: 'Stem. Left, 12 centimeters.', 3 beeps in 3 s far, 27 near, chime and Stem on arrival."
-  },
-  {
-   "ts": "2026-10-24T20:49:31.034Z",
-   "kind": "claude",
-   "text": "Task d6-2 \"Local intent parser\" is now done. Note: Commit fc6117e on early-start. intents.ts: stop, repeat, more, what is here, where is, after fillers; labels and braille abbreviations matched on spelling or a rough sound key (rite and write match right), min_label_similarity 0.75 from explore.yaml; no match says 'There is no X on this sheet.' Everything else goes to /api/ask with the current and last two regions. 31 tests."
-  },
-  {
-   "ts": "2026-10-24T20:49:31.000Z",
-   "kind": "claude",
-   "text": "Task d5-4 \"Offline mode\" is now done. Note: Commit d7a609a on early-start. Headless run with the network off after load: all 8 parts earcon then label, guidance sentence, beeps and arrival chime work, a question says 'Questions need the network. Labels still work.' MediaPipe wasm and model are served by the app; the camera run refused every non-local request and still loaded mediapipe GPU (0 refused). The last published regions.json is kept in localStorage for an offline reopen. A page reload with no network still needs the app files (no service worker, by choice)."
-  },
-  {
-   "ts": "2026-10-24T20:49:30.965Z",
-   "kind": "claude",
-   "text": "Task d5-3 \"Earcons, dwell labels, exit tick, more\" is now done. Note: Commits 85fa08d, b0ce014, d7a609a on early-start. audio.ts renders every earcon pitch, the exit tick, the guidance beep and the 3 note chime once at start (9 AudioBuffers for the synthetic sheet, none rendered after). Dwell labels, exit tick and more (description, or two neighbors in words from regions.json) in session.ts. Headless Chrome: 24 of 24 touches online gave earcon then label; frame to earcon 0.2 ms p50, 0.3 ms p95; dwell met to label handed to speech 0.4 ms p50, 0.5 ms p95."
-  },
-  {
-   "ts": "2026-10-24T20:49:30.928Z",
-   "kind": "claude",
-   "text": "Task d5-2 \"Region engine and state machine\" is now done. Note: Commits 2099e86, 9967ea0 on early-start. apps/web/src/explore: regionIndex.ts (box check, even-odd point in polygon, signed edge distance for shrunk and grown outlines, smallest area first, earcon pitch from texture) and touch.ts (enter on outline shrunk 1 mm, 120 ms hold then earcon; dwell under 15 mm/s for 600 ms then label once; exit on outline grown 2 mm, 120 ms then tick; earcons and ticks capped 6 per second; speed over a 200 ms window, dwell clock backdated to the window start). Every value from explore.yaml. fast-check, 300 runs each: border rest with jitter under 1 mm never flickers; scanning at 25 mm/s or more never speaks a label and stays capped; each property fails with its mechanism removed. Region lookup 0.39 us per point on the synthetic sheet (8 regions), 2.96 us at 60 regions of 200 points."
-  },
-  {
-   "ts": "2026-10-24T20:01:06.766Z",
-   "kind": "claude",
-   "text": "Phase 4 check before Phase 6: liblouis via lou_translate subprocess, decision recorded; key-only fallback covered by test_no_room_anywhere_means_key_only and the abbreviation cases in test_braille_place.py; 300 dpi scale covered by test_print_scale_measured_at_300_dpi (pdftoppm present, runs). Regenerated data/synthetic/print.pdf on early-start (2 pages, 0 violations) and measured that file at 300 dpi: 2550 x 3300 px, bar 100.08 mm, leftmost outline point of all 8 regions within 0.039 mm of regions.json. Still open on Day 4: d4-4 (heart needs live SAM) and d4-5 (print and trace)."
-  },
-  {
-   "ts": "2026-10-24T20:00:34.164Z",
-   "kind": "claude",
-   "text": "Decision: Publish refuses a version that breaks a tactile rule."
-  },
-  {
-   "ts": "2026-10-24T18:12:10.713Z",
-   "kind": "claude",
-   "text": "Correction to the d3-9 note: 14 edit tests, not 15. Totals at 5525b68: 29 API, 14 edit, 18 runner; 369 api tests pass."
-  },
-  {
-   "ts": "2026-10-24T18:11:50.880Z",
-   "kind": "claude",
-   "text": "Task d3-9 \"Figure API routes and middleware\" is now done. Note: Commit 5525b68 on early-start. POST /api/figures (idempotent per image, options and edit version), GET status, draft regions.json, tactile.svg, print.pdf, PATCH /regions/{rid} (label, describe, merge, delete), POST /regions (add by name through SAM, cached), POST publish (numbered read-only copies in data/published), GET published index and published/{n or latest}/{file} for Explore. Figure id checked as 64 lowercase hex before any path, also inside FigureCache. Edits are a versioned SQLite layer, replayed on S3 parts before S4; their hash joins the S4 and S5 keys, so an edit re-runs S4 and S5 only. Middleware: request id (echoed when well formed), JSON logs with stage, ms, cost and the request id carried into pipeline tasks, error envelope, upload guard (Content-Length over 10 MB plus form slack is 413 before reading; S0 refuses the rest; PNG, JPEG or one PDF page), CORS for localhost:5173 only. ETag is the sha256, 304 on If-None-Match. 29 API tests (end to end upload, edit, publish, fetch; duplicate; concurrent double submit; concurrent publish and edits, which fail without the lock; 10 bad id and traversal paths; oversized; wrong type; bad edits; CORS; live mode 503), 15 edit tests. Smoke tested over HTTP with uvicorn. Found and fixed: regions.json wrote grade_band null when no grade band was given, so S5 failed."
-  },
-  {
-   "ts": "2026-10-24T18:11:50.851Z",
-   "kind": "claude",
-   "text": "Task d3-10 \"Cache keys cover prompts, upstream outputs and mock fixtures\" is now done. Note: Commit 5525b68 on early-start. Prompts moved to app/prompts/s1_understand.v1.json and s2_ground.v1.json; the Prompt object hashed into the key is the one passed to the client. S1 and S2 keys add the response schema digest and MetaClient.cache_tag (mock: sha256 over the fixture files). Every key adds the digests of the upstream outputs it consumed; each entry writes .digest last and a hit must match it, so a damaged entry is rebuilt. Tests, each checked to fail with its key input removed: one character in the S1 prompt re-runs S1 to S5; a new S1 answer under the same key re-runs S2 to S5 with S0 cached and the new title in regions.json; an edited truth.json re-runs S1 to S5 with no manual deletion. Mock synthetic cold S1 60, S2 26, S3 115, S4 405, S5 66 ms; warm hits 0 to 3 ms each including digest checks."
-  },
-  {
-   "ts": "2026-10-24T18:11:50.821Z",
-   "kind": "claude",
-   "text": "Decision: Figure API idempotency and locks."
-  },
-  {
-   "ts": "2026-10-24T18:11:50.788Z",
-   "kind": "claude",
-   "text": "Decision: Stage cache key chain."
-  },
-  {
-   "ts": "2026-10-24T17:56:00.754Z",
-   "kind": "claude",
-   "text": "Task d3-10 \"Cache keys cover prompts, upstream outputs and mock fixtures\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T17:55:56.593Z",
-   "kind": "claude",
-   "text": "Task d3-10 \"Cache keys cover prompts, upstream outputs and mock fixtures\" added to day 3."
-  },
-  {
-   "ts": "2026-10-24T17:50:26.770Z",
-   "kind": "claude",
-   "text": "Task d3-8 \"Pipeline runner with stage cache and SQLite jobs\" is now done. Note: Commit 73687bf on early-start. app/pipeline/runner.py: submit runs S0 (bad upload makes no job), run takes S1 to S5 with mock S1 and S2. One file per stage s1_understand to s5_render, each with save and load for the cache. Cache under data/figures/\u003cfigure_id>/\u003cstage>/\u003ckey>/, key chain over the previous key: S1 and S2 on client mode, version, max_parts and text phrase (a code change never pays for a call again); S3 to S5 on the source hash, config and job options. Resumes after the latest cached stage, rebuilds an unreadable entry, writes through a temp dir and rename. S2 keeps to sam_concurrency (tested at 4). describe_only stops after S1. SQLite jobs and stage_runs (ran, cached, skipped; ms; cost). Mock synthetic figure: cold run S0 65, S1 47, S2 23, S3 106, S4 403, S5 65 ms (1.16 s process); same upload again 55 ms with zero Meta calls, same regions.json. 12 tests, 319 api tests pass. Live mode waits on d1-8. Numbered overlay Spark pass in S3 not built (needs the spike)."
-  },
-  {
-   "ts": "2026-10-24T17:32:39.324Z",
-   "kind": "claude",
-   "text": "Task d3-8 \"Pipeline runner with stage cache and SQLite jobs\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T17:32:39.136Z",
-   "kind": "claude",
-   "text": "Task d1-12 \"Meta client interface, mock and SAM adapter stub\" is now done. Note: Commit 9eab058. MetaClient protocol, MockMetaClient (synthetic S1 answer with 9 phrases incl. a duplicate proposal, every SAM instance per phrase incl. the sliver, zero matches as [], unknown image refused), CostMeter (Spark with cached input, SAM per image, voice per hour; warns at 0.7 and 0.9; refuses calls past the budget), sam_adapter stub with the documented format, boundary test that no other app module mentions the SAM encoding. Live mode refuses with a pointer to MOCK_META=1. 13 tests."
-  },
-  {
-   "ts": "2026-10-24T17:28:35.152Z",
-   "kind": "claude",
-   "text": "Task d1-12 \"Meta client interface, mock and SAM adapter stub\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T17:28:35.117Z",
-   "kind": "claude",
-   "text": "Task d3-1 \"S0 ingest\" is now done. Note: Commit 20a637d. app/pipeline/s0_ingest.py, pure. Content sniffing, 10 MB guard before decoding, pypdfium2 page render at 200 dpi with page index, transparency to white, deskew only for a bright quad over 20 to 98 percent of the photo with 40 levels contrast (a chart frame is not cropped), blur floor 0.15 measured on synthetic and heart (sharp 0.49 to 0.56, 4 px blur 0.09 to 0.13), sha256 of normalized pixels. 22 tests. Synthetic PNG 34 ms, photo deskew 63 ms (90 percent of ink within 10 px), PDF 83 ms."
-  },
-  {
-   "ts": "2026-10-24T17:24:14.469Z",
-   "kind": "claude",
-   "text": "Task d3-1 \"S0 ingest\" is now doing. Note: Type check by content, 10 MB guard, PDF page render, deskew from the largest four-sided outline, blur check, 2048 px, sha256 of the normalized pixels."
-  },
-  {
-   "ts": "2026-10-24T17:24:14.425Z",
-   "kind": "claude",
-   "text": "Task d3-9 \"Figure API routes and middleware\" added to day 3."
-  },
-  {
-   "ts": "2026-10-24T17:24:14.382Z",
-   "kind": "claude",
-   "text": "Task d3-8 \"Pipeline runner with stage cache and SQLite jobs\" added to day 3."
   }
  ],
  "notes": "",

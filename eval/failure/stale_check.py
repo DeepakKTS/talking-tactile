@@ -17,6 +17,9 @@ The steps, as a teacher would take them on the Author page:
   4. Publish. Contract 1 (packet/plan.md) says: 409 checks_stale, naming the left ventricle.
   5. Recovery: check the left ventricle again, on the draft as it is now. Publish.
      Contract 1 says: 201, version 1, the left ventricle touchable.
+  6. Added Dec 18, 2026 after the first run, at Deepak's request (tracker rev 584): version 1's
+     approvals.json names the left ventricle only, with the fingerprint and the view of the
+     second check, not the first.
 
 Prints one JSON object per step and a summary. Exit 0 when every step behaves as contract 1
 says, with no outbound attempt and no ledger change; exit 1 otherwise.
@@ -113,9 +116,8 @@ async def run(root: Path) -> None:
         )
 
         pid = await part_id(http, base)
-        r = await http.patch(
-            f"{base}/regions/{pid}", json={"op": "check", "seen": await seen(http, base)}
-        )
+        first_view = await seen(http, base)
+        r = await http.patch(f"{base}/regions/{pid}", json={"op": "check", "seen": first_view})
         await service.drain()
         step(
             "2 check",
@@ -157,9 +159,8 @@ async def run(root: Path) -> None:
             and named in (refused["message"] or ""),
         )
 
-        r = await http.patch(
-            f"{base}/regions/{pid}", json={"op": "check", "seen": await seen(http, base)}
-        )
+        second_view = await seen(http, base)
+        r = await http.patch(f"{base}/regions/{pid}", json={"op": "check", "seen": second_view})
         await service.drain()
         pub = await http.post(f"{base}/publish")
         body = pub.json()
@@ -188,6 +189,43 @@ async def run(root: Path) -> None:
             and all(touch.values()),
         )
 
+        # Step 6, added Dec 18, 2026 after the first run (tracker rev 584): the approval record.
+        checks = [
+            e
+            for e in service.edits.list(fid, service.edits.version(fid))
+            if e.op == "check" and pid in e.fingerprints
+        ]
+        stored = [e.fingerprints[pid] for e in checks]
+        records: list[dict[str, Any]] = []
+        if pub.status_code == 201:
+            got = await http.get(f"{base}/published/{body['version']}/approvals.json")
+            records = got.json().get("approvals", []) if got.status_code == 200 else []
+        rec = next((x for x in records if x.get("part") == pid), {})
+        step(
+            "6 the approval record of version 1",
+            {
+                "parts": [pid],
+                "fingerprint": "the second check's, not the first's",
+                "view": "the second check's, not the first's",
+            },
+            {
+                "parts": [x.get("part") for x in records],
+                "checks stored": len(stored),
+                "fingerprint is the second check's": len(stored) == 2
+                and rec.get("fingerprint") == stored[1],
+                "fingerprint is the first check's": bool(stored)
+                and rec.get("fingerprint") == stored[0],
+                "view is the second check's": rec.get("seen") == second_view,
+                "view is the first check's": rec.get("seen") == first_view,
+            },
+            [x.get("part") for x in records] == [pid]
+            and len(stored) == 2
+            and stored[0] != stored[1]
+            and rec.get("fingerprint") == stored[1]
+            and rec.get("seen") == second_view
+            and second_view != first_view,
+        )
+
 
 async def main() -> int:
     before = ledger_state()
@@ -199,7 +237,7 @@ async def main() -> int:
     finally:
         network_guard.uninstall()
     after = ledger_state()
-    ok = all(s["as_expected"] for s in STEPS) and len(STEPS) == 5
+    ok = all(s["as_expected"] for s in STEPS) and len(STEPS) == 6
     summary = {
         "steps": len(STEPS),
         "as expected": sum(s["as_expected"] for s in STEPS),
