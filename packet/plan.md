@@ -189,20 +189,24 @@ and not a bystander's; a child's outline fix changes the parent's; a part swallo
 parent changes too, while a new part beside it changes nothing.
 
 **Honest limit of these tests before the implementation.** Run on Dec 17, 2026 with the
-xfail mark taken off (the code at `219bf15`). Of the 15 tests:
+xfail mark taken off (the code at `219bf15`), and rerun on Dec 19, 2026, which corrected the
+first count: 2 fail on behavior, not 1, and 8 only at `seen`, not 9
+([`evidence/raw/2026-12-19-88b7173-e69b2de-contract1-rerun.txt`](evidence/raw/2026-12-19-88b7173-e69b2de-contract1-rerun.txt)). Of the 15 tests:
 
-- **1 fails on behavior as written:** `test_only_an_explicit_check_approves_a_part`. Today a
-  description, a rename and a merge make `r3`, `r5` and `r7` touchable with no check.
-- **9 fail only at `seen`:** the other 9 API tests stop at their first `check` call with 422
+- **2 fail on behavior as written:** `test_only_an_explicit_check_approves_a_part`: today a
+  description, a rename and a merge make `r3`, `r5` and `r7` touchable with no check. And
+  `test_a_check_without_the_view_it_was_made_on_is_refused`: a check with no `seen` is
+  accepted (202), where the contract refuses it.
+- **8 fail only at `seen`:** the other 8 API tests stop at their first `check` call with 422
   `check.seen: Extra inputs are not permitted`, because the field does not exist yet. That
   shows the interface is missing, not the behavior.
 - **5 fail only at the import:** the unit tests stop at `ModuleNotFoundError: No module named
   'app.pipeline.approvals'`, because the module does not exist yet.
-- Of the 9 that stop at `seen`, one was also run with `seen` left out of the request: the
+- Of the 8 that stop at `seen`, one was also run with `seen` left out of the request: the
   delete test fails on behavior (after `r2`, its child, is deleted, `r1` stays touchable). Its
   first assertion passes today: a delete does not renumber part ids (`apply_edits` removes
   the part and keeps the others), so no check moves to other content now. That part guards
-  the rule after the change. The other 8 were not run that way.
+  the rule after the change. The other 7 were not run that way.
 - The re-run case is shown failing on behavior by the Phase 2 probe:
   [`packet/evidence/raw/2026-12-17-phase2-gate-probe.txt`](evidence/raw/2026-12-17-phase2-gate-probe.txt),
   probe B.
@@ -228,7 +232,8 @@ A)"), and committed before the implementation, with the same xfail(strict=True) 
   test, so the file collects before the module exists.
 
 **Honest limit of the amendment, run on the code at `88b7173` on Dec 17, 2026** (the amended
-tests copied into an export of that commit, run with no xfail mark):
+tests copied into an export of that commit, run with no xfail mark; rerun on Dec 19, 2026 with
+the same results, in the same raw file):
 
 - The 6 amended tests and the 2 added API tests fail only at their first check, with 422
   `check.seen: Extra inputs are not permitted`. That shows the interface is missing, not the
@@ -365,7 +370,7 @@ Largest completion for each Spark call type (status 200, cache miss):
   limit is 4M tokens a minute per team. The calls the code can still make are all far under
   it: the bake-off tool today makes only list and points calls (largest 3,120, line 36). The
   21,052 of line 66 came from Arm B's naming call, whose code was deleted in commit
-  `6460df6`; `s2_bakeoff.py:295-296` says it "is recorded there too
+  `6460df6`; `s2_bakeoff.py:296` at `d3fe926` (`:301` today) says it "is recorded there too
   and never asked for now". 25,000 covers it, but not by 2×. The bake-off tool sends this same
   cap (Deepak, Dec 17, 2026, AskUserQuestion, "S1 cap 25,000"; `TRACKER.html` rev 519). His
   first answer, an own cap of 43,000, rested on my wrong statement that the tool still makes
@@ -379,7 +384,9 @@ Largest completion for each Spark call type (status 200, cache miss):
   310, `plan_japan_s1_list.json`). Ceiling **8,000**, at least 2× 3,571 (7,142). 74
   of the 110 came out at or below zero, so their text bytes alone exceed the whole prompt:
   all 73 answer recordings and the flower's locate call (line 293). Rerun on Dec 19, 2026: 89
-  of 125 (the 88 answer recordings and the same locate call); the maxima are unchanged. Every figure is sent at
+  of 125 (the 88 answer recordings and the same locate call); the maxima are unchanged. Two of these recordings, `fixtures/recorded/private_brain_s1_list.json` and
+  `private_brain_s1_locate.json` (a private test figure), are git-ignored (`.gitignore:27`), so a
+  clone holds 108 and 123 of them, and 89 of its 123 at or below zero. Every figure is sent at
   2048 px on its longest side (`services/api/app/pipeline/s0_ingest.py:224`,
   `config/tactile_rules.yaml:40`), the size these calls used.
 - At these numbers an S1 list call's worst case is 1,545 + 8,000 input tokens and 25,000 output
@@ -389,7 +396,7 @@ Largest completion for each Spark call type (status 200, cache miss):
 request, not by the cache key. `ReplayTransport._handle`
 (`services/api/app/meta/record.py:182`) matches on method, path and the sanitized request body
 (`:194`), and otherwise answers HTTP 599 "no recording" (`:198`). The mock wires it in at
-`services/api/app/meta/mock.py:100-103`. None of the 12 S1 recordings holds
+`services/api/app/meta/mock.py:100-103`. None of the 12 S1 recordings (10 in a clone, without the 2 private ones) holds
 `max_completion_tokens`; only the answer recordings do (`qa7_ask_*`, and since `d338fef` the
 `heldout_ask_*` ones). Proof, Dec 17, 2026
 ([`evidence/raw/2026-12-17-step5-replay-proof.txt`](evidence/raw/2026-12-17-step5-replay-proof.txt)):
@@ -441,7 +448,8 @@ tokens", `eval/qa/VOICE.md:95-96`), and a live cap of 400 cut 3 of 12 answers (`
   `finish_reason` "length", so the tests below use real recorded responses edited to report
   the cut: fixture output, not a live cut.
 - **What a normal completion reports.** Every recorded Spark response, 111 choices in
-  `fixtures/recorded/` on Dec 17, 2026 and 126 on Dec 19 (with the held-out answers), has
+  `fixtures/recorded/` on Dec 17, 2026 and 126 on Dec 19 (with the held-out answers; 109 and 124 in a clone, without
+  the 2 private ones), has
   `"finish_reason": "stop"` (for example
   `fixtures/recorded/plan_heart_s1_list.json:112`); the smoke spike saw the same
   (`spikes/muse-spark.md:46`, "`finish_reason: stop`").
@@ -704,7 +712,8 @@ because the test, not the code, had to keep to the new rule:
 
 - `tests/test_live_ledger.py` and `tests/test_live_record.py` (written before contract 3) sent
   their calls under a made-up caller name, "t", which the table now refuses (11 tests failed
-  with `PermissionRefusedError`). Each call now uses the listed caller for its model and
+  with `PermissionRefusedError`; rerun on Dec 19, 2026:
+  [`evidence/raw/2026-12-19-0cef1f3-old-caller-tests.txt`](evidence/raw/2026-12-19-0cef1f3-old-caller-tests.txt)). Each call now uses the listed caller for its model and
   endpoint: `s1` for Spark on `/chat/completions`, `s2` for SAM on `/responses`, `ask` for
   voice on `/asr/transcribe`. No assertion read the caller name.
 - `docs/review/` holds no finding about unchecked callers, so it has no dated note.
