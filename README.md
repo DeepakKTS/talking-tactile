@@ -2,14 +2,30 @@
 
 [![tests](https://github.com/DeepakKTS/talking-tactile/actions/workflows/tests.yml/badge.svg)](https://github.com/DeepakKTS/talking-tactile/actions/workflows/tests.yml)
 
-A blind student rests a finger on a raised drawing of a heart. The phone in a stand above the
-sheet plays a short tone, then says "left ventricle". The student holds the screen, asks "what
-does it do?", and hears an answer taken from this figure and its teacher's notes only.
+## INFO 7375 Final Project, Fall 2026
+
+- **Assignment:** INFO 7375 Final Project, Fall 2026: "An Agentic System You Choose".
+- **Student:** Deepak Kumaran T S (GitHub `DeepakKTS`).
+- **Course folder:** `fall-2026/deepak-s/final-project/`
+
+## What it is
 
 Talking Tactile turns a printed STEM figure into a raised sheet that talks. It is for teachers
 and transcribers who make tactile graphics, and for the blind students who learn from them.
 
-**Watch the demo (3 minutes):** https://www.youtube.com/watch?v=t0WsLi3jYXY
+**Powered by Meta AI:** `muse-spark-1.3` (reads the figure, plans its parts, answers
+questions), `sam-3.1` (segments each part), `muse-voice-transcribe-1.0` (speech to text), all
+through the Meta Model API from the backend. Claude Code was the coding assistant
+([SOURCES.md](SOURCES.md)).
+
+Language: Python 3.11 (FastAPI, uv) for the backend, TypeScript (React, Vite) on Node 24 for the
+web app, liblouis for braille. Versions under [Toolchain](#toolchain).
+
+A blind student rests a finger on a raised drawing of a heart. The phone in a stand above the
+sheet plays a short tone, then says "left ventricle". The student holds the screen, asks "what
+does it do?", and hears an answer taken from this figure and its teacher's notes only.
+
+**Watch the hackathon demo (3 minutes):** https://www.youtube.com/watch?v=t0WsLi3jYXY
 
 **Project site:** https://deepakkts.github.io/talking-tactile/ (how it works, the two sheets
 with their print PDFs, and a pointer demo that speaks part names in the browser).
@@ -18,6 +34,37 @@ Built solo for the Meta Global AI Developer Hackathon (Indie track) on `muse-spa
 `sam-3.1` and `muse-voice-transcribe-1.0`, through the Meta Model API. The first code (the
 backend and app skeletons and the tracking spike) was written on Oct 24, before the Oct 26
 build window; the Official Rules allow pre-event work (`TRACKER.html`, decision of Oct 27).
+
+## The change from the October pitch
+
+The October pitch was CueGate. Deepak's reason for the change, verbatim (tracker rev 545,
+Dec 17, 2026; its first five words are the heading below, rev 565):
+
+### Why I moved on from CueGate
+
+> I moved on from CueGate because I wanted to explore a different technical problem. CueGate focused on subtitle accessibility, timing, and meaning preservation. I wanted to challenge myself with a different problem and explore how AI could support tactile accessibility, figure interpretation, and reliable answers grounded in visual evidence.
+
+## Hackathon work and final-project work
+
+- **Hackathon:** everything up to the tag `hackathon-submission` (`6d81bf7`), built for the
+  Meta Global AI Developer Hackathon, Oct 24 to Nov 4, 2026.
+- **Final project:** `hackathon-submission..HEAD`, on branch `final/info7375` and, after
+  publishing, `main` and the tag `info7375-final`. The first commit in that range, `219bf15`
+  (Nov 4), is a tracker-only hackathon commit. Every later one is final-project work, from
+  `1615294` (Dec 17, 2026), and its subject starts with `final:`. List them with
+  `git log --oneline hackathon-submission..HEAD`.
+
+## Where the five agentic elements live
+
+The system is a bounded agentic workflow, not an autonomous agent ([plan.md](packet/plan.md)).
+
+| Element | Code | Packet |
+|---|---|---|
+| Loop: observe, decide, act, record, stop | `services/api/app/pipeline/runner.py` (`run()` at `:291`); S2's spill retry in `services/api/app/pipeline/s2_points.py` | [plan.md](packet/plan.md) |
+| Tools under a permission policy | `services/api/app/meta/permissions.py`, checked first in `services/api/app/meta/live.py:242` | [action-surface-map.md](packet/action-surface-map.md) |
+| Memory and state | `data/jobs.sqlite` (`services/api/app/pipeline/db.py`), the edit log (`services/api/app/pipeline/edits.py`), the stage cache, locked published versions, `eval/live/ledger.jsonl` | [data-boundary.md](packet/data-boundary.md) |
+| Stops not decided by the model | the budget stop (`services/api/app/meta/live.py:253`), call caps, publish refusals (`services/api/app/figures.py`) | [gates.md](packet/gates.md) |
+| Human gate bound to what was seen | the check with its view and fingerprints (`services/api/app/pipeline/approvals.py`, `services/api/app/figures.py:578`) | [gates.md](packet/gates.md), [pre-mortem.md](packet/pre-mortem.md) |
 
 ## How it works
 
@@ -74,8 +121,123 @@ The student (Explore mode, on a phone, no screen needed):
   starts only once the GPU model is ready and has a frame (`apps/web/src/explore/warmup.ts`).
   The Gate B page runs a port held to it by `spikes/tracking/test/parity.test.mjs`.
 
-Directions, neighbors and distances come from code, never from the model. Picture questions
+Directions, neighbors and distances come from code, never from the model. Spark repeats them
+in its answers, and no code checks its words against them. Picture questions
 (shape, biggest, top) are the one exception: Spark answers them from the figure's image.
+
+## Toolchain
+
+Version output on Deepak's Mac (macOS 26.6.2, arm64), checked Dec 19, 2026. Each command and
+its output: [packet/artifact.md](packet/artifact.md#toolchain).
+
+| Tool | Version |
+|---|---|
+| Python for the API (pinned `==3.11.*`) | 3.11.14 |
+| Python for `scripts/` (standard library only) | 3.15.0 |
+| uv | 0.11.29 |
+| pytest, ruff, mypy | 9.1.1, 0.17.2, 2.4.0 |
+| Node, npm | v24.21.0, 11.19.0 (CI uses Node 24) |
+| vitest, TypeScript, ESLint, Vite | 5.0.5, 6.0.3, 10.13.0, 8.3.7 |
+| liblouis (`lou_translate`) | 3.39.0 |
+| GNU Make, git | 3.81, 2.51.2 |
+| Google Chrome (the e2e scripts only) | 159.0.8154.110 |
+
+Python packages are pinned in `services/api/uv.lock`, JavaScript packages in
+`apps/web/package-lock.json`.
+
+## The one command
+
+Needs macOS or Linux, [uv](https://docs.astral.sh/uv/), Node 24 and liblouis
+(`brew install liblouis`, or `apt install liblouis-bin liblouis-data`). On Linux the heart
+replays; the brain from Wikimedia Commons does not, because its image normalizes to other pixels there, so
+no recording of it matches (`services/api/tests/recorded_png.py`).
+
+```
+git clone https://github.com/DeepakKTS/talking-tactile.git
+cd talking-tactile
+make install          # once: liblouis check, uv sync, npm ci
+make final-verify     # offline, no key, no phone, $0
+```
+
+`make final-verify` runs `make check`, `make eval`, `make heldout`, the four e2e scripts (when
+Google Chrome is installed, else skipped), the course packet validator, the draft guard and the
+link checker. Every step runs even after a failure; it writes one raw log per step and a summary
+table to `packet/evidence/raw/` and exits non-zero if any step fails (spec:
+[packet/artifact.md](packet/artifact.md#make-final-verify-spec-dec-17-2026)). The submitted
+state is the tag `info7375-final`: `git checkout info7375-final`.
+
+`npm audit` on Dec 19, 2026: 11 advisories, 10 moderate and 1 critical (`cross-spawn`, Windows
+only), all in the lint tool chain (`eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`);
+`npm audit --omit=dev` finds none (`docs/SECURITY.md`).
+
+## Every command
+
+Offline and $0 unless the row says otherwise. Every command, with what needs a key or a phone:
+[packet/artifact.md](packet/artifact.md#every-command).
+
+| Command | What it does |
+|---|---|
+| `make check` | every test, lint and type check (pytest, vitest, ruff, eslint, mypy, tsc), as CI and the pre-commit hook do |
+| `make eval` | the plan and question evals on replay; runs `make demo-sheets` first on a fresh clone; fails if a result no longer reproduces |
+| `make heldout` | the 56 frozen deterministic held-out cases |
+| `make controlled-failure` | the controlled failure: a check goes stale after an outline edit, publish is refused, then recovered ([pre-mortem.md](packet/pre-mortem.md)) |
+| `make demo-sheets` | publishes the heart and the brain in mock mode, as the question eval published them |
+| `MOCK_META=1 make dev` | the app on recorded answers: API on :8000, web on http://localhost:5173 |
+| `uv run apps/web/e2e/plan_e2e.py` (and `fix_e2e.py`, `ask_e2e.py`, `explore_e2e.py`) | headless Chrome on the mock API |
+| `make preflight` | checks before a live demo; `PREFLIGHT=--live` adds one live call per model (needs the key) |
+| `make demo-live` | the API live, the phone's HTTPS server and the Gate B page (needs the key and a phone) |
+
+### Try it in mock mode (no key, no phone)
+
+Mock mode replays recorded live answers (`fixtures/recorded/`). No key, no network calls.
+
+```
+MOCK_META=1 make dev        # API on :8000, web on http://localhost:5173
+```
+
+1. Once the API answers (the first start can take 40 s), open http://localhost:5173/author,
+   choose `fixtures/heart.png`, keep the default options and press "Make a tactile sheet".
+2. Wait for "Ready for review." (about 25 s). The "Needs you" list shows the septum, and a
+   merge proposal shows the aortic arch.
+3. Press "Mark all parts checked", confirm, then "Publish for students".
+4. Press "Open version 1 in Explore", then Enter or "Start exploring": Explore says the sheet's
+   title and summary. Touch needs a camera over the printed sheet (the live setup below).
+
+On this path a typed question says "Questions are not working right now": mock answers exist
+only for the sheets as the question eval published them (the heart with the aortic arch merged
+and two teacher descriptions; the brain at grade band "6 to 8"). To try questions, on a fresh
+clone run `make demo-sheets` before `MOCK_META=1 make dev` (about a minute, no network). It
+publishes both sheets that way and prints their Explore links; a question from
+`eval/qa/questions.jsonl`, typed with no finger on the sheet, then gets its recorded answer.
+
+### Run it live with a phone
+
+Copy `.env.example` to `services/api/.env` and set `MODEL_API_KEY`. `make preflight` checks
+the setup; `make demo-live` starts the API, the phone's HTTPS server and the Gate B page and
+prints the iPhone URLs. `docs/DEMO.md` has every step, including the phone certificate.
+
+## What ran in this project and what did not
+
+Ran, Dec 17 to 19, 2026, on Deepak's Mac, with the raw output in `packet/evidence/raw/` and the
+results in [packet/evidence.md](packet/evidence.md):
+
+- `make check` at every final-project commit, in the pre-commit hook.
+- `make eval` from a fresh copy of the tracked files: both replays reproduced.
+- The four e2e scripts in headless Chrome on the mock API.
+- `make heldout`: 54 of the 56 frozen deterministic cases matched; the 2 that did not were wrong
+  expectations written by Claude Code.
+- The 15 frozen held-out questions, live, on Dec 18, 2026, through the real app: $0.117521.
+- `make controlled-failure`, twice ([pre-mortem.md](packet/pre-mortem.md)).
+
+Not run in this project:
+
+- No phone test after Nov 4, 2026: touch accuracy and phone latency are as measured then.
+- No live pipeline run (S1, S2) and no live Fix outline: those results are the November
+  recordings.
+- No session with blind students, teachers or a certified braille transcriber, and no VoiceOver
+  test.
+- No stranger run: no one else ran the project ([STRANGER-RUN.md](STRANGER-RUN.md)).
+- No run on Linux or Windows of `make final-verify`, the e2e scripts or the held-out runner.
 
 ## Results
 
@@ -89,7 +251,7 @@ Directions, neighbors and distances come from code, never from the model. Pictur
 | Release to first spoken word, iPhone | <!-- tt:voice-device -->not measured: the latency film was cut<!-- /tt:voice-device --> (the Mac figure is above) | `eval/gate-b/README.md` |
 | Touch to tone, iPhone | <!-- tt:earcon-device -->not measured: the latency film was cut<!-- /tt:earcon-device --> | `eval/gate-b/README.md` |
 | Fingertip error on the 9-point sheet (Gate B, goal 4 mm) | <!-- tt:gate-b -->mean 7.93 mm, median 4.0 mm, p95 25.77 mm over 45 touches (`eval/gate-b/RESULTS.md`)<!-- /tt:gate-b --> | `eval/gate-b/README.md` |
-| Meta credits spent | $5.42 of $150 (Nov 4) | `eval/live/ledger.jsonl` |
+| Meta credits spent | $5.42 of $150 by Nov 4; $5.53 by Dec 18, 2026, after the 15 held-out questions | `eval/live/ledger.jsonl` |
 
 The questions ran on prompt `ask_answer.v2` at minimal effort. The "without the image" picture
 numbers come from the older text-only prompt `ask_answer_text.v1`, so that pair is not a
@@ -110,8 +272,8 @@ like-for-like comparison (`eval/qa/RESULTS_image_no_image.md`).
   release to first spoken word on the iPhone have no numbers. The only measured figure is the
   Mac's, live in Chrome: release to first spoken word p50 5.0 s over 12 questions, two at 13.8
   and 14.7 s (`eval/qa/VOICE.md`).
-- **A sighted helper sets the corners**, and nothing detects the phone or the sheet moving
-  afterward (`docs/EDGE_CASES.md` X5, X6).
+- **A sighted helper sets the corners** (`docs/EDGE_CASES.md` X5). A shift of the phone or the
+  sheet that keeps the finger on the page is not detected and gives wrong labels (X6).
 - **Continuous vessels are merged by the teacher.** The aorta and its branches are one drawn
   shape with no boundary to split; Spark proposes the merge (`PLAN.md` section 11).
 - **Questions need the network** and are slow: 5.0 s at p50 on a Mac, some near 15 s, most of
@@ -120,47 +282,6 @@ like-for-like comparison (`eval/qa/RESULTS_image_no_image.md`).
 - **Voice is tested on synthetic speech only**, in English (`eval/qa/VOICE.md`).
 - **Small parts are hard.** 6 of the flower's 13 areas need the teacher (`eval/plan/RESULTS.md`).
 - No undo for a merge, delete or check (`docs/EDGE_CASES.md` E4). HEIC photos are refused.
-
-## Try it in mock mode (no key, no phone)
-
-Mock mode replays recorded live answers (`fixtures/recorded/`). No key, no network calls.
-
-Needs macOS or Linux, [uv](https://docs.astral.sh/uv/), Node 24 and liblouis
-(`brew install liblouis`, or `apt install liblouis-bin liblouis-data`). On Linux the heart
-replays; the brain from Wikimedia Commons does not, because its image normalizes to other pixels there, so
-no recording of it matches (`services/api/tests/recorded_png.py`).
-
-```
-git clone https://github.com/DeepakKTS/talking-tactile.git
-cd talking-tactile
-make install
-MOCK_META=1 make dev        # API on :8000, web on http://localhost:5173
-```
-
-npm's 11 moderate advisories are in lint tools only (`docs/SECURITY.md`).
-
-1. Once the API answers (the first start can take 40 s), open http://localhost:5173/author,
-   choose `fixtures/heart.png`, keep the default options and press "Make a tactile sheet".
-2. Wait for "Ready for review." (about 25 s). The "Needs you" list shows the septum, and a
-   merge proposal shows the aortic arch.
-3. Press "Mark all parts checked", confirm, then "Publish for students".
-4. Press "Open version 1 in Explore", then Enter or "Start exploring": Explore says the sheet's
-   title and summary. Touch needs a camera over the printed sheet (the live setup below).
-
-On this path a typed question says "Questions are not working right now": mock answers exist
-only for the sheets as the question eval published them (the heart with the aortic arch merged
-and two teacher descriptions; the brain at grade band "6 to 8"). To try questions, on a fresh
-clone run `make demo-sheets` before `MOCK_META=1 make dev` (about a minute, no network). It
-publishes both sheets that way and prints their Explore links; a question from
-`eval/qa/questions.jsonl`, typed with no finger on the sheet, then gets its recorded answer.
-
-`make check` runs every test, lint and type check, as CI does.
-
-## Run it live with a phone
-
-Copy `.env.example` to `services/api/.env` and set `MODEL_API_KEY`. `make preflight` checks
-the setup; `make demo-live` starts the API, the phone's HTTPS server and the Gate B page and
-prints the iPhone URLs. `docs/DEMO.md` has every step, including the phone certificate.
 
 ## Privacy and safety
 
@@ -173,6 +294,23 @@ prints the iPhone URLs. `docs/DEMO.md` has every step, including the phone certi
 - Camera frames stay on the phone. The API key stays on the backend.
 
 Details: `docs/PRIVACY.md`, `docs/SECURITY.md`.
+
+## The packet and the other documents
+
+The ten documents, in [packet/](packet/): [brief](packet/brief.md),
+[data boundary](packet/data-boundary.md), [action-surface map](packet/action-surface-map.md),
+[plan](packet/plan.md), [gates](packet/gates.md), [pre-mortem](packet/pre-mortem.md),
+[evidence](packet/evidence.md), [artifact](packet/artifact.md),
+[audit note](packet/audit-note.md), [transfer reflection](packet/transfer-reflection.md).
+The rubric mapped to files: [packet/REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md).
+
+Also: [SOURCES.md](SOURCES.md), [STRANGER-RUN.md](STRANGER-RUN.md) and `FRICTIONAL.md` (not
+written yet).
+
+## The recording
+
+Not filled yet: the link, filename, SHA-256, duration, and the timestamps of the loop, the tools
+and the human gate come from Deepak.
 
 ## Credits and licenses
 
