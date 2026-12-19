@@ -18,6 +18,12 @@ added in the same commit, is the main Claude Code session's triage of those two 
 Deepak's calls in it (for example `docs/review/TRIAGE.md:38`), edited again on Nov 4 (`fe946ca`).
 No predictions were recorded before the reviews.
 
+On Dec 19, 2026, before Deepak's predictions were committed (`f6a5a65`, 15:17 ET), Claude Code
+ran fresh-context subagents that checked the claims of the packet documents against the files;
+their corrections landed in `2dabd05` to `a7d0ad7` (14:00 to 14:19 ET). They were claim checks
+of Claude Code's own drafts, not the Phase 7 review, and no predictions preceded them (review
+finding F20, which Deepak judged "Genuine", tracker rev 641).
+
 ## Predictions before the critique (Deepak's words, committed before the review runs)
 
 Asked on Dec 19, 2026 for three findings he expects a reviewer to raise, each with its
