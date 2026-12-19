@@ -40,7 +40,7 @@ build window; the Official Rules allow pre-event work (`TRACKER.html`, decision 
 ## The change from the October pitch
 
 The October pitch was CueGate. Deepak's reason for the change, verbatim (tracker rev 545,
-Dec 17, 2026; its first five words are the heading below, rev 565):
+Dec 17, 2026; its first line is the heading below, rev 565):
 
 ### Why I moved on from CueGate
 
@@ -246,7 +246,9 @@ results in [packet/evidence.md](packet/evidence.md):
 - `make heldout`: 54 of the 56 frozen deterministic cases matched; the 2 that did not were wrong
   expectations written by Claude Code.
 - The 15 frozen held-out questions, live, on Dec 18, 2026, through the real app: $0.117521.
-- `make controlled-failure`, twice ([pre-mortem.md](packet/pre-mortem.md)).
+- `make controlled-failure`: twice for the pre-mortem ([pre-mortem.md](packet/pre-mortem.md)), and
+  once in each of two dependency-upgrade trials on Dec 18, 2026
+  (`packet/evidence/raw/2026-12-18-otel-1.45.2-controlled-failure.txt`, `2026-12-18-vite-8.3.7-controlled-failure.txt`).
 - A shell run by Claude Code from a fresh GitHub clone of `final/info7375` at `4dc30bb`, on Dec
   19, 2026: install, `make final-verify`, `make controlled-failure` and the mock-mode steps in
   headless Chrome ([STRANGER-RUN.md](STRANGER-RUN.md), record 2). It found three README gaps,
@@ -287,8 +289,8 @@ like-for-like comparison (`eval/qa/RESULTS_image_no_image.md`).
 <!-- tt:limits-touch -->
 - **Touch accuracy on the phone** (Gate B on the demo iPhone): mean fingertip error 7.93 mm, median 4.0 mm, p95 25.77 mm over 45 touches, against a target mean of 4 mm or less (`eval/gate-b/RESULTS.md`).
 <!-- /tt:limits-touch -->
-- **Gate B fails by that target.** Most of the error came from target 9 (five touches, mean
-  27.41 mm), including the run's first touch at 77.96 mm (`eval/gate-b/RESULTS.md`). The next
+- **Gate B fails by that target.** The largest share of the error came from target 9 (five
+  touches, mean 27.41 mm: about 137 of the 357 mm summed over all 45, from the per-target means), including the run's first touch at 77.96 mm (`eval/gate-b/RESULTS.md`). The next
   fix snaps each tapped corner to its printed L mark (draft pull request 3, not built).
 - **Latency on the phone was not measured.** The latency film (a phone video timed frame by
   frame, `eval/gate-b/README.md`) was cut, so touch to tone and
