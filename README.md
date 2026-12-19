@@ -56,11 +56,14 @@ Dec 17, 2026; its first five words are the heading below, rev 565):
 
 ## Where the five agentic elements live
 
-The system is a bounded agentic workflow, not an autonomous agent ([plan.md](packet/plan.md)).
+The system is a bounded agentic workflow, not an autonomous agent. Each loop step is mapped to
+its code in [packet/REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md), section L (its line
+numbers are for `219bf15`; the table below has today's), and the steps with their stop paths
+are in [plan.md](packet/plan.md).
 
 | Element | Code | Packet |
 |---|---|---|
-| Loop: observe, decide, act, record, stop | `services/api/app/pipeline/runner.py` (`run()` at `:291`); S2's spill retry in `services/api/app/pipeline/s2_points.py` | [plan.md](packet/plan.md) |
+| Loop: observe, decide, act, record, stop | `services/api/app/pipeline/runner.py` (`run()` at `:291`); S2's spill retry in `services/api/app/pipeline/s2_points.py:227-254` | [REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md), section L; [plan.md](packet/plan.md) |
 | Tools under a permission policy | `services/api/app/meta/permissions.py`, checked first in `services/api/app/meta/live.py:242` | [action-surface-map.md](packet/action-surface-map.md) |
 | Memory and state | `data/jobs.sqlite` (`services/api/app/pipeline/db.py`), the edit log (`services/api/app/pipeline/edits.py`), the stage cache, locked published versions, `eval/live/ledger.jsonl` | [data-boundary.md](packet/data-boundary.md) |
 | Stops not decided by the model | the budget stop (`services/api/app/meta/live.py:253`), call caps, publish refusals (`services/api/app/figures.py`) | [gates.md](packet/gates.md) |
