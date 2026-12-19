@@ -241,6 +241,10 @@ results in [packet/evidence.md](packet/evidence.md):
   expectations written by Claude Code.
 - The 15 frozen held-out questions, live, on Dec 18, 2026, through the real app: $0.117521.
 - `make controlled-failure`, twice ([pre-mortem.md](packet/pre-mortem.md)).
+- A shell run by Claude Code from a fresh GitHub clone of `final/info7375` at `4dc30bb`, on Dec
+  19, 2026: install, `make final-verify`, `make controlled-failure` and the mock-mode steps in
+  headless Chrome ([STRANGER-RUN.md](STRANGER-RUN.md), record 2). It found three README gaps,
+  now fixed. Not a stranger run and not a clean machine.
 
 Not run in this project:
 
