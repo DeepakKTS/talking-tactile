@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 618,
- "updated_at": "2026-12-19T20:17:22.735Z",
+ "rev": 621,
+ "updated_at": "2026-12-19T20:50:55.021Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -5008,6 +5008,30 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "No prediction",
    "why": "Deepak, Dec 19, 2026, verbatim, answer to: Prediction 3 of 3",
    "changed_at": "2026-12-19T20:17:22.735Z"
+  },
+  {
+   "id": "dec-mxuvv3w2f6kk",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional episodes picked, Dec 19",
+   "decision": "1. CueGate move, 2. SAM text prompts, 4. iOS cold start, 5. CSP microphone bug; 6. Gate B failed, 7. Gate fall-through, 8. Mark checked rename, 9. Budget never ran; 10. Bake-off cost, 11. Eval exit code, 3. Teacher-confirmed touch",
+   "why": "Deepak, Dec 19, 2026, verbatim selections, answers to: Pick 5 or 6 episodes in total across these three questions (three multi-select questions)",
+   "changed_at": "2026-12-19T20:42:11.963Z"
+  },
+  {
+   "id": "dec-mxuw6bgamgzs",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional, narrow or keep",
+   "decision": "Narrow to 5 or 6",
+   "why": "Deepak, Dec 19, 2026, verbatim, answer to: You picked all 11 Frictional episodes; your plan said 5 or 6. How do you want to go on?",
+   "changed_at": "2026-12-19T20:50:54.975Z"
+  },
+  {
+   "id": "dec-mxuw6bhnbz4v",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional, which episodes",
+   "decision": "Skip",
+   "why": "Deepak, Dec 19, 2026, verbatim, answer to: Which 5 or 6 Frictional episodes? Written as Not provided by Deepak.",
+   "changed_at": "2026-12-19T20:50:55.021Z"
   }
  ],
  "risks": [
@@ -5125,6 +5149,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T20:50:55.021Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional, which episodes."
+  },
+  {
+   "ts": "2026-12-19T20:50:54.975Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional, narrow or keep."
+  },
+  {
+   "ts": "2026-12-19T20:42:11.963Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional episodes picked, Dec 19."
+  },
   {
    "ts": "2026-12-19T20:17:22.735Z",
    "kind": "claude",
@@ -7609,21 +7648,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-29T17:51:27.244Z",
    "kind": "claude",
    "text": "Task d1-6 \"Spike SAM 3.1\" is now doing. Note: Oct 29 SAM diagnostic (app/meta/sam_diagnostic.py, 8 live calls, $0.020, spikes/sam.md): banana control 1 instance at 0.977, heart.png whole 1 at 0.570, left ventricle, aorta and right atrium 0 in both phrasings. Request and mask decoding verified on both answers. A raster can be smaller than its bounds (668 x 1024 for 928 x 1423). Waiting for Deepak's review before 4.2. SAM p50 and p95 not measured: only 2 answers had instances."
-  },
-  {
-   "ts": "2026-10-29T17:51:27.203Z",
-   "kind": "claude",
-   "text": "Issue opened: ASR heard \"aorta\" as \"order\" on a synthetic clip with no hints."
-  },
-  {
-   "ts": "2026-10-29T17:51:27.157Z",
-   "kind": "claude",
-   "text": "Issue opened: SAM returned zero instances for \"left ventricle\" on heart.png in 2 of 2 live calls; diagnostic in progress."
-  },
-  {
-   "ts": "2026-10-29T17:51:27.113Z",
-   "kind": "claude",
-   "text": "Decision: Gate A means the three spikes; zero SAM instances do not pass; SAM latency counts only on responses with instances."
   }
  ],
  "notes": "",
