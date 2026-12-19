@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 589,
- "updated_at": "2026-12-19T04:09:12.410Z",
+ "rev": 591,
+ "updated_at": "2026-12-19T04:21:45.462Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4776,6 +4776,22 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "5. Push 83703b2 and later commits to the backup branch after each commit from now on. Same rule: branch only, no main, no tags, no PR. CI will run when main is pushed in Phase 11.",
    "why": "Deepak, Dec 18, 2026, verbatim.",
    "changed_at": "2026-12-19T04:09:12.410Z"
+  },
+  {
+   "id": "dec-mxtwu91fwequ",
+   "date": "2026-12-18",
+   "title": "INFO 7375: commit raw runs, tester note, Dependabot list",
+   "decision": "1. Approved: commit the two raw run files, the REQUIREMENTS-MATRIX.md note and the docs/SECURITY.md list as \"final: controlled-failure raw outputs, the Gate B tester note and the Dependabot list\", then push the branch.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:21:45.415Z"
+  },
+  {
+   "id": "dec-mxtwu92rsqng",
+   "date": "2026-12-18",
+   "title": "INFO 7375: Dependabot upgrades",
+   "decision": "2. Dependabot:\n- Upgrade vite to 8.3.7 and opentelemetry-api to 1.45.2. Lockfile changes only, no other package moves. Before installing, report each version's publish date.\n- After upgrading: make check, make eval in a fresh copy (both replays must reproduce), all four e2e scripts, make heldout, make controlled-failure, and the phone dev server starting. Save the raw outputs.\n- If anything fails, revert that upgrade and tell me. Don't fix forward.\n- One commit per package: \"final: upgrade vite to 8.3.7 (Dependabot critical)\" and \"final: upgrade opentelemetry-api to 1.45.2 (Dependabot medium)\". Push the branch after each.\n- cross-spawn and minimatch stay, stated in SECURITY.md as lint-only, with cross-spawn Windows-only, not upgraded, and the reason: they need an ESLint upgrade, too risky before Dec 20.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T04:21:45.462Z"
   }
  ],
  "risks": [
@@ -4893,6 +4909,16 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T04:21:45.462Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Dependabot upgrades."
+  },
+  {
+   "ts": "2026-12-19T04:21:45.415Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: commit raw runs, tester note, Dependabot list."
+  },
   {
    "ts": "2026-12-19T04:09:12.410Z",
    "kind": "claude",
@@ -7382,16 +7408,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T20:49:31.140Z",
    "kind": "claude",
    "text": "Headless Explore run (uv run apps/web/e2e/explore_e2e.py, Chrome 155 headless, mock API, synthetic figure published, hands injected at 30 fps): enter to earcon p50 139.8 ms, p95 141.6 ms (34 earcons), of which code from landmarks to earcon start is 0.2 ms p50 and 0.3 ms p95; the rest is enter_hold_ms 120 plus frame timing. Real MediaPipe worker on Chrome's fake camera: capture to landmarks 13.7 ms p50, 16.9 ms p95, mediapipe GPU, 3 of 105 frames dropped, never queued. Region lookup (vitest): 0.39 us per point at 8 regions, 2.96 us at 60 regions of 200 points. The metric lat-earcon holds the headless enter to earcon p95; camera latency on a real device is not in it."
-  },
-  {
-   "ts": "2026-10-24T20:49:31.104Z",
-   "kind": "claude",
-   "text": "Metric \"Touch to earcon, p95\" set to 141.6 ms (mock)."
-  },
-  {
-   "ts": "2026-10-24T20:49:31.069Z",
-   "kind": "claude",
-   "text": "Task d6-5 \"Guidance mode\" is now done. Note: Commit fc6117e on early-start. guidance.ts: direction to the part's centroid in 8 sectors (same as the Python neighbors code, reversal property tested), distance to the outline in whole cm, said once when a finger is seen; beeps from 1.5 per s at 150 mm to 10 per s at the edge, updated every 300 ms, none over its own speech; chime and label after 200 ms inside. Headless offline: 'Stem. Left, 12 centimeters.', 3 beeps in 3 s far, 27 near, chime and Stem on arrival."
   }
  ],
  "notes": "",

@@ -175,6 +175,23 @@ Left, with the reason:
   never ships to the browser. Every fix npm offers is a major version change of those tools,
   which is not a patch; left for after the hackathon.
 
+Dependabot alerts:
+
+Listed Dec 18, 2026 (tracker rev 588), not upgraded: the 6 open Dependabot alerts on the default
+branch (`gh api repos/DeepakKTS/talking-tactile/dependabot/alerts`). `apps/web/package-lock.json`
+and `services/api/uv.lock` are unchanged from `hackathon-submission` to branch `final/info7375`,
+so the installed versions below (`npm ls`, `uv tree --invert`) are the same on both. Deepak
+decides what to do.
+
+| # | Package (installed) | Severity | Affected range, first fix | Pulled in by | Use |
+|---|---|---|---|---|---|
+| 6 | `vite` 8.3.5 | critical | >= 8.3.0, < 8.3.7; 8.3.7 (GHSA-p4f5-76q4-ffq7, "Network-exposed development server permits remote code execution") | direct, `apps/web/package.json` devDependencies | dev only by scope, never in the built app. But `npm run dev:phone` serves the app to the phone from this dev server on the LAN (`host: true`, `apps/web/vite.config.ts:78`), and `make demo-live` starts it (`scripts/demo.sh:25`) |
+| 5 | `cross-spawn` 7.0.6 | high | >= 7.0.0, < 7.1.1; 7.1.1 (GHSA-w3gc-668g-rf8f, command injection on Windows) | `eslint` 10.13.0 | lint only |
+| 3 | `cross-spawn` 7.0.6 | high | >= 7.0.4, < 7.1.0; 7.1.0 (GHSA-m6qr-m48x-3xhh, argument injection on Windows) | `eslint` 10.13.0 | lint only |
+| 4 | `minimatch` 10.2.6 | medium | >= 7.4.0, <= 11.0.7; 11.0.8 (GHSA-c859-jr93-m5j4) | `eslint`, `@eslint/config-array`, `typescript-eslint` | lint only |
+| 1 | `minimatch` 10.2.6 | medium | >= 7.0.0, < 11.0.1; 11.0.1 (GHSA-g3hv-75wg-m249, denial of service) | `eslint`, `@eslint/config-array`, `typescript-eslint` | lint only |
+| 2 | `opentelemetry-api` 1.45.1 | medium | <= 1.45.1; 1.45.2 (GHSA-mf5v-w3w3-f6cg, denial of service through traceparent parsing) | `fastapi` 0.162.0 | runtime dependency of the API, transitive. No file in `services/api/app/` imports it (grep, Dec 18, 2026). Whether FastAPI parses a request's traceparent header with it: unknown |
+
 ## Logs and storage
 
 Checked:

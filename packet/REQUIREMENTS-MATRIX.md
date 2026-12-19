@@ -106,6 +106,10 @@ Not a checklist. Evidence that would help: the hackathon-to-final diff (`git dif
 | Canvas zip name | missing | Earlier zips: `Sudharsanan_Deepak_INFO7375_JS1.zip`, `..._JS2.zip` (personal repo) |
 | MP4 out of GitHub | to check | `.gitignore` covers `eval/**/*.mp4` only, not repo-wide |
 
+Note added Dec 18, 2026 (tracker rev 587): the "Privacy" row above (line 104) says "Gate B is
+Deepak's own hand". The Gate B files (`eval/gate-b/`) do not record who made the touches. Deepak
+will confirm it.
+
 ## K. Course packet validator naming
 
 `lessons/15-supervised-capstone/code/main.py` `ARTIFACTS` expects these files **at the root of
