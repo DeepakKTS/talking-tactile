@@ -192,6 +192,15 @@ decides what to do.
 | 1 | `minimatch` 10.2.6 | medium | >= 7.0.0, < 11.0.1; 11.0.1 (GHSA-g3hv-75wg-m249, denial of service) | `eslint`, `@eslint/config-array`, `typescript-eslint` | lint only |
 | 2 | `opentelemetry-api` 1.45.1 | medium | <= 1.45.1; 1.45.2 (GHSA-mf5v-w3w3-f6cg, denial of service through traceparent parsing) | `fastapi` 0.162.0 | runtime dependency of the API, transitive. No file in `services/api/app/` imports it (grep, Dec 18, 2026). Whether FastAPI parses a request's traceparent header with it: unknown |
 
+Dec 18, 2026, Deepak's decision (tracker, "Dependabot upgrades"):
+- #2: `opentelemetry-api` upgraded to 1.45.2 (published Oct 29, 2026), in `services/api/uv.lock`
+  only. No other package moved. Checked after the upgrade: make check, make eval in a fresh copy
+  (both replays reproduced), the four e2e scripts, make heldout, make controlled-failure and the
+  phone dev server starting. Raw outputs in `packet/evidence/raw/2026-12-18-otel-1.45.2-*.txt`.
+- #5, #3 (`cross-spawn`) and #4, #1 (`minimatch`): not upgraded. Both are lint only, pulled in by
+  ESLint, and the two `cross-spawn` alerts apply on Windows only. Fixing them needs an ESLint
+  upgrade, too risky before Dec 20.
+
 ## Logs and storage
 
 Checked:

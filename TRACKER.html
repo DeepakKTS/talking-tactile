@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 591,
- "updated_at": "2026-12-19T04:21:45.462Z",
+ "rev": 592,
+ "updated_at": "2026-12-19T04:38:44.722Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4792,6 +4792,14 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "2. Dependabot:\n- Upgrade vite to 8.3.7 and opentelemetry-api to 1.45.2. Lockfile changes only, no other package moves. Before installing, report each version's publish date.\n- After upgrading: make check, make eval in a fresh copy (both replays must reproduce), all four e2e scripts, make heldout, make controlled-failure, and the phone dev server starting. Save the raw outputs.\n- If anything fails, revert that upgrade and tell me. Don't fix forward.\n- One commit per package: \"final: upgrade vite to 8.3.7 (Dependabot critical)\" and \"final: upgrade opentelemetry-api to 1.45.2 (Dependabot medium)\". Push the branch after each.\n- cross-spawn and minimatch stay, stated in SECURITY.md as lint-only, with cross-spawn Windows-only, not upgraded, and the reason: they need an ESLint upgrade, too risky before Dec 20.",
    "why": "Deepak, Dec 18, 2026, verbatim.",
    "changed_at": "2026-12-19T04:21:45.462Z"
+  },
+  {
+   "id": "dec-mxtxg3jgqn24",
+   "date": "2026-12-18",
+   "title": "INFO 7375: opentelemetry-api upgraded to 1.45.2",
+   "decision": "services/api/uv.lock only, opentelemetry-api 1.45.1 to 1.45.2 (published 2026-10-29); no other package moved (uv lock diff: one version and its hashes). cross-spawn and minimatch not upgraded, stated in docs/SECURITY.md.",
+   "why": "Deepak's Dependabot decision (Dec 18). After the upgrade: make check 854 pytest, 405 vitest, lint and types clean; make eval in a fresh copy exit 0, both replays reproduced; four e2e scripts PASS; make heldout 43 of 45 matched, mismatches H-PB-4 and H-PB-8 as known; make controlled-failure 6 of 6, 0 outbound, ledger unchanged; npm run dev:phone started, GET /explore 200. Raw outputs packet/evidence/raw/2026-12-18-otel-1.45.2-*.txt.",
+   "changed_at": "2026-12-19T04:38:44.722Z"
   }
  ],
  "risks": [
@@ -4909,6 +4917,11 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T04:38:44.722Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: opentelemetry-api upgraded to 1.45.2."
+  },
   {
    "ts": "2026-12-19T04:21:45.462Z",
    "kind": "claude",
@@ -7403,11 +7416,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T20:49:31.174Z",
    "kind": "claude",
    "text": "Issue opened: Touch to earcon cannot meet the 100 ms budget (RULES 4) while explore.yaml enter_hold_ms is 120: headless enter to earcon is 141.6 ms p95 before any camera latency (code is 0.3 ms of it). Either the budget means code after the hold, or the hold must drop to about 60 ms and the border flicker property rechecked. Decide with the touch eval.."
-  },
-  {
-   "ts": "2026-10-24T20:49:31.140Z",
-   "kind": "claude",
-   "text": "Headless Explore run (uv run apps/web/e2e/explore_e2e.py, Chrome 155 headless, mock API, synthetic figure published, hands injected at 30 fps): enter to earcon p50 139.8 ms, p95 141.6 ms (34 earcons), of which code from landmarks to earcon start is 0.2 ms p50 and 0.3 ms p95; the rest is enter_hold_ms 120 plus frame timing. Real MediaPipe worker on Chrome's fake camera: capture to landmarks 13.7 ms p50, 16.9 ms p95, mediapipe GPU, 3 of 105 frames dropped, never queued. Region lookup (vitest): 0.39 us per point at 8 regions, 2.96 us at 60 regions of 200 points. The metric lat-earcon holds the headless enter to earcon p95; camera latency on a real device is not in it."
   }
  ],
  "notes": "",
