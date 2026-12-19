@@ -329,8 +329,8 @@ The ten documents, in [packet/](packet/): [brief](packet/brief.md),
 [audit note](packet/audit-note.md), [transfer reflection](packet/transfer-reflection.md).
 The rubric mapped to files: [packet/REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md).
 
-Also: [SOURCES.md](SOURCES.md), [STRANGER-RUN.md](STRANGER-RUN.md) and `FRICTIONAL.md` (not
-written yet).
+Also: [SOURCES.md](SOURCES.md), [STRANGER-RUN.md](STRANGER-RUN.md) and
+[FRICTIONAL.md](FRICTIONAL.md) (no entries: Deepak answered "Skip").
 
 ## The recording
 
