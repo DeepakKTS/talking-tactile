@@ -14,7 +14,7 @@ Checks, in order:
 - CI on HEAD, the working tree clean and pushed;
 - the credits left, from eval/live/ledger.jsonl.
 
-Standard library only, like the other scripts here."""
+--log also saves the output, redacted, to packet/evidence/raw/. Standard library only."""
 
 from __future__ import annotations
 
@@ -237,13 +237,58 @@ def check_credits(c: Check) -> None:
     c.line(ok, "credits", f"{detail}, {calls} live calls in the ledger")
 
 
+class Tee:
+    """The terminal, plus a copy of everything printed to it, for --log."""
+
+    def __init__(self) -> None:
+        self.out = sys.stdout
+        self.kept: list[str] = []
+
+    def write(self, text: str) -> int:
+        self.kept.append(text)
+        return self.out.write(text)
+
+    def flush(self) -> None:
+        self.out.flush()
+
+
+def write_log(path: Path, day: str, rev: str, argv: list[str], output: str) -> None:
+    """The raw log, redacted: home path, host names and LAN addresses (scripts/redact.py)."""
+    from redact import header, redact  # noqa: PLC0415  (here, so the lines evidence.md cites stay)
+
+    command = " ".join(["python3 scripts/preflight.py", *argv])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(redact(f"{header(day)}\n$ {command}   (at {rev}, {day})\n{output}"), encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--live", action="store_true", help="also run the live smoke (three Meta calls, costs credits)")
+    ap.add_argument("--log", action="store_true",
+                    help="also save the output, redacted, to packet/evidence/raw/<date>-<commit>-preflight.txt")
     args = ap.parse_args(argv)
+    if args.log:
+        import datetime as dt  # noqa: PLC0415
+
+        from final_verify import RAW, revision  # noqa: PLC0415
+
+        day, rev = dt.date.today().isoformat(), revision(REPO)
+        tee = Tee()
+        sys.stdout = tee  # type: ignore[assignment]
+        try:
+            return run_checks(args.live)
+        finally:
+            sys.stdout = tee.out
+            log = RAW / f"{day}-{rev}-preflight.txt"
+            write_log(log, day, rev, sys.argv[1:] if argv is None else argv, "".join(tee.kept))
+            print(f"Log, redacted: {log.relative_to(REPO) if log.is_relative_to(REPO) else log}")
+    return run_checks(args.live)
+
+
+def run_checks(live: bool) -> int:
     c = Check()
     steps: list[Callable[[Check], object]] = [check_key]
-    if args.live:
+    if live:
         steps.append(check_smoke)
     steps += [check_cert]
     for step in steps:

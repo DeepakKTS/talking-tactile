@@ -5,10 +5,13 @@ itself; these cover what each answer is judged to mean."""
 
 from __future__ import annotations
 
+import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import preflight as pf
@@ -65,6 +68,48 @@ class CreditsTest(unittest.TestCase):
     def test_enough_left_is_ok_and_too_little_fails(self) -> None:
         self.assertEqual(pf.credits_left(5.308, 150), (True, "$144.69 of $150 left (spent $5.31)"))
         self.assertFalse(pf.credits_left(145.0, 150)[0])
+
+
+class LogTest(unittest.TestCase):
+    def test_the_log_names_the_command_and_commit_and_is_redacted(self) -> None:
+        import redact  # noqa: PLC0415
+
+        mac = redact.Machine("/Users/me", ("Mac-Pro",), ("192.168.1.10",))
+        output = "OK    phone certificate: for 192.168.1.10, Mac-Pro.local\nOK    key file: /Users/me/x\n"
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(redact, "machine", return_value=mac):
+            path = Path(tmp) / "raw" / "2026-12-19-abc1234-preflight.txt"
+            pf.write_log(path, "2026-12-19", "abc1234", ["--log"], output)
+            log = path.read_text("utf-8").splitlines()
+        self.assertEqual(log[0], redact.header("2026-12-19"))
+        self.assertEqual(log[1], "$ python3 scripts/preflight.py --log   (at abc1234, 2026-12-19)")
+        self.assertEqual(log[2:], ["OK    phone certificate: for <LAN address>, <host name>.local",
+                                   "OK    key file: ~/x"])
+
+    def test_with_log_the_terminal_gets_every_line_and_the_log_a_redacted_copy(self) -> None:
+        import final_verify  # noqa: PLC0415
+        import redact  # noqa: PLC0415
+
+        mac = redact.Machine("/Users/me", ("Mac-Pro",), ("192.168.1.10",))
+
+        def checks(live: bool) -> int:
+            print("OK    phone certificate: for 192.168.1.10, Mac-Pro.local", flush=True)
+            return 1
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(redact, "machine", return_value=mac), \
+                mock.patch.object(final_verify, "RAW", Path(tmp)), \
+                mock.patch.object(final_verify, "revision", return_value="abc1234"), \
+                mock.patch.object(pf, "run_checks", side_effect=checks), \
+                mock.patch.object(pf, "REPO", Path(tmp).parent), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as terminal:
+            self.assertEqual(pf.main(["--log"]), 1)
+            logs = list(Path(tmp).glob("*-abc1234-preflight.txt"))
+            self.assertEqual(len(logs), 1)
+            text = logs[0].read_text("utf-8")
+        self.assertIn("for 192.168.1.10, Mac-Pro.local", terminal.getvalue())
+        self.assertIn("for <LAN address>, <host name>.local", text)
+        self.assertNotIn("192.168.1.10", text)
+        self.assertNotIn("Mac-Pro", text)
 
 
 if __name__ == "__main__":

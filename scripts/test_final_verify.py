@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE))
 
 import check_links  # noqa: E402
 import final_verify  # noqa: E402
+import redact  # noqa: E402
 
 UPSTREAM_BLOB = "7a1759e571b9e5baaeba7ab7b800fa3fc14df845"
 MARKER = b"# --- upstream main.py, unchanged ---\n"
@@ -114,8 +115,10 @@ class FinalVerify(unittest.TestCase):
 
     def test_every_step_runs_a_failure_fails_the_run_and_a_skip_does_not(self) -> None:
         home = str(Path.home())
+        hosts = redact.machine().hosts
+        lan = f"{hosts[0]}.local " if hosts else ""
         todo = [
-            self.step("one", f"print({home!r} + '/x')"),
+            self.step("one", f"print({home!r} + '/x'); print({lan!r} + 'https://192.168.1.10:5173/')"),
             self.step("two", "import sys; print('bad'); sys.exit(3)"),
             self.step("three", "print('after the failure')"),
             self.step("e2e", "print('never')", needs_chrome=True),
@@ -123,9 +126,16 @@ class FinalVerify(unittest.TestCase):
         done = final_verify.run(todo, self.root, self.out, "2026-12-17", "abc1234", None)
         self.assertEqual([o.result for o in done], ["pass", "FAIL", "pass", "skipped"])
         log = (self.out / "2026-12-17-abc1234-final-verify-one.txt").read_text("utf-8")
-        self.assertTrue(log.startswith("Raw output; local home path replaced with ~ on 2026-12-17.\n"))
+        self.assertTrue(log.startswith(
+            "Raw output; local home path replaced with ~, host name with <host name> and LAN addresses"
+            " with <LAN address> on 2026-12-17.\n"))
         self.assertIn("~/x", log)
         self.assertNotIn(home + "/", log)
+        self.assertIn("https://<LAN address>:5173/", log)
+        self.assertNotIn("192.168.1.10", log)
+        if hosts:
+            self.assertIn("<host name>.local https://", log)
+            self.assertNotIn(hosts[0], log)
         self.assertIn("Exit status: 3.", (self.out / "2026-12-17-abc1234-final-verify-two.txt").read_text("utf-8"))
         self.assertFalse((self.out / "2026-12-17-abc1234-final-verify-e2e.txt").exists())
         summary = final_verify.table(done, self.root, "2026-12-17", "abc1234")
@@ -162,6 +172,37 @@ class FinalVerify(unittest.TestCase):
         self.assertNotIn("dirty", rev)
         (self.root / "f").write_text("2", encoding="utf-8")
         self.assertEqual(final_verify.revision(self.root), rev + "-dirty")
+
+
+class Redact(unittest.TestCase):
+    MAC = redact.Machine("/Users/me", ("Mac-Pro", "Me\u2019s Mac Pro"), ("192.168.1.10", "2600:abcd::1"))
+
+    def test_home_host_names_and_addresses_are_replaced(self) -> None:
+        text = (
+            "OK    phone certificate: for 192.168.1.10, Mac-Pro.local\n"
+            "/Users/me/talking-tactile on MAC-PRO.local, Me\u2019s Mac Pro\n"
+            "Network: https://10.0.0.7:5173/ https://172.20.1.2:5173/ https://[2600:abcd::1]:5173/\n"
+        )
+        self.assertEqual(
+            redact.redact(text, self.MAC),
+            "OK    phone certificate: for <LAN address>, <host name>.local\n"
+            "~/talking-tactile on <host name>.local, <host name>\n"
+            "Network: https://<LAN address>:5173/ https://<LAN address>:5173/ https://[<LAN address>]:5173/\n",
+        )
+
+    def test_loopback_versions_and_longer_words_stay(self) -> None:
+        text = ("http://127.0.0.1:8000 localhost ::1 Python 3.11.14 v1.10.0.1 172.32.0.1 192.168.1.100 "
+                "Mac-Pros macOS 10.0.0.256.1")
+        kept = redact.redact(text, self.MAC)
+        self.assertIn("http://127.0.0.1:8000 localhost ::1 Python 3.11.14 v1.10.0.1 172.32.0.1", kept)
+        self.assertIn("<LAN address> Mac-Pros macOS", kept)  # 192.168.1.100 is private, so replaced
+        self.assertIn("10.0.0.256.1", kept)
+
+    def test_this_machine_has_no_loopback_or_localhost(self) -> None:
+        m = redact.machine()
+        self.assertFalse({"localhost", ""} & {h.lower() for h in m.hosts})
+        self.assertFalse({"127.0.0.1", "::1"} & set(m.addresses))
+        self.assertFalse([h for h in m.hosts if h.endswith(".local")])
 
 
 class DraftGuard(unittest.TestCase):

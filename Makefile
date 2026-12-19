@@ -74,7 +74,7 @@ final-verify:
 	python3 scripts/final_verify.py
 
 # Before a demo or a take: OK or FAIL per check, non-zero on any FAIL (scripts/preflight.py).
-# PREFLIGHT=--live adds the live smoke, one call per Meta model.
+# PREFLIGHT=--live adds the live smoke, one call per Meta model; PREFLIGHT=--log a redacted raw log.
 preflight:
 	python3 scripts/preflight.py $(PREFLIGHT)
 

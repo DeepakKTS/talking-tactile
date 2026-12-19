@@ -45,9 +45,10 @@ rerun. It runs every step below in order, even after a failure, so one run shows
 **Logs.** Each step's raw output goes to
 `packet/evidence/raw/<date>-<short commit>-final-verify-<step>.txt`. The short commit comes
 from git, with `-dirty` added when the working tree has uncommitted changes. Each log starts
-with the line "Raw output; local home path replaced with ~ on <date>.", then the command, its
-exit status and its time, and the home path is replaced with `~` throughout. The summary table
-is saved as `...-final-verify-summary.txt`.
+with the line "Raw output; local home path replaced with ~, host name with `<host name>` and LAN
+addresses with `<LAN address>` on <date>.", then the command, its exit status and its time. The
+home path, this machine's host names and its LAN addresses are replaced throughout
+(`scripts/redact.py`). The summary table is saved as `...-final-verify-summary.txt`.
 
 **Result.** One summary table: step, result (pass, FAIL or skipped), seconds, log. The command
 exits non-zero when any step fails.

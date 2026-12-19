@@ -20,6 +20,9 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from redact import header, redact  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "packet" / "evidence" / "raw"
 E2E = ("plan_e2e", "fix_e2e", "ask_e2e", "explore_e2e")
@@ -123,19 +126,15 @@ def environment() -> dict[str, str]:
     return env
 
 
-def scrub(text: str, home: str) -> str:
-    return text.replace(home, "~") if home and home != "/" else text
-
-
 def write_log(path: Path, day: str, step: Step, status: int, seconds: float, output: str) -> None:
-    home = str(Path.home())
+    """The step's raw log, redacted: home path, host names, LAN addresses (scripts/redact.py)."""
     head = [
-        f"Raw output; local home path replaced with ~ on {day}.",
+        header(day),
         f"make final-verify, step: {step.name}. Command: {' '.join(step.command)}",
         f"Exit status: {status}. Seconds: {seconds:.1f}.",
         "",
     ]
-    path.write_text(scrub("\n".join(head) + output, home), encoding="utf-8")
+    path.write_text(redact("\n".join(head) + output), encoding="utf-8")
 
 
 def run(
@@ -188,7 +187,7 @@ def main() -> int:
     done = run(steps(), ROOT, RAW, day, rev, chrome())
     summary = table(done, ROOT, day, rev)
     path = RAW / f"{day}-{rev}-final-verify-summary.txt"
-    path.write_text(f"Raw output; local home path replaced with ~ on {day}.\n" + summary, "utf-8")
+    path.write_text(redact(f"{header(day)}\n{summary}"), "utf-8")
     print()
     print(summary, end="")
     return 1 if any(o.result == "FAIL" for o in done) else 0

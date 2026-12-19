@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 595,
- "updated_at": "2026-12-19T05:04:25.390Z",
+ "rev": 598,
+ "updated_at": "2026-12-19T18:27:02.131Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4824,6 +4824,30 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "make heldout runs the 45 API cases (run_deterministic.py), then the 11 intent cases (intents.heldout.test.ts, rows via HELDOUT_OUT), then eval/heldout/summary.py, which counts all 56 frozen IDs of deterministic-cases.md per group and fails on a missing, repeated or unknown row, an unexpected or vanished mismatch, or an outbound attempt. The API runner no longer prints its own 45-case count. Test: services/api/tests/test_heldout_summary.py (8).",
    "why": "Deepak asked to reconcile 43 of 45 (make heldout) with 54 of 56 (packet/evidence.md). The 11 intent cases already ran under make heldout but as one vitest test, outside the API runner's count. After the change, make heldout printed 54 of 56: S0 13/13, tactile rules 14/14, publish and check refusals 6/8, intent parser 11/11, answer guard 10/10, known mismatches H-PB-4 and H-PB-8, 0 outbound, exit 0 (Dec 19, 2026, working tree, mock).",
    "changed_at": "2026-12-19T05:04:25.390Z"
+  },
+  {
+   "id": "dec-mxur1a8gyq62",
+   "date": "2026-12-19",
+   "title": "INFO 7375: course folder without the UI screenshots",
+   "decision": "1. Leave docs/review/ui/ out of the course folder snapshot and the zip. Add one line to the course-folder README: \"The 113 UI review screenshots in docs/review/ui/ are left out for size; they are in github.com/DeepakKTS/talking-tactile at tag info7375-final.\" Run the link checker on the trimmed snapshot and fix or explain any link into docs/review/ui/. Report the trimmed size. Keep the full repo unchanged.",
+   "why": "Deepak, Dec 19, 2026, verbatim.",
+   "changed_at": "2026-12-19T18:27:02.038Z"
+  },
+  {
+   "id": "dec-mxur1a9uqa6c",
+   "date": "2026-12-19",
+   "title": "INFO 7375: redact host details in evidence logs",
+   "decision": "2. Commit a redacted copy of packet/evidence/raw/2026-12-18-f1e4c39-preflight.txt, with host name and LAN address replaced and a dated first line saying so, and that the original remains in commit d338fef. Don't rewrite history. Also make the preflight and final-verify log writers redact the host name and LAN addresses automatically, with a test, so Phase 10's logs are clean. One commit: \"final: redact host details in evidence logs\". Push the branch.",
+   "why": "Deepak, Dec 19, 2026, verbatim.",
+   "changed_at": "2026-12-19T18:27:02.085Z"
+  },
+  {
+   "id": "dec-mxur1ab4yl4w",
+   "date": "2026-12-19",
+   "title": "INFO 7375: README course folder line",
+   "decision": "3. Yes: fill the README course folder line with fall-2026/deepak-s/final-project/.",
+   "why": "Deepak, Dec 19, 2026, verbatim.",
+   "changed_at": "2026-12-19T18:27:02.131Z"
   }
  ],
  "risks": [
@@ -4941,6 +4965,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T18:27:02.131Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: README course folder line."
+  },
+  {
+   "ts": "2026-12-19T18:27:02.085Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: redact host details in evidence logs."
+  },
+  {
+   "ts": "2026-12-19T18:27:02.038Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: course folder without the UI screenshots."
+  },
   {
    "ts": "2026-12-19T05:04:25.390Z",
    "kind": "claude",
@@ -7425,21 +7464,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T22:43:54.198Z",
    "kind": "claude",
    "text": "Decision: Enter hold and the earcon budget."
-  },
-  {
-   "ts": "2026-10-24T22:43:54.162Z",
-   "kind": "claude",
-   "text": "Metric added: \"Touch to earcon p95, end to end on device. Pending, measured in the Gate B touch test\", not measured yet."
-  },
-  {
-   "ts": "2026-10-24T22:43:54.127Z",
-   "kind": "claude",
-   "text": "Metric \"Touch to earcon, p95\" renamed to \"Touch to earcon p95, headless, code path only: enter hold complete to earcon call\" and set to 0.3 ms (mock)."
-  },
-  {
-   "ts": "2026-10-24T21:14:43.338Z",
-   "kind": "claude",
-   "text": "Task d7-1 \"Teacher review screen\" is now done. Note: Commits 56c1698, 903e500 on early-start. API: draft-only GET source.png (S0 image) and report.json (the rules report publish would refuse with), 404 under /published/. /author: upload (PNG, JPEG, PDF page number, grade band, paper), stage progress by name with times, review with the figure as uploaded, parts flagged Checked or Not checked in words beside an amber or green bar, the tactile preview with the selected part outlined from regions.json; mark checked, rename, describe, merge, delete with confirm, add by name; rules report in words; refused publish lists each violation (parts, rule, measured, limit); publish gives that version's print PDF, print and trace steps and the Explore link; ?figure= reopens. 10 vitest tests on a fake API. Headless Chrome against the mock API: upload through the file input, rename pore, mark left lobe checked (8 then 6 not checked), all rules pass, publish v1, PDF link serves %PDF, Explore link opens v1 and Explore runs on it. Live mode waits on d1-8."
   }
  ],
  "notes": "",

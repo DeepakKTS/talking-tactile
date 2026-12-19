@@ -1,7 +1,8 @@
+Redacted on 2026-12-19: this Mac's host name replaced with <host name> and its LAN address with <LAN address>; the original remains in commit d338fef.
 Raw output; local home path replaced with ~ on 2026-12-18.
 $ python3 scripts/preflight.py   (at f1e4c39, Dec 18, 2026)
 OK    key file: services/api/.env, key line set, git-ignored
-OK    phone certificate: for 192.168.1.10, Zedlers-MacBook-Pro.local
+OK    phone certificate: for <LAN address>, <host name>.local
 OK    port 8000: free
 OK    port 5173: free
 OK    port 8443: free
