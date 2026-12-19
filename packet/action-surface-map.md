@@ -114,7 +114,7 @@ at `apps/web/src/explore/voice.ts:276`).
 
 | Must never | Enforced in code |
 |---|---|
-| Make a live Meta call that is not a row of the permission table (any other caller, model id or endpoint; the question path calling SAM) | yes, since code change 3: `services/api/app/meta/permissions.py`, checked first in `LiveCaller._admit` (`services/api/app/meta/live.py:242`), in mock replay too |
+| Make a live Meta call that is not a row of the permission table (any other caller, model id or endpoint; a call sent as caller "ask" to SAM) | yes for the caller names in the table, since code change 3: `services/api/app/meta/permissions.py`, checked first in `LiveCaller._admit` (`services/api/app/meta/live.py:242`), in mock replay too. Not for the question path calling SAM through the client (review finding F10, Dec 19, 2026): the caller name comes from the client method, and `segment` sends `"s2"` (`services/api/app/meta/live_client.py:318`), so a `segment` call from `app/ask.py`, which holds the full client (`services/api/app/ask.py:319`), would pass as the s2 row. Nothing in `app/ask.py` calls it (grep, Dec 19). `test_ask_with_sam_is_refused` sends the caller name "ask" to `LiveCaller` directly (`services/api/tests/test_allowlist.py:139-149`) |
 | Make a live Meta call without `LIVE=1` | yes: `services/api/app/meta/live.py:247-248` |
 | Go past a run's live call cap | yes: `services/api/app/meta/live.py:249-252` |
 | Spend past the $150 budget | yes, since code change 2: `services/api/app/meta/live.py:253`, `LiveCaller._admit`; `services/api/app/meta/cost.py:74-93`; the meter starts from the ledger total, `services/api/app/meta/client.py:131`. Stated limits in `packet/plan.md`, Contract 2 |

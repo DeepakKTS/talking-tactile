@@ -740,6 +740,15 @@ release to `services/api/app/meta/cost.py:74-93`. The drafts `gates.md` and
 `action-surface-map.md` and the requirements matrix now cite these lines. The line numbers
 earlier in this contract are for `a0fc964`.
 
+**A limit found in review, Dec 19, 2026** (finding F10 of the fresh-context review, which
+Deepak judged "Genuine", tracker rev 631). The table checks the caller name, and the caller
+name comes from the client method, not from the module that calls it: `segment` sends `"s2"`
+(`services/api/app/meta/live_client.py:318`). `app/ask.py` holds the full client, so a
+`segment` call from the question path would be admitted as the s2 row. Nothing in `app/ask.py`
+calls `segment` today. The decision "the table refuses ask plus SAM" holds for a call sent as
+caller "ask", which `test_ask_with_sam_is_refused` checks; it does not stop the question path
+from reaching SAM through the client. Not fixed in code.
+
 ## Step 7: `make final-verify` and the fresh-clone fix
 
 No contract. Deepak, Dec 17, 2026, verbatim (tracker rev 602): "No contract needed, since this
