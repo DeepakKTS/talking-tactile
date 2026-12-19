@@ -33,9 +33,9 @@ class KeyLineTest(unittest.TestCase):
 class CertTest(unittest.TestCase):
     def test_names_and_addresses_come_from_the_san_line(self) -> None:
         text = ("X509v3 Subject Alternative Name: \n"
-                "    DNS:Mac.local, DNS:localhost, IP Address:192.168.1.10, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1\n")
+                "    DNS:Mac.local, DNS:localhost, IP Address:10.0.0.23, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1\n")
         names = pf.cert_names(text)
-        self.assertLessEqual({"Mac.local", "localhost", "192.168.1.10", "127.0.0.1"}, names)
+        self.assertLessEqual({"Mac.local", "localhost", "10.0.0.23", "127.0.0.1"}, names)
         self.assertNotIn("192.168.1.11", names)
 
 
@@ -74,8 +74,8 @@ class LogTest(unittest.TestCase):
     def test_the_log_names_the_command_and_commit_and_is_redacted(self) -> None:
         import redact  # noqa: PLC0415
 
-        mac = redact.Machine("/Users/me", ("Mac-Pro",), ("192.168.1.10",))
-        output = "OK    phone certificate: for 192.168.1.10, Mac-Pro.local\nOK    key file: /Users/me/x\n"
+        mac = redact.Machine("/Users/me", ("Mac-Pro",), ("10.0.0.23",))
+        output = "OK    phone certificate: for 10.0.0.23, Mac-Pro.local\nOK    key file: /Users/me/x\n"
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(redact, "machine", return_value=mac):
             path = Path(tmp) / "raw" / "2026-12-19-abc1234-preflight.txt"
             pf.write_log(path, "2026-12-19", "abc1234", ["--log"], output)
@@ -89,10 +89,10 @@ class LogTest(unittest.TestCase):
         import final_verify  # noqa: PLC0415
         import redact  # noqa: PLC0415
 
-        mac = redact.Machine("/Users/me", ("Mac-Pro",), ("192.168.1.10",))
+        mac = redact.Machine("/Users/me", ("Mac-Pro",), ("10.0.0.23",))
 
         def checks(live: bool) -> int:
-            print("OK    phone certificate: for 192.168.1.10, Mac-Pro.local", flush=True)
+            print("OK    phone certificate: for 10.0.0.23, Mac-Pro.local", flush=True)
             return 1
 
         with tempfile.TemporaryDirectory() as tmp, \
@@ -106,9 +106,9 @@ class LogTest(unittest.TestCase):
             logs = list(Path(tmp).glob("*-abc1234-preflight.txt"))
             self.assertEqual(len(logs), 1)
             text = logs[0].read_text("utf-8")
-        self.assertIn("for 192.168.1.10, Mac-Pro.local", terminal.getvalue())
+        self.assertIn("for 10.0.0.23, Mac-Pro.local", terminal.getvalue())
         self.assertIn("for <LAN address>, <host name>.local", text)
-        self.assertNotIn("192.168.1.10", text)
+        self.assertNotIn("10.0.0.23", text)
         self.assertNotIn("Mac-Pro", text)
 
 

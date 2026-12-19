@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 598,
- "updated_at": "2026-12-19T18:27:02.131Z",
+ "rev": 601,
+ "updated_at": "2026-12-19T18:42:54.397Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4848,6 +4848,30 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "3. Yes: fill the README course folder line with fall-2026/deepak-s/final-project/.",
    "why": "Deepak, Dec 19, 2026, verbatim.",
    "changed_at": "2026-12-19T18:27:02.131Z"
+  },
+  {
+   "id": "dec-mxurlp0a11ul",
+   "date": "2026-12-19",
+   "title": "INFO 7375: course-folder README line wording",
+   "decision": "1. Use: \"The 112 UI review screenshots and site-axe.json in docs/review/ui/ are left out for size; they are in github.com/DeepakKTS/talking-tactile at tag info7375-final.\"",
+   "why": "Deepak, Dec 19, 2026, verbatim.",
+   "changed_at": "2026-12-19T18:42:54.305Z"
+  },
+  {
+   "id": "dec-mxurlp1ptzmw",
+   "date": "2026-12-19",
+   "title": "INFO 7375: neutral address in redaction tests",
+   "decision": "2. Change the test address 192.168.1.10 to 10.0.0.23 in every test that uses it. One commit: \"final: use a neutral private address in redaction tests\". Push the branch.",
+   "why": "Deepak, Dec 19, 2026, verbatim.",
+   "changed_at": "2026-12-19T18:42:54.352Z"
+  },
+  {
+   "id": "dec-mxurlp2y4pur",
+   "date": "2026-12-19",
+   "title": "INFO 7375: delete the dirty preflight file",
+   "decision": "3. Delete packet/evidence/raw/2026-12-17-7fa899f-dirty-preflight.txt. It isn't cited under the clean-hash rule. Confirm no packet file references it.",
+   "why": "Deepak, Dec 19, 2026, verbatim.",
+   "changed_at": "2026-12-19T18:42:54.397Z"
   }
  ],
  "risks": [
@@ -4965,6 +4989,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T18:42:54.397Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: delete the dirty preflight file."
+  },
+  {
+   "ts": "2026-12-19T18:42:54.352Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: neutral address in redaction tests."
+  },
+  {
+   "ts": "2026-12-19T18:42:54.305Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: course-folder README line wording."
+  },
   {
    "ts": "2026-12-19T18:27:02.131Z",
    "kind": "claude",
@@ -7449,21 +7488,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T23:00:47.371Z",
    "kind": "claude",
    "text": "Decision: When the Oct 25 touch test counts as Gate B."
-  },
-  {
-   "ts": "2026-10-24T22:43:54.267Z",
-   "kind": "claude",
-   "text": "Verification pass on early-start (e94418f, 524c0e7, cd2051f), no new features. Region lookup (vitest, Phase 6): 0.39 us per point at 8 regions, 2.96 us at 60 regions of 200 points, box check then point in polygon, smallest first. Earcon, headless Chrome 155 with hands injected at 30 fps: hold complete to earcon call 0.1 ms p50, 0.3 ms p95 (34 earcons; Phase 6 was 0.2 and 0.3); first frame inside to earcon 140.2 ms p50, 141.1 ms p95, which includes the 120 ms hold. The app voice now speaks only with a local voice (all 43 utterances used Samantha); with only network voices it shows a notice and the mirror turns polite (0 speak calls). Offline from the moment regions.json loads: 8 of 8 parts earcon then label, guidance sentence, beeps 3 far and 27 near, chime on arrival, 0 requests. /explore requested only 127.0.0.1: the page, index and worker scripts, regions.json under /published/, the MediaPipe wasm loader and binary from /assets/, and /models/hand_landmarker.task. 0 silent request failures. A mutation that sends /api/ask offline was caught by both checks. Tracker CLI: metric --name, add-metric and issue-status added, because the task needed a rename, a new metric and an issue closed."
-  },
-  {
-   "ts": "2026-10-24T22:43:54.232Z",
-   "kind": "claude",
-   "text": "Issue closed: Touch to earcon cannot meet the 100 ms budget (RULES 4) while explore.yaml enter_hold_ms is 120: headless enter to earcon is 141.6 ms p95 before any camera latency (code is 0.3 ms of it). Either the budget means code after the hold, or the hold must drop to about 60 ms and the border flicker property rechecked. Decide with the touch eval.. Decided: the hold stays and the 100 ms budget covers the code path after it. See the decision Enter hold and the earcon budget. The device number goes in lat-earcon-device."
-  },
-  {
-   "ts": "2026-10-24T22:43:54.198Z",
-   "kind": "claude",
-   "text": "Decision: Enter hold and the earcon budget."
   }
  ],
  "notes": "",

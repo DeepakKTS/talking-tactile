@@ -118,7 +118,7 @@ class FinalVerify(unittest.TestCase):
         hosts = redact.machine().hosts
         lan = f"{hosts[0]}.local " if hosts else ""
         todo = [
-            self.step("one", f"print({home!r} + '/x'); print({lan!r} + 'https://192.168.1.10:5173/')"),
+            self.step("one", f"print({home!r} + '/x'); print({lan!r} + 'https://10.0.0.23:5173/')"),
             self.step("two", "import sys; print('bad'); sys.exit(3)"),
             self.step("three", "print('after the failure')"),
             self.step("e2e", "print('never')", needs_chrome=True),
@@ -132,7 +132,7 @@ class FinalVerify(unittest.TestCase):
         self.assertIn("~/x", log)
         self.assertNotIn(home + "/", log)
         self.assertIn("https://<LAN address>:5173/", log)
-        self.assertNotIn("192.168.1.10", log)
+        self.assertNotIn("10.0.0.23", log)
         if hosts:
             self.assertIn("<host name>.local https://", log)
             self.assertNotIn(hosts[0], log)
@@ -175,11 +175,11 @@ class FinalVerify(unittest.TestCase):
 
 
 class Redact(unittest.TestCase):
-    MAC = redact.Machine("/Users/me", ("Mac-Pro", "Me\u2019s Mac Pro"), ("192.168.1.10", "2600:abcd::1"))
+    MAC = redact.Machine("/Users/me", ("Mac-Pro", "Me\u2019s Mac Pro"), ("10.0.0.23", "2600:abcd::1"))
 
     def test_home_host_names_and_addresses_are_replaced(self) -> None:
         text = (
-            "OK    phone certificate: for 192.168.1.10, Mac-Pro.local\n"
+            "OK    phone certificate: for 10.0.0.23, Mac-Pro.local\n"
             "/Users/me/talking-tactile on MAC-PRO.local, Me\u2019s Mac Pro\n"
             "Network: https://10.0.0.7:5173/ https://172.20.1.2:5173/ https://[2600:abcd::1]:5173/\n"
         )
