@@ -322,8 +322,18 @@ written yet).
 
 ## The recording
 
-Not filled yet: the link, filename, SHA-256, duration, and the timestamps of the loop, the tools
-and the human gate come from Deepak.
+The recording is not in this repository; it is in the Canvas zip.
+
+| | |
+|---|---|
+| File | `Talking_Tactile_draft_720p.MP4` |
+| SHA-256 | `f0d4ed311150856f4e6ba9ecdb846b4a681b1792306c8b6abcdbaa3ca2528ce2` |
+| Length | 2:51.7 (`ffprobe`: 171.7 s), 1280 x 720, H.264 video and AAC audio, 22,644,291 bytes |
+| Created | Nov 4, 2026, 4:28 pm ET, by the file's metadata (`mdls`). Date filmed: not provided by Deepak |
+| Link | https://www.youtube.com/watch?v=t0WsLi3jYXY, given by Deepak on Dec 19, 2026: "this the youtube link for the demo" (he had first answered "No link yet") |
+| Who is in it | Deepak only (Deepak, Dec 19, 2026: "No, only me") |
+| Narration in Deepak's own voice throughout | not provided by Deepak |
+| Where it shows the loop, the tools and the human gate | not provided by Deepak |
 
 ## Credits and licenses
 
