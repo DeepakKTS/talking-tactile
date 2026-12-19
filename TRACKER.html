@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 594,
- "updated_at": "2026-12-19T04:54:42.801Z",
+ "rev": 595,
+ "updated_at": "2026-12-19T05:04:25.390Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4816,6 +4816,14 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "apps/web/package-lock.json only, vite 8.3.5 to 8.3.7 (published 2026-11-09), package.json kept at ^8.3.5; with it rolldown and 15 platform packages 1.2.15 to 1.2.19, postcss 8.5.31 to 8.5.35, @oxc-project/types 0.155.0 to 0.156.0, source-map-js 1.2.2 to 1.3.0, 7 new packages; 27 lockfile version changes, the same as the scratch dry run.",
    "why": "Deepak allowed the moves (rev 593). After the upgrade: make check 854 pytest, 405 vitest, lint and types clean; make eval in a fresh copy exit 0, both replays reproduced; four e2e scripts PASS (each builds with vite 8.3.7); make heldout 43 of 45, mismatches H-PB-4 and H-PB-8 as known; make controlled-failure 6 of 6, 0 outbound, ledger unchanged; npm run dev:phone started on VITE v8.3.7, GET /explore 200. Raw outputs packet/evidence/raw/2026-12-18-vite-8.3.7-*.txt.",
    "changed_at": "2026-12-19T04:54:42.801Z"
+  },
+  {
+   "id": "dec-mxtyd4bvlk4y",
+   "date": "2026-12-19",
+   "title": "INFO 7375: make heldout reports the full held-out count",
+   "decision": "make heldout runs the 45 API cases (run_deterministic.py), then the 11 intent cases (intents.heldout.test.ts, rows via HELDOUT_OUT), then eval/heldout/summary.py, which counts all 56 frozen IDs of deterministic-cases.md per group and fails on a missing, repeated or unknown row, an unexpected or vanished mismatch, or an outbound attempt. The API runner no longer prints its own 45-case count. Test: services/api/tests/test_heldout_summary.py (8).",
+   "why": "Deepak asked to reconcile 43 of 45 (make heldout) with 54 of 56 (packet/evidence.md). The 11 intent cases already ran under make heldout but as one vitest test, outside the API runner's count. After the change, make heldout printed 54 of 56: S0 13/13, tactile rules 14/14, publish and check refusals 6/8, intent parser 11/11, answer guard 10/10, known mismatches H-PB-4 and H-PB-8, 0 outbound, exit 0 (Dec 19, 2026, working tree, mock).",
+   "changed_at": "2026-12-19T05:04:25.390Z"
   }
  ],
  "risks": [
@@ -4933,6 +4941,11 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T05:04:25.390Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: make heldout reports the full held-out count."
+  },
   {
    "ts": "2026-12-19T04:54:42.801Z",
    "kind": "claude",
@@ -7427,11 +7440,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T21:14:43.338Z",
    "kind": "claude",
    "text": "Task d7-1 \"Teacher review screen\" is now done. Note: Commits 56c1698, 903e500 on early-start. API: draft-only GET source.png (S0 image) and report.json (the rules report publish would refuse with), 404 under /published/. /author: upload (PNG, JPEG, PDF page number, grade band, paper), stage progress by name with times, review with the figure as uploaded, parts flagged Checked or Not checked in words beside an amber or green bar, the tactile preview with the selected part outlined from regions.json; mark checked, rename, describe, merge, delete with confirm, add by name; rules report in words; refused publish lists each violation (parts, rule, measured, limit); publish gives that version's print PDF, print and trace steps and the Explore link; ?figure= reopens. 10 vitest tests on a fake API. Headless Chrome against the mock API: upload through the file input, rename pore, mark left lobe checked (8 then 6 not checked), all rules pass, publish v1, PDF link serves %PDF, Explore link opens v1 and Explore runs on it. Live mode waits on d1-8."
-  },
-  {
-   "ts": "2026-10-24T20:49:31.249Z",
-   "kind": "claude",
-   "text": "Decision: centroid_mm sits on the region's own area."
   }
  ],
  "notes": "",

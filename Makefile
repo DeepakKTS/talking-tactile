@@ -46,12 +46,17 @@ eval:
 synthetic-sheet:
 	cd $(API) && uv run python -m app.synthetic.sheet
 
-# INFO 7375: the frozen deterministic held-out cases (eval/heldout/deterministic-cases.md), offline,
-# on the mock client. Passes when the only cases that miss their frozen expectation are the two
-# recorded in packet/evidence.md. Not part of make check. The live held-out questions are not here.
+# INFO 7375: the 56 frozen deterministic held-out cases (eval/heldout/deterministic-cases.md),
+# offline, on the mock client: 45 API cases (run_deterministic.py), then the 11 intent cases
+# (intents.heldout.test.ts), then one summary of all 56, per group (summary.py). Passes when every
+# case has a row and the only cases that miss their frozen expectation are the two recorded in
+# packet/evidence.md. Not part of make check. The live held-out questions are not here.
 heldout:
-	cd $(API) && PYTHONPATH=. uv run python ../../eval/heldout/run_deterministic.py
-	cd $(WEB) && npx vitest run --config ../../eval/heldout/vitest.config.mjs
+	out=$$(mktemp -d); \
+	(cd $(API) && PYTHONPATH=. uv run python ../../eval/heldout/run_deterministic.py | tee $$out/api.jsonl); \
+	(cd $(WEB) && HELDOUT_OUT=$$out/intents.jsonl npx vitest run --config ../../eval/heldout/vitest.config.mjs); \
+	$(UV) python eval/heldout/summary.py $$out/api.jsonl $$out/intents.jsonl; \
+	status=$$?; rm -rf $$out; exit $$status
 
 # The controlled failure (packet/pre-mortem.md): a check goes stale after an outline edit.
 # Mock replays, no network, $$0. Not part of final-verify.

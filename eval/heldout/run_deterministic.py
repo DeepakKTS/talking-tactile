@@ -10,9 +10,10 @@ Each S0 upload goes to a fresh app: the first run (Dec 18, 2026) sent all of the
 app and tripped its upload limit (10 a minute, app/middleware.py) on H-S0-11 and H-S0-13; that
 run's result for those two is recorded as invalid, a harness error (tracker rev 552).
 
-Prints one JSON object per case and a summary. Exit 0 when the cases that do not match their
-frozen expectation are exactly KNOWN_MISMATCHES (packet/evidence.md, "Held-out set: deterministic
-results"); exit 1 otherwise.
+Prints one JSON object per case and a closing object with the mismatches, the known mismatches
+and the outbound attempts; eval/heldout/summary.py counts these rows with the intent cases' rows
+(make heldout). Exit 0 when the cases that do not match their frozen expectation are exactly
+KNOWN_MISMATCHES (packet/evidence.md, "Held-out set: deterministic results"); exit 1 otherwise.
 
     make heldout
     # or, from services/api: PYTHONPATH=. uv run python ../../eval/heldout/run_deterministic.py
@@ -664,16 +665,14 @@ async def main() -> int:
     finally:
         network_guard.uninstall()
     mismatched = sorted((r["id"] for r in RESULTS if not r["pass"]), key=str)
+    # No case count here: these are 45 of the 56 cases. summary.py counts all 56, with the
+    # intent cases, and reads the known mismatches and outbound attempts from this row.
     print(
         json.dumps(
             {
-                "summary": {
-                    "cases": len(RESULTS),
-                    "matched": len(RESULTS) - len(mismatched),
-                    "mismatched": mismatched,
-                    "known mismatches": sorted(KNOWN_MISMATCHES),
-                    "outbound attempts": len(attempts),
-                }
+                "mismatched": mismatched,
+                "known mismatches": sorted(KNOWN_MISMATCHES),
+                "outbound attempts": len(attempts),
             }
         )
     )
