@@ -78,6 +78,9 @@ The held-out cases H-PB-1 to H-PB-8 exercise the publish refusals
 
 ## Stated limits
 
+Both limits are Deepak's wording, which he asked on Dec 17, 2026 to be included exactly
+(tracker rev 664). Under each, what the code shows.
+
 - "The subject label (for example "Heart") is model-generated, is never shown to the teacher on the review screen, and is spoken without approval."
   - Not shown: no file in `apps/web/src/author/` refers to the subject. The label is in the
     draft's `regions.json` (`services/api/app/render/regions_json.py:170`), which the review

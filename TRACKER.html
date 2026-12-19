@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 663,
- "updated_at": "2026-12-19T22:59:28.884Z",
+ "rev": 665,
+ "updated_at": "2026-12-19T23:35:31.479Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -5368,6 +5368,22 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Commit as shown",
    "why": "Deepak, Dec 19, 2026, verbatim, answer after being shown the full FRICTIONAL.md with no entries: Commit it as shown, or give episodes now?",
    "changed_at": "2026-12-19T22:59:28.884Z"
+  },
+  {
+   "id": "dec-mxv22068lgl5",
+   "date": "2026-12-19",
+   "title": "INFO 7375: the two stated limits in gates.md and the map",
+   "decision": "Include this stated limit, exactly:\n   - \"The subject label (for example \"Heart\") is model-generated, is never shown to the teacher on the review screen, and is spoken without approval.\"\n   - \"Line labels (for example \"mitral valve\") are model-generated and shown read-only under \"For your information\". The teacher cannot edit or refuse a line individually. The only refusal is to not publish.\"\n   Cite Review.tsx and svg.py:295 with line numbers. In the must-never list, mark both as \"not enforced in code\".",
+   "why": "Deepak, Dec 17, 2026, verbatim (session message, item 3), recorded Dec 19, 2026 after the Part D claims audit found the quotes in packet/gates.md and packet/action-surface-map.md had no recorded source.",
+   "changed_at": "2026-12-19T23:35:31.430Z"
+  },
+  {
+   "id": "dec-mxv2207olr96",
+   "date": "2026-12-19",
+   "title": "INFO 7375: the brief's Not for list",
+   "decision": "Not for: replacing a certified braille transcriber, unsupervised student use of unchecked sheets, medical or exam-critical use without teacher review.",
+   "why": "Deepak, Dec 17, 2026, verbatim (his working prompt to Claude Code, item 1, Brief), recorded Dec 19, 2026 after the Part D claims audit found packet/brief.md's Not for list had no source in the repo.",
+   "changed_at": "2026-12-19T23:35:31.479Z"
   }
  ],
  "risks": [
@@ -5485,6 +5501,16 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T23:35:31.479Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: the brief's Not for list."
+  },
+  {
+   "ts": "2026-12-19T23:35:31.430Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: the two stated limits in gates.md and the map."
+  },
   {
    "ts": "2026-12-19T22:59:28.884Z",
    "kind": "claude",
@@ -7974,16 +8000,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T10:11:52.216Z",
    "kind": "claude",
    "text": "Task d5-6 \"Tactile-aware part planning: S1 plans areas, lines, groups, parents, shared regions and subject; S2, sheet, Explore and Author use the plan\" is now done. Note: S1 locate v2 plans for touch (grade band, printed size, minimum part and gap): area, line, group, parent, separates, shares_region, subject; S1 key holds the job options. S2: lines get no call and never need the teacher; spill excuses Spark's children, parts nested in the checked mask (NEST_INSIDE 0.95 from the eval masks, not 0.9) and shared regions (IoU 0.8 or Spark); nesting re-tested on kept masks; near-identical masks split by the nearer point; merge proposals; silhouette by one SAM phrase call. S4: lines in the key, silhouette contour raised clear of every outline and braille, checked by the validator. regions.json v3 (subject, lines, merge_proposals; PLAN.md migration). Explore: crossing a line says 'line, part' with the earcon (enter hold and earcon cap kept), code path 0.8 ms headless (plan_e2e, frameToBoundaryMs); resting on the silhouette on no part says the subject once per entry. Author: Needs you, For your information, one merge button per proposal. Live, replayed in app/meta/plan_eval.py (eval/plan/RESULTS.md): heart 14 of 15 areas touchable, needs you 1 (septum spill), references 3 held, 1 improved (left common carotid 0.0 to 0.927), 0 regressed; Japan 9 of 9, 6 held, 1 improved (Kansai 0.612 to 0.804); flower 12 of 13, needs you 1, its 5 references all below 0.8 as in v2f (ovary 0.245 to 0.0, pollen sac 0.476 to 0.367: Spark's points moved); a private test figure, not distributed: 10 of 10 areas (was 5 of 12 parts), needs you 0, 2 lines, 2 merge proposals, silhouette in regions.json with 0 raised pieces; Commons brain (Blausen 0111, CC BY 3.0) 5 of 6, olfactory bulb no points. 107 live calls, $0.476566. Rules: heart 1 point-symbol violation (clears with the aortic arch merge), flower 31 from its groups' nesting in S3/S4, none from the silhouette."
-  },
-  {
-   "ts": "2026-10-30T10:11:33.122Z",
-   "kind": "claude",
-   "text": "Decision: Line features are spoken at boundaries, never touch areas."
-  },
-  {
-   "ts": "2026-10-30T10:11:33.082Z",
-   "kind": "claude",
-   "text": "Decision: Silhouette drawn as outer contour."
   }
  ],
  "notes": "",

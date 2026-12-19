@@ -2,7 +2,7 @@ Generated from TRACKER.html by scripts/tracker.py todo. Do not edit by hand.
 
 # TODO.md
 
-Tracker rev 663, updated 2026-12-19T22:59:28.884Z. Change tasks with scripts/tracker.py, then run scripts/tracker.py todo.
+Tracker rev 665, updated 2026-12-19T23:35:31.479Z. Change tasks with scripts/tracker.py, then run scripts/tracker.py todo.
 If a task runs 50 percent over its time box, take its fallback. If it has none, propose one first.
 
 ## Day 0: Oct 23 to 25
