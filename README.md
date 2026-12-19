@@ -133,7 +133,8 @@ in its answers, and no code checks its words against them. Picture questions
 ## Toolchain
 
 Version output on Deepak's Mac (macOS 26.6.2, arm64), checked Dec 19, 2026. Each command and
-its output: [packet/artifact.md](packet/artifact.md#toolchain).
+its output: [packet/artifact.md](packet/artifact.md#toolchain); raw log
+`packet/evidence/raw/2026-12-19-toolchain-versions.txt`.
 
 | Tool | Version |
 |---|---|
@@ -312,7 +313,9 @@ like-for-like comparison (`eval/qa/RESULTS_image_no_image.md`).
 - The billing page said on Oct 27: "While using free credits your content may be used for
   product improvement". Stop using free credits before a class uses it.
 - A question's audio and words are not kept on disk or in logs
-  (`services/api/tests/test_ask_retention.py`).
+  (`services/api/tests/test_ask_retention.py`). The exception is a recording run with
+  `META_RECORD`, which keeps the question text in `fixtures/recorded/`, as for the held-out
+  questions ([action-surface-map.md](packet/action-surface-map.md)).
 - Camera frames stay on the phone. The API key stays on the backend.
 
 Details: `docs/PRIVACY.md`, `docs/SECURITY.md`.

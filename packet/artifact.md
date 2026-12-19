@@ -22,7 +22,8 @@ reported as skipped without it.
 
 ## Toolchain
 
-Version output on Deepak's Mac, Dec 19, 2026 (macOS 26.6.2, arm64), each from the command named:
+Version output on Deepak's Mac, Dec 19, 2026 (macOS 26.6.2, arm64), each from the command named
+(raw: [`evidence/raw/2026-12-19-toolchain-versions.txt`](evidence/raw/2026-12-19-toolchain-versions.txt)):
 
 | Tool | Command | Output |
 |---|---|---|

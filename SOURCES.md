@@ -114,7 +114,7 @@ What Claude contributed:
 - **The AI reviews in `docs/review/`** (Nov 3, 2026): `JUDGE.md` and `QA.md`, written by
   fresh-context AI agents, not people, and `TRIAGE.md`, the main Claude Code session's triage of
   them with Deepak's calls in it.
-- **This final-project session** (Dec 17 to Dec 20, 2026): the requirements matrix, the three
+- **This final-project session** (from Dec 17, 2026): the requirements matrix, the three
   code changes, the held-out runners, the redaction of the evidence logs and the packet drafts.
   The code changes and the held-out work were each approved by Deepak before their commit; the
   packet commits of Dec 19 were made under his instruction to commit each finished piece,
