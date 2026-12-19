@@ -283,6 +283,23 @@ demo-sheets itself and passed
   commit. The packet cites only logs named with a clean hash; the `-dirty` logs above are the
   step 7 review run (Deepak, Dec 17, 2026).
 
+## Held-out set: what the deterministic cases can show
+
+Added Dec 17, 2026, at Deepak's request. The deterministic held-out cases
+(`eval/heldout/deterministic-cases.md`) were written by Claude Code
+after the implementation, from its reading of the code. They are frozen before they run. So
+they show that the code matches that reading. They are not independent validation. Deepak's
+model questions are the independent part of the held-out set.
+
+Added Dec 18, 2026, at Deepak's request (tracker revs 547 and 551). Held-out question H5 asks which
+chamber the semilunar valves connect to the aortic arch, with expected label `figure`. The
+published heart sheet gives this as a line, "semilunar valves", between left ventricle (r14) and
+aortic arch (r10), sent to Spark in the prompt (`services/api/app/ask.py:247-250`). r14's teacher
+description also mentions the aortic arch: "The left ventricle pumps blood out to the whole body
+through the aortic arch." So `teacher_description` is a defensible label for H5 too. The primary
+score stays strict: only `figure` counts (code inspection of
+`fixtures/qa/heart_v4_regions.json`, byte-identical to the published heart, version 4).
+
 ## Preflight and the ledger count
 
 Added Dec 17, 2026, at Deepak's request.
