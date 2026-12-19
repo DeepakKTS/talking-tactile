@@ -1,10 +1,61 @@
-DRAFT, not final
-
 # Plan
 
-INFO 7375 final project packet, document 4 of 10. Draft started Dec 17, 2026 on branch
-`final/info7375`. This version holds only the contracts written before their implementation.
-The steps, dependencies and the plan diagram come in Phase 6.
+INFO 7375 final project packet, document 4 of 10. It describes branch `final/info7375`.
+Started Dec 17, 2026 with the contracts. The steps, the diagram and the stop paths were written
+by Claude Code on Dec 18, 2026 from the code at `d338fef`. Every claim was checked against the
+files on Dec 19, 2026, at `5ada1d8`; app code is unchanged since `0cef1f3`. Each contract keeps
+the line numbers of the code it was written against, and says which commit that is.
+
+Related: [gates.md](gates.md), [action-surface-map.md](action-surface-map.md),
+[evidence.md](evidence.md).
+
+## Steps, dependencies and stop paths
+
+```mermaid
+flowchart TD
+  U[Teacher uploads a figure] --> S0[S0 ingest: normalize, refuse bad input]
+  S0 -->|figure id| S1[S1 understand: Muse Spark lists and plans parts]
+  S1 -->|parts with points| S2[S2 by points: SAM 3.1 segments each part]
+  S2 -->|masks| S3[S3 reconcile]
+  S3 --> S4[S4 layout: page mm, gaps, textures, braille, neighbors]
+  S4 --> S5[S5 render: tactile.svg, print.pdf, regions.json, rules report]
+  S5 --> R[Teacher review: check, rename, describe, merge, delete, Fix outline]
+  R -->|an edit| S3
+  R -->|Publish for students| P{Publish gates}
+  P -->|refused| R
+  P -->|201| V[Published version, read-only]
+  V --> E[Explore on the phone: touch, labels, earcons]
+  E -->|a question| A[Ask: Muse Voice Transcribe, then Muse Spark]
+  A -->|code's last word| E
+```
+
+| Step | Code | Depends on | Evidence | Stops or refuses when |
+|---|---|---|---|---|
+| S0 ingest | `services/api/app/pipeline/s0_ingest.py` | the upload | held-out H-S0-1 to H-S0-13 (`evidence.md`) | too large, wrong type, unreadable, wrong page, blank, blurry, too thin (415, 413 or 422) |
+| S1 understand | `services/api/app/pipeline/s1_understand.py` | S0's image; grade band and page | `eval/plan/RESULTS.md` (live recordings) | a Meta call fails or is refused (permission table, `LIVE`, budget, call cap): the job fails at S1 |
+| S2 by points | `services/api/app/pipeline/s2_points.py` | S1's plan | `eval/plan/RESULTS.md`; `eval/s2-bakeoff/` | the per-job call cap (`s2_points.py:414`), or a refused or failed call |
+| S3 reconcile | `services/api/app/pipeline/s3_reconcile.py` | S2's masks; the teacher's edits | unit tests in `services/api/tests/` | no stop of its own |
+| S4 layout | `services/api/app/pipeline/s4_layout.py` | S3's parts with the edits; S1's plan | unit tests; neighbors in `services/api/tests/test_neighbors.py` | no stop of its own |
+| S5 render | `services/api/app/pipeline/s5_render.py` | S4's sheet | the rules report; held-out H-TR-1 to H-TR-14 | writes violations to the report; publish refuses them |
+| Review | `apps/web/src/author/Review.tsx` | S5's draft | [gates.md](gates.md) | a check on a stale view: 409 `view_stale` |
+| Publish | `services/api/app/figures.py:608-626` (`publish`) | the latest edit version's output | held-out H-PB-1 to H-PB-8 | `not_ready`, `rules_unchecked`, `rules_violated`, `checks_stale`, `nothing_touchable` (409) |
+| Explore | `apps/web/src/explore/` | a published `regions.json` only | Gate B (`eval/gate-b/RESULTS.md`); the e2e scripts | an unchecked part is not touchable and is named in the intro |
+| Ask | `services/api/app/ask.py`, `services/api/app/routes/ask.py` | the published version, the question | `eval/qa/RESULTS.md`; held-out H-AG and the 15 live questions | 50 questions a session, 2 calls a question, the rate limit; a malformed reply is 502 `answer_failed`; an off-figure or unsure answer is replaced by a fixed sentence |
+
+A teacher's edit re-runs the pipeline with a per-stage cache. An accepted Fix outline re-runs
+S3 to S5 only, with S0 to S2 from the cache (`services/api/tests/test_fix_api.py:105-113`).
+Two edits call a Meta model: Fix outline, under its own cap, and a part added by name, which S2
+segments with SAM (the permission row "S2 parts, the subject, a part added by name",
+`services/api/app/meta/permissions.py:43`).
+
+## The product contracts and when they were written
+
+`docs/regions.schema.json`, `RULES.md` and `config/tactile_rules.yaml` are in the repository's
+first commit, `8cf10c9` (Oct 24, 2026, 01:43 -0400). The code they govern came later the same
+day: the regions models in `f435df1` (12:34, `services/api/app/models/regions.py` and
+`apps/web/src/shared/regions.ts`) and the rules validator with its tests in `15d6759` (12:59,
+`services/api/app/geometry/validate.py`, `services/api/tests/test_validate.py`). Source:
+`git log --diff-filter=A` on each file, Dec 18, 2026.
 
 ## Contracts written before the implementation
 
@@ -19,7 +70,7 @@ Decisions: `TRACKER.html`, Dec 17, 2026, "INFO 7375: code change priority 1, gat
 "stale check rule", "merge after check", "seen view", "what counts as approval", "stale check
 at publish", "approval records".
 
-**Why.** Today a check is a part id in the edit log, and nothing ever removes it
+**Why.** Before code change 1 (Dec 17, 2026), a check was a part id in the edit log, and nothing ever removed it
 (`annotations()` in [`services/api/app/pipeline/edits.py`](../services/api/app/pipeline/edits.py)).
 Part ids are positions in S2's list (`reconcile.py`, `r{i+1}`). A probe on Dec 17 checked
 `r1` on a letter-size job, then made an A4 job of the same figure: `r1`'s outline moved and it
@@ -189,7 +240,7 @@ tests copied into an export of that commit, run with no xfail mark):
 - After the implementation: 13 API tests, 5 fingerprint tests, 5 option A tests.
 
 **Added parts and a neighbor's outline.** An added part takes only pixels no other part
-holds, or nests inside one part (`edits.py` docstring, lines 13 to 15), so an add does not move
+holds, or nests inside one part (`edits.py` docstring, lines 13 to 15 at `88b7173`, 16 to 18 today), so an add does not move
 a neighbor's pixels as the code stands; when it nests, the parent gains a child, which the
 unit test `test_adding_a_child_changes_the_parent_and_not_a_bystander` covers. An accepted
 Fix outline runs S3 again, and S3 gives contested pixels to the smaller mask, which can change
@@ -218,8 +269,9 @@ the record proves which draft the page had loaded when the check was sent.
 ### Contract 2: the budget stop
 
 Line numbers in this contract are for the code at `d3fe926`, as written before the
-implementation. The implementation moved some: `LiveCaller._admit` is now at
-`services/api/app/meta/live.py:227-243` and `LiveCaller._done` at `live.py:271-278`.
+implementation. The implementation moved some: at `a0fc964`, `LiveCaller._admit` was at
+`services/api/app/meta/live.py:227-243` and `LiveCaller._done` at `live.py:271-278`; today they
+are at `live.py:234-255` and `live.py:283-290`.
 
 Tests: [`services/api/tests/test_budget_stop.py`](../services/api/tests/test_budget_stop.py).
 Decision: `TRACKER.html`, Dec 17, 2026, "INFO 7375: budget stop" (Deepak's Phase 2 answer
@@ -230,7 +282,7 @@ total, so a restart does not reset the budget).
 **Why.** Found in Phase 2 (Dec 17, 2026, code inspection): `CostMeter.check()`
 (`services/api/app/meta/cost.py:61`) is never called in `app/`; only the unit test
 `tests/test_meta.py:116` calls it. A live call records its cost after the response
-(`LiveCaller._done`, `services/api/app/meta/live.py:245-249`), so nothing stops a call before
+(`LiveCaller._done`, `services/api/app/meta/live.py:245-251`), so nothing stops a call before
 it is sent. The cost module's docstring (`cost.py:1-3`) and `docs/SECURITY.md:38` describe a
 budget stop that does not run.
 
@@ -315,13 +367,15 @@ Largest completion for each Spark call type (status 200, cache miss):
   first answer, an own cap of 43,000, rested on my wrong statement that the tool still makes
   the 21,052-token call; he answered again once I corrected it.
 - `image_input_tokens`: for each recorded Spark call with an image, prompt tokens minus the
-  request's text bytes (counted as above), per image. 110 recordings in `fixtures/recorded/`
-  hold a request body with an image; the ledger lines hold no body, so only these can be
+  request's text bytes (counted as above), per image. On Dec 17, 2026, 110 recordings in
+  `fixtures/recorded/` held a request body with an image (125 since the 15 held-out answer
+  recordings of `d338fef`); the ledger lines hold no body, so only these can be
   counted. Largest: 3,571 (line 66, `bakeoff_japan_regions_name_regions.json`, Arm B's deleted
   naming call, 2 images, 8,300 prompt tokens, 1,158 text bytes). Largest from a product call, S1 or an answer: 2,824 (line
   310, `plan_japan_s1_list.json`). Ceiling **8,000**, at least 2× 3,571 (7,142). 74
-  of the 110 come out at or below zero, so their text bytes alone exceed the whole prompt:
-  all 73 answer recordings and the flower's locate call (line 293). Every figure is sent at
+  of the 110 came out at or below zero, so their text bytes alone exceed the whole prompt:
+  all 73 answer recordings and the flower's locate call (line 293). Rerun on Dec 19, 2026: 89
+  of 125 (the 88 answer recordings and the same locate call); the maxima are unchanged. Every figure is sent at
   2048 px on its longest side (`services/api/app/pipeline/s0_ingest.py:224`,
   `config/tactile_rules.yaml:40`), the size these calls used.
 - At these numbers an S1 list call's worst case is 1,545 + 8,000 input tokens and 25,000 output
@@ -332,7 +386,8 @@ request, not by the cache key. `ReplayTransport._handle`
 (`services/api/app/meta/record.py:182`) matches on method, path and the sanitized request body
 (`:194`), and otherwise answers HTTP 599 "no recording" (`:198`). The mock wires it in at
 `services/api/app/meta/mock.py:100-103`. None of the 12 S1 recordings holds
-`max_completion_tokens`; only the `qa7_ask_*` answer recordings do. Proof, Dec 17, 2026
+`max_completion_tokens`; only the answer recordings do (`qa7_ask_*`, and since `d338fef` the
+`heldout_ask_*` ones). Proof, Dec 17, 2026
 ([`evidence/raw/2026-12-17-step5-replay-proof.txt`](evidence/raw/2026-12-17-step5-replay-proof.txt)):
 in a scratch copy with only the cap (25,000) added to both S1 requests and to S1's cache key,
 `make demo-sheets` stopped at S1 with HTTP 599 on both eval figures, and `make eval` failed
@@ -349,7 +404,7 @@ Decided by Deepak on Dec 17, 2026 (AskUserQuestion, "Replay skips the cap";
   `ReplayTransport` compares the bodies without the cap. It serves that recording only if the
   recording's `usage.completion_tokens` is at most the cap sent, so a replay never returns an
   answer the cap would have cut. Otherwise it answers 599, as now.
-- A recording made with a cap (the `qa7_ask_*` answers, 2000) still needs that same cap.
+- A recording made with a cap (the `qa7_ask_*` and `heldout_ask_*` answers, 2000) still needs that same cap.
 - Every other part of the body must still match exactly.
 - The recordings and the committed eval results stay as they are. The recorded S1 answers were
   made with no cap; each is served under the cap only because it fits (the largest, 12,220, is
@@ -382,14 +437,15 @@ tokens", `eval/qa/VOICE.md:95-96`), and a live cap of 400 cut 3 of 12 answers (`
   `finish_reason` "length", so the tests below use real recorded responses edited to report
   the cut: fixture output, not a live cut.
 - **What a normal completion reports.** Every recorded Spark response, 111 choices in
-  `fixtures/recorded/`, has `"finish_reason": "stop"` (for example
+  `fixtures/recorded/` on Dec 17, 2026 and 126 on Dec 19 (with the held-out answers), has
+  `"finish_reason": "stop"` (for example
   `fixtures/recorded/plan_heart_s1_list.json:112`); the smoke spike saw the same
   (`spikes/muse-spark.md:46`, "`finish_reason: stop`").
 - **The cut value is assumed.** No recording and no document in the repo shows what a cut
   response reports. The three live answers that a 400-token cap cut were not recorded
   (`eval/qa/VOICE.md:86`, "Not recorded"). "length" is assumed from the OpenAI-compatible
-  shape the docs describe (`spikes/muse-spark.md:46`), not quoted. The sign-off lists "real
-  API cut signal" as Not checked.
+  shape the docs describe (`spikes/muse-spark.md:46`), not quoted. "The real API's signal for a response cut at the output cap" is a "Not checked"
+  candidate in [audit-note.md](audit-note.md), for Deepak's sign-off.
 - **Rule: two triggers, either one is a cut.** `LiveMetaClient` checks before reading the
   content, for the S1 list and locate calls and the answer: (1) `choices[0].finish_reason` is
   "length"; (2) `usage.completion_tokens` is at least the `max_completion_tokens` the request
@@ -398,7 +454,7 @@ tokens", `eval/qa/VOICE.md:95-96`), and a live cap of 400 cut 3 of 12 answers (`
   the cap it sent. This holds even when the content parses. The second trigger does not
   depend on the assumed value.
 - **Cost.** The ledger line and the meter are already written with the real cost by
-  `LiveCaller._done` (`live.py:245-249`) before the client reads the body. Unchanged.
+  `LiveCaller._done` (`live.py:245-251`, the ledger line at `:250`) before the client reads the body. Unchanged.
 - **A pipeline job.** `meta_failure` (`services/api/app/pipeline/runner.py:114`) maps
   `OutputCapError` to `meta_output_cap`, checked before `meta_malformed`, with a sentence that
   says Muse Spark stopped at its output cap and its answer was cut short. Not retryable: it is
@@ -412,7 +468,7 @@ tokens", `eval/qa/VOICE.md:95-96`), and a live cap of 400 cut 3 of 12 answers (`
 **The budget across runs (Deepak's step 5 answer, Dec 17, 2026).** Every live call appends one
 line with its cost to `eval/live/ledger.jsonl` (`services/api/app/meta/live.py:6-8`; the path,
 `services/api/app/paths.py:14`; `Ledger.append`, `live.py:125-128`; `LiveCaller._done`,
-`live.py:245-249`). The API process does too: `make_client` gives every caller one shared
+`live.py:245-251`). The API process does too: `make_client` gives every caller one shared
 `Ledger()` and one `CostMeter` (`services/api/app/meta/client.py:127-132`). So the meter starts
 from that file's total spend, not from $0:
 
@@ -423,8 +479,9 @@ from that file's total spend, not from $0:
 - Mock replay keeps its own empty ledger and its own meter (`mock.py:91`, `:98`): mock calls
   are free.
 - The ledger's total on Dec 17, 2026: $5.42 ($5.416195) over 1,038 lines, one a cache hit, the
-  last on Nov 4, 2026 (computed in this session). The ledger is committed, so a fresh clone
-  starts from that total.
+  last on Nov 4, 2026 (computed in this session). Since the 15 held-out questions of Dec 18,
+  2026: $5.53 ($5.533716) over 1,053 lines. The ledger is committed, so a fresh clone starts
+  from that total.
 
 **Docs to correct in the implementation commit.** Each says a budget stop exists or runs:
 `services/api/app/meta/cost.py:1-3`; `docs/SECURITY.md:38`; `packet/REQUIREMENTS-MATRIX.md:20`
@@ -525,8 +582,8 @@ call site goes through it (Deepak's Phase 1 answer); the four dev tools are name
 anything not in the table is refused (Phase 2); the table refuses ask plus SAM, with no
 narrower interface (Phase 2). Line numbers are for the code at `a0fc964`.
 
-**Why.** Today any code holding a `LiveCaller` can send any model to any endpoint under any
-caller name. `LiveCaller._admit` (`services/api/app/meta/live.py:227-243`) checks the
+**Why.** Before code change 3 (Dec 17, 2026), any code holding a `LiveCaller` could send any
+model to any endpoint under any caller name. `LiveCaller._admit` (`services/api/app/meta/live.py:227-243`) checks the
 recorder, `LIVE=1`, the call cap and the budget, never what is called. The only model rule is
 the Contributor refusal in config (`services/api/app/config.py:166-175`).
 
@@ -560,7 +617,7 @@ the meter.
 top of the config refusal, which stays as it is.
 
 **Replay.** Mock mode replays through a `LiveCaller` on a `ReplayTransport`
-(`services/api/app/meta/mock.py:92-100`), so the same table applies offline: a refused pair is
+(`services/api/app/meta/mock.py:93-101`), so the same table applies offline: a refused pair is
 refused in mock mode before the transport is asked.
 
 **One way in.** A static test reads every module under `services/api/app/` (Python's `ast`,
@@ -587,9 +644,10 @@ it. A refusal would be a code error, so it keeps the code-error paths (Deepak, D
   that the request failed: code `internal`, message "Something went wrong.". It does not name
   the caller, the model or the endpoint.
 - `PermissionRefusedError` is not a subclass of any Meta call error, so no route maps it to a
-  Meta answer (for example `answer_failed` in `services/api/app/routes/ask.py:89`).
+  Meta answer (for example `answer_failed` in `services/api/app/routes/ask.py:90`).
 
-**Tests (24 cases).** In [`services/api/tests/test_allowlist.py`](../services/api/tests/test_allowlist.py).
+**Tests (24 cases in this contract; 2 more added in the implementation commit, below, 26 in
+all).** In [`services/api/tests/test_allowlist.py`](../services/api/tests/test_allowlist.py).
 
 - In the contract commit, marked `xfail(strict=True)` (9): the table is exactly the rows
   above; each kind of unlisted call (unknown caller, wrong model, wrong endpoint, a
@@ -684,8 +742,10 @@ earlier in this contract are for `a0fc964`.
 
 ## Step 7: `make final-verify` and the fresh-clone fix
 
-No contract (Deepak, Dec 17, 2026). The spec is in [`artifact.md`](artifact.md), written
-before the code. What changed:
+No contract. Deepak, Dec 17, 2026, verbatim (tracker rev 602): "No contract needed, since this
+is scripting, but put a short spec in artifact.md first." The spec is in
+[`artifact.md`](artifact.md). Git does not show which came first: the spec and the code were
+first committed together, in `cecba32`. What changed:
 
 - `eval/run.py`: when the question eval stops because its sheets are not in `data/` (the
   message ends "Run make demo-sheets."), `make eval` runs `make demo-sheets` once, says so, and
@@ -700,4 +760,5 @@ before the code. What changed:
   hook test's file list in `scripts/test_pre_commit.py`.
 - Added after the review (Deepak, Dec 17, 2026): the draft guard, a `make final-verify` step
   that fails while any of the ten packet documents starts with "DRAFT, not final"
-  (`drafts()` in `scripts/final_verify.py`; 2 more tests, 14 in all).
+  (`drafts()` in `scripts/final_verify.py`; 2 more tests, 14 in all). Since Dec 19, 2026, 17:
+three redaction tests came with `dc11762`.
