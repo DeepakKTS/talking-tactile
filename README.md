@@ -219,6 +219,9 @@ and two teacher descriptions; the brain at grade band "6 to 8"). To try question
 clone run `make demo-sheets` before `MOCK_META=1 make dev` (about a minute, no network). It
 publishes both sheets that way and prints their Explore links; a question from
 `eval/qa/questions.jsonl`, typed with no finger on the sheet, then gets its recorded answer.
+If you did steps 1 to 4 first, stop the servers and move `data/` aside before
+`make demo-sheets`: otherwise it makes only the brain and says the heart "already has other
+edits in this data folder".
 
 ### Run it live with a phone
 
