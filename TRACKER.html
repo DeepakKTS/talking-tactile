@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 551,
- "updated_at": "2026-12-19T00:50:08.752Z",
+ "rev": 560,
+ "updated_at": "2026-12-19T03:02:24.449Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -3534,9 +3534,9 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
  "costs": [
   {
    "source": "ledger",
-   "ts": "2026-11-04T22:46:31.682Z",
-   "item": "Meta Model API, 1037 live calls, from eval/live/ledger.jsonl (4 unpriced)",
-   "usd": 5.416195
+   "ts": "2026-12-19T01:31:50.218Z",
+   "item": "Meta Model API, 1052 live calls, from eval/live/ledger.jsonl (4 unpriced)",
+   "usd": 5.533716
   }
  ],
  "outreach": [
@@ -4480,6 +4480,70 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Semilunar (r14, r10): \"H5. Which chamber is connected to the aortic arch by the semilunar valves? | expected: figure | cites: r14, r10\"",
    "why": "Deepak, Dec 18, 2026, chosen in the question dialog. Per rev 547, evidence.md notes that r14's teacher description also mentions the aortic arch.",
    "changed_at": "2026-12-19T00:50:08.752Z"
+  },
+  {
+   "id": "dec-mxtqign02afh",
+   "date": "2026-12-18",
+   "title": "INFO 7375: H-S0-11 and H-S0-13 first run invalid",
+   "decision": "1. H-S0-11 and H-S0-13: the rerun counts. In evidence.md, record the first-run result for both as \"invalid: harness error (429 rate_limited, the app's 10 uploads a minute limit in middleware.py)\", not as pass or fail, and keep both runs' raw files. Add one line noting the rate limit is real system behavior that the harness tripped.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T01:24:37.701Z"
+  },
+  {
+   "id": "dec-mxtqigoomqgr",
+   "date": "2026-12-18",
+   "title": "INFO 7375: H-PB-4 and H-PB-8 mismatches",
+   "decision": "2. H-PB-4 and H-PB-8: I'll confirm after reading figures.py:566-568 and routes/figures.py:157-160 myself. Record them as mismatches caused by Claude Code's expectations, with the system correct on the substance (status and code for H-PB-4; touchability for H-PB-8). They are not passes. Headline: \"54 of 56 matched; 2 mismatches were wrong expectations by Claude Code.\" Add: \"Expectations written by Claude Code from its reading of the code were wrong in 2 of 56 cases, which is why these cases are not independent validation.\"",
+   "why": "Deepak, Dec 18, 2026, verbatim. Deepak's own confirmation of the code reading is still to come.",
+   "changed_at": "2026-12-19T01:24:37.755Z"
+  },
+  {
+   "id": "dec-mxtqigq6n4jz",
+   "date": "2026-12-18",
+   "title": "INFO 7375: held-out runner scripts",
+   "decision": "3. Runner scripts: move them to eval/heldout/ (no \".tmp\" in names). Header comment: written after the freeze commit f1e4c39; the freeze covers the cases and expectations, not the runner. Add a make target that runs them offline, and add it to make final-verify. The live questions stay out of final-verify. Make sure the TS test file is either deliberately part of make check or excluded from it, and say which. Show me the diff before committing it together with the raw files and a results section in evidence.md.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T01:24:37.809Z"
+  },
+  {
+   "id": "dec-mxtqigrn43bm",
+   "date": "2026-12-18",
+   "title": "INFO 7375: held-out live run started",
+   "decision": "4. Live run: start now, as approved. Typed questions, frozen touch context, through the permission table, budget stop and ledger. Report the first call's result separately as the key check, then all 15, scored by the frozen rule: primary, secondary, and the sent-to-teacher line for H6 to B7. Show me every spoken answer verbatim so I can mark content correct or incorrect myself. Save the raw outputs. Report the ledger total before and after.",
+   "why": "Deepak, Dec 18, 2026, verbatim. Approved cost from rev 550: about $0.11, at most $0.22.",
+   "changed_at": "2026-12-19T01:24:37.862Z"
+  },
+  {
+   "id": "dec-mxtqigt6am34",
+   "date": "2026-12-18",
+   "title": "INFO 7375: drafts back before Phase 6",
+   "decision": "5. Before Phase 6, move the drafts back from ~/Downloads/talking-tactile-wip/ into the repo, still uncommitted.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T01:24:37.917Z"
+  },
+  {
+   "id": "dec-mxtu07duendw",
+   "date": "2026-12-18",
+   "title": "INFO 7375: B5 direction source",
+   "decision": "3. Before committing, answer with file:line: where did B5's \"to the left\" come from? Is a direction included in the neighbor data that ask.py puts in the prompt (ask.py:215-230), or did the model state it from the image? If it came from the model, record it in evidence.md as a finding against the README claim \"directions come from code, never from the model\", and list the README line to correct in Phase 8.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T03:02:24.357Z"
+  },
+  {
+   "id": "dec-mxtu07f6wr92",
+   "date": "2026-12-18",
+   "title": "INFO 7375: held-out results commit",
+   "decision": "4. Then commit as \"final: held-out runners, make heldout and results\", with the files you listed. Drafts and the dirty preflight file stay out.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T03:02:24.404Z"
+  },
+  {
+   "id": "dec-mxtu07gf9sh2",
+   "date": "2026-12-18",
+   "title": "INFO 7375: work order after the held-out commit",
+   "decision": "Then work in this order, stopping only where marked: Phase 5 prep (no trigger yet): write the stale-check trigger script and make target (offline, mock, $0) without running it. The scenario: check a part, change its outline through a real edit, publish, expect 409 checks_stale naming that part, then recover by re-checking it and publishing. Draft pre-mortem.md's structure, leaving my prediction empty. Stop and ask me for the prediction. After I give it, commit the prediction alone, then run the trigger, save raw output, show me the result, and ask for my recovery review. Phase 6 drafts, while waiting for me: finish every packet document as far as files and code allow, without my voice. data-boundary.md: every source and file labeled, with licenses from ATTRIBUTION.md; mark unknowns as unknown. action-surface-map.md and gates.md: finalize, remove DRAFT only after my review. artifact.md: toolchain with real --version output, the one command, every command, what needs a key or a phone. Leave my sentences empty and list them. Phase 8 drafts: the README top block and structure (assignment, student, folder, what it is, Powered by Meta AI with the three models, CueGate change using rev 545 verbatim, hackathon vs final-project commit range, where the five agentic elements live, commands, packet links, results and limitations re-verified). SOURCES.md from the files and my item 14. Leave the recording section empty. Then send me ONE consolidated list of every remaining item that needs my words, using AskUserQuestion for any choice, so I can answer them in one sitting. Include the Frictional episode selection from packet/drafts/frictional-candidates.md (minus the contract 2 margin item). Keep reports short: hashes, hook results, test counts, decisions needed.",
+   "why": "Deepak, Dec 18, 2026, verbatim.",
+   "changed_at": "2026-12-19T03:02:24.449Z"
   }
  ],
  "risks": [
@@ -4597,6 +4661,51 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-19T03:02:24.449Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: work order after the held-out commit."
+  },
+  {
+   "ts": "2026-12-19T03:02:24.404Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: held-out results commit."
+  },
+  {
+   "ts": "2026-12-19T03:02:24.357Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: B5 direction source."
+  },
+  {
+   "ts": "2026-12-19T01:31:50.218Z",
+   "kind": "claude",
+   "text": "Spend set from the ledger: $5.533716 over 1052 live calls, 4 of them unpriced."
+  },
+  {
+   "ts": "2026-12-19T01:24:37.917Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: drafts back before Phase 6."
+  },
+  {
+   "ts": "2026-12-19T01:24:37.862Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: held-out live run started."
+  },
+  {
+   "ts": "2026-12-19T01:24:37.809Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: held-out runner scripts."
+  },
+  {
+   "ts": "2026-12-19T01:24:37.755Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: H-PB-4 and H-PB-8 mismatches."
+  },
+  {
+   "ts": "2026-12-19T01:24:37.701Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: H-S0-11 and H-S0-13 first run invalid."
+  },
   {
    "ts": "2026-12-19T00:50:08.752Z",
    "kind": "claude",
@@ -7051,51 +7160,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-24T17:02:03.318Z",
    "kind": "claude",
    "text": "Decision: Braille through lou_translate, not the Python bindings."
-  },
-  {
-   "ts": "2026-10-24T16:59:38.217Z",
-   "kind": "claude",
-   "text": "Task d4-7 \"Tactile rules validator\" is now done. Note: Commit 15d6759. app/geometry/validate.py on a Sheet: ids and parents, polygon validity and 200 point cap, figure area bounds, 3.2 mm gap between outlines and inside a parent, point symbol size, area texture count per grade band; each violation has regions, measured value and limit. Synthetic, before fixes: exactly the planted set (min_gap lobes 2.01 mm, point_symbol pore 4.04 mm, texture_count 5 over 3), from truth masks and from reconciled raw masks. After fixes: none. 16 tests. Braille clearance and SVG id checks are added in d4-2 and d4-3; the CLI from the skill comes with storage in Phase 5."
-  },
-  {
-   "ts": "2026-10-24T16:57:30.871Z",
-   "kind": "claude",
-   "text": "Task d4-7 \"Tactile rules validator\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T16:57:30.839Z",
-   "kind": "claude",
-   "text": "Task d4-6 \"Centroids and neighbor directions\" is now done. Note: Commit 1625b6e. app/geometry/neighbors.py: centroid_mm at the pole of inaccessibility (inside even for a C shape), neighbors within 20 mm plus direct inside/around, direction of the shortest outline-to-outline line in 8 sectors. 19 tests incl. 3 hypothesis properties (symmetry, quarter turn of the sheet, centroid inside). Synthetic: vessel down from outer chamber, right lobe right of left lobe, stem has left lobe up."
-  },
-  {
-   "ts": "2026-10-24T16:55:30.396Z",
-   "kind": "claude",
-   "text": "Task d4-6 \"Centroids and neighbor directions\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T16:55:30.360Z",
-   "kind": "claude",
-   "text": "Task d4-1 \"S4 layout\" is now done. Note: Commit 4a8e2e3. Point symbols (32-gon at least 6.4 mm across at the pole of inaccessibility), gap enforcement by cutting back the larger outline or the child, never a point symbol, by gap + 2 x 0.05 mm, repeated to 8 passes; two point symbols too close are reported, not moved. Textures by median fill color, largest group first, grade limit, pitches from explore.yaml. 14 tests incl. a 150-example property test; a 3000 case stress run: 0 unresolved, 0 pairs under 3.2 mm. Synthetic k5: pore is the only point symbol, right lobe shrunk, 3 textures, inner core untextured. vectorize and color 90 ms, fixes 1 ms. Braille placement is d4-2."
-  },
-  {
-   "ts": "2026-10-24T16:50:31.400Z",
-   "kind": "claude",
-   "text": "Task d4-1 \"S4 layout\" is now doing. Note: Point symbols, gap enforcement by shrinking, textures by color group within the grade limit."
-  },
-  {
-   "ts": "2026-10-24T16:50:31.370Z",
-   "kind": "claude",
-   "text": "Task d3-7 \"Vectorize masks and scale to page mm\" is now done. Note: Commit c891307. PageFit (centered fit into the figure area, page mm and back) and mask_to_polygons_mm (contours, mitred half-pixel offset, per-piece polygons, Douglas-Peucker 0.1 mm doubled to the 200 point cap). 13 tests incl. 3 hypothesis properties. Synthetic: worst Hausdorff 0.081 mm, area error under 1 percent, 4 to 65 points per part, 7 ms for 8 parts."
-  },
-  {
-   "ts": "2026-10-24T16:48:16.684Z",
-   "kind": "claude",
-   "text": "Task d3-7 \"Vectorize masks and scale to page mm\" is now doing."
-  },
-  {
-   "ts": "2026-10-24T16:48:16.656Z",
-   "kind": "claude",
-   "text": "Task d3-4 \"S3 reconcile\" is now done. Note: Commit d9ad1aa. app/geometry/reconcile.py, pure, on Masks. On the synthetic raw masks: 8 parts out, each cleaned part equals its truth mask (speck, text leak, duplicate and sliver handled), core nested under outer chamber, the 45 mm2 lobe overlap goes to the smaller lobe. 82 ms p50 for 10 parts and 8 text masks at 1479 x 2048. The Muse Spark numbered-overlay mapping is not built; it needs the key."
   }
  ],
  "notes": "",

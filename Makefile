@@ -3,7 +3,7 @@ API := services/api
 WEB := apps/web
 UV := uv run --project $(API)
 
-.PHONY: dev api web install test test-api test-web lint typecheck eval check synthetic-sheet preflight demo-live demo-mock demo-sheets results final-verify
+.PHONY: dev api web install test test-api test-web lint typecheck eval check synthetic-sheet preflight demo-live demo-mock demo-sheets results final-verify heldout
 
 install:
 	@command -v lou_translate > /dev/null || { echo "liblouis is missing: brew install liblouis"; exit 1; }
@@ -45,6 +45,13 @@ eval:
 # The synthetic figure through S3 to S5, into data/synthetic/ (print.pdf to print and trace).
 synthetic-sheet:
 	cd $(API) && uv run python -m app.synthetic.sheet
+
+# INFO 7375: the frozen deterministic held-out cases (eval/heldout/deterministic-cases.md), offline,
+# on the mock client. Passes when the only cases that miss their frozen expectation are the two
+# recorded in packet/evidence.md. Not part of make check. The live held-out questions are not here.
+heldout:
+	cd $(API) && PYTHONPATH=. uv run python ../../eval/heldout/run_deterministic.py
+	cd $(WEB) && npx vitest run --config ../../eval/heldout/vitest.config.mjs
 
 # Everything the pre-commit hook runs for product code.
 check: test lint typecheck

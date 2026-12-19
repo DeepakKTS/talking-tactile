@@ -148,8 +148,8 @@ class FinalVerify(unittest.TestCase):
         names = [s.name for s in final_verify.steps()]
         self.assertEqual(
             names,
-            ["make check", "make eval", "plan_e2e", "fix_e2e", "ask_e2e", "explore_e2e",
-             "course packet validator", "draft guard", "link checker"],
+            ["make check", "make eval", "make heldout", "plan_e2e", "fix_e2e", "ask_e2e",
+             "explore_e2e", "course packet validator", "draft guard", "link checker"],
         )
 
     def test_a_dirty_tree_is_marked(self) -> None:

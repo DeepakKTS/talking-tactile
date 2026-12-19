@@ -300,6 +300,89 @@ through the aortic arch." So `teacher_description` is a defensible label for H5 
 score stays strict: only `figure` counts (code inspection of
 `fixtures/qa/heart_v4_regions.json`, byte-identical to the published heart, version 4).
 
+## Held-out set: deterministic results
+
+Added Dec 18, 2026. Fixture or mock output: run by Claude Code on Dec 18, 2026, at the freeze
+commit `f1e4c39`, after preflight passed its git clean check at that commit (CI and push failed,
+accepted until Phase 11). Mock Meta client; the tests' network guard saw no outbound attempt.
+
+**54 of 56 matched; 2 mismatches were wrong expectations by Claude Code.**
+
+| Group | Cases | Matched |
+|---|---|---|
+| S0 upload checks | 13 | 13 (counted from the rerun; see below) |
+| Tactile rules, with Deepak's D1 to D5 | 14 | 14 |
+| Publish and check refusals | 8 | 6 |
+| Local intent parser | 11 | 11 |
+| Answer guard | 10 | 10 |
+
+- **H-S0-11 and H-S0-13, first run: invalid: harness error (429 rate_limited, the app's 10
+  uploads a minute limit in middleware.py).** Not a pass or a fail. The first run sent all 12
+  S0 uploads through one app; the 11th and 12th got 429 `rate_limited`
+  (`services/api/app/middleware.py:131`, `:184`). The rerun, one fresh app per upload, counts
+  (Deepak's decision, tracker rev 552): all 13 S0 cases matched. The rate limit is real system
+  behavior that the harness tripped.
+- **H-PB-4: a mismatch caused by Claude Code's expectation.** The system was correct on the
+  substance: 422, code `edit_invalid`. The message was "There is no region r99.", not the
+  expected "There is no part r99 to check.": the edit check (`services/api/app/figures.py:566-568`,
+  message from `services/api/app/pipeline/edits.py:235`) runs before the check binding that
+  Claude Code cited (`figures.py:605`). Not a pass.
+- **H-PB-8: a mismatch caused by Claude Code's expectation.** The system was correct on the
+  substance: in the published `regions.json` r1 is not touchable and r3 is. The publish
+  returned 201, not the expected 200: a publish that creates a version returns 201
+  (`services/api/app/routes/figures.py:157-160`). Not a pass.
+- Deepak will confirm both readings against those lines himself (tracker rev 553).
+
+Expectations written by Claude Code from its reading of the code were wrong in 2 of 56 cases,
+which is why these cases are not independent validation.
+
+Inputs that differ from the case text: H-S0-2 used a HEIC made from `fixtures/heart.png` with
+macOS `sips` (`eval/heldout/heart.heic`), not a photo from an iPhone. H-PB-8 says "another
+part"; the runner checked r3, a leaf part of the synthetic figure.
+
+The runners were written by Claude Code after the freeze commit; the freeze covers the cases
+and expectations, not the runners. For the first run the intent test sat in
+`apps/web/src/explore/` for the run only and was removed after. The runners as committed
+(`eval/heldout/run_deterministic.py`, `eval/heldout/intents.heldout.test.ts`, `make heldout`)
+reproduced the counted result on Dec 18, 2026: the same 54 matches and the same 2 mismatches.
+
+Raw output, `packet/evidence/raw/`:
+`2026-12-18-f1e4c39-heldout-deterministic-run1-api.jsonl` (first run, API cases),
+`2026-12-18-f1e4c39-heldout-deterministic-run1-intents.jsonl` (first run, intent cases),
+`2026-12-18-f1e4c39-heldout-deterministic-run2-s0.jsonl` (the S0 rerun) and
+`2026-12-18-f1e4c39-preflight.txt`.
+
+## Held-out set: live model questions
+
+Added Dec 18, 2026. Live model output, recorded Dec 18, 2026 (01:30 to 01:32 UTC on Dec 19),
+`muse-spark-1.3`, run by Claude Code with Deepak's approval (tracker revs 550 and 555). The 15
+frozen questions (`eval/heldout/model-questions.md`) went one at a time through `POST /api/ask`
+on the real app, so the permission allowlist, the budget stop and the ledger applied. Touch
+context as frozen: typed, no current part, no recent parts; published version 4 of each sheet.
+App code at `f1e4c39`; the runner, `eval/heldout/run_live.py`, was written after the freeze and
+was not committed yet when it ran.
+
+- **Key check.** The first call, H1, returned 200 with source `figure` and one ledger line,
+  $0.0090075. The key works.
+- **Ledger.** Before: 1,038 lines, $5.416195 spent, sha256 `42c043da…`. After: 1,053 lines,
+  $5.533716 spent, sha256 `8e60854b…`. 15 new lines, all `ask`, `muse-spark-1.3`, cache miss,
+  status 200; $0.117521 in all (approved: about $0.11, at most $0.22).
+- **Primary** (the answer source equals Deepak's expected label): 15 of 15. Figure and
+  teacher_description questions (H1 to B5): 10 of 10. Off-figure questions (H6 to B7): 5 of 5.
+- **Secondary** (H1 to B5: the cited ids include the expected ids, and no id is outside the
+  figure): 9 of 10. B4 missed: Spark cited no part. Its answer names the olfactory bulb, which
+  is not a part of the brain sheet but a label waiting for the teacher (`needs_teacher`), so
+  it has no id to cite. No cited id was outside its figure.
+- **Sent to the teacher (off_figure or unsure), H6 to B7:** 5 of 5, all `off_figure`.
+- **Content:** Deepak marks each spoken answer correct or incorrect himself (human
+  observation). Not marked yet.
+
+Reported separately, with no combined score, as the frozen rule says. The spoken answers, with
+Spark's own text before code's last word, are in
+`packet/evidence/raw/2026-12-18-f1e4c39-heldout-live-answers.jsonl`; the scores in
+`2026-12-18-f1e4c39-heldout-live-score.txt`; the 15 recordings in
+`fixtures/recorded/heldout_ask_*.json`.
+
 ## Preflight and the ledger count
 
 Added Dec 17, 2026, at Deepak's request.

@@ -3,7 +3,8 @@ log per step in packet/evidence/raw/ and one summary table. Spec: packet/artifac
 
     make final-verify       # or: python3 scripts/final_verify.py
 
-Steps: make check; make eval (it runs make demo-sheets first on a fresh clone); the four e2e
+Steps: make check; make eval (it runs make demo-sheets first on a fresh clone); make heldout
+(the frozen deterministic held-out cases; the live held-out questions are not run); the four e2e
 scripts when Google Chrome is installed, else skipped; the course packet validator on packet/;
 the draft guard (no packet document may still start with the DRAFT line); the link checker. Every step runs even after a failure. LIVE is unset and UV_OFFLINE=1 is set
 for each. Exit 1 when any step fails; a skipped step is not a failure."""
@@ -57,6 +58,7 @@ def steps() -> list[Step]:
     out = [
         Step("make-check", "make check", ("make", "-s", "check")),
         Step("make-eval", "make eval", ("make", "-s", "eval")),
+        Step("make-heldout", "make heldout", ("make", "-s", "heldout")),
     ]
     out += [Step(n, n, ("uv", "run", f"apps/web/e2e/{n}.py"), needs_chrome=True) for n in E2E]
     out += [
