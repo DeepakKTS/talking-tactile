@@ -1,9 +1,9 @@
 # Requirements matrix: Talking Tactile as the INFO 7375 Final Project
 
-Phase 0 draft, Dec 17, 2026. Read-only survey of `~/Downloads/talking-tactile` at `219bf15`
-(main, 1 commit after `hackathon-submission` = `6d81bf7`; that commit touches only `TODO.md`
-and `TRACKER.html`) and the course repo at `origin/main` `fa20c708`.
-Moved into `packet/` after Phase 1 (decision "INFO 7375: packet layout"). Phase 2 mapping in section L.
+Phase 0 survey, Dec 17, 2026, of `~/Downloads/talking-tactile` at `219bf15` (main, 1 commit after
+`hackathon-submission` = `6d81bf7`, which touches only `TODO.md` and `TRACKER.html`) and the course repo at `origin/main` `fa20c708`.
+Rows of A to J updated in place on Dec 19, 2026 to their status that evening, at `cd98f7a`, line numbers kept; what is still open: section M.
+Moved into `packet/` after Phase 1 (decision "INFO 7375: packet layout"). Phase 2 mapping in section L, kept as written with dated notes.
 
 Evidence classes: **CI** code inspection · **FX** fixture or mock output · **LM** live model
 output (recorded, with its date) · **HO** human observation (who, when) · **none**.
@@ -15,100 +15,100 @@ Status is strict: **met** only with evidence that a reader can open today; other
 
 | Requirement | Where it lives today | Class | Status | What is needed |
 |---|---|---|---|---|
-| Loop: observes, decides, acts, records, stops | Candidate: S2 per-part grounding in `services/api/app/pipeline/s2_points.py` (mask observed, spill check decides, one retry at :227-254, flags recorded). Explore touch loop in `apps/web/src/explore/`. Question path `app/ask.py` | CI | partial | Phase 2: choose one loop, name each of the 5 steps with file:line. Honest framing: the system is mostly a staged pipeline; the S2 loop has a retry cap of 1 |
-| Exits the author designed | S2: retry cap, "no retry: the points are next to its own" (:242), call failure (:246). Pipeline errors `app/figures.py:246,313` | CI | partial | List every exit with file:line and a test for each |
-| A budget | Before Dec 17, 2026 `CostMeter.check` was never called in `app/` (Phase 2 finding), so nothing refused a call. Since step 5: `LiveCaller._admit` holds each live call's worst case on the meter and refuses it past `budget_usd` (150) before it is sent (`app/meta/live.py:234-255`, `app/meta/cost.py:74-93`); the meter starts from the ledger's total (`app/meta/client.py:131`); tests `tests/test_budget_stop.py`, `tests/test_replay_cap.py`. Per-job call ceiling `job_calls` (spark 2, per_part 2, ceiling 60; yaml:57-60), used in `app/meta/client.py:30`. `live_call_cap` 25 (`app/meta/live.py:43`). `fix_call_cap` 30. Question `SessionCap` `app/ask.py:287` | CI | partial | Budget stop enforced and tested (step 5). Still to cite: tests for each call cap. Stated limits: `packet/plan.md`, Contract 2 |
-| Tools with a permission policy enforced in code | Since step 6: one table of allowed (caller, model id, endpoint) in `app/meta/permissions.py`, checked first in `LiveCaller._admit` (`app/meta/live.py:242`) before anything is sent, in mock replay too; ask plus SAM refused; static tests keep every live call in `live_client.py` and the four dev tools, and fail when a module under `app/` reaches the Meta API another way (a network library, an httpx client that is not in-process, the base URL constant, the host) or when any other non-test file names the host, the four pre-event spikes apart; tests `tests/test_allowlist.py`. Contributor model ids refused (`app/config.py:166-175`). Key only on the backend. `MetaClient` protocol (`app/meta/client.py:46`). Live calls need `LIVE=1`. CrossSiteGuard and rate limits (`docs/SECURITY.md`, `tests/test_cross_site.py`, `tests/test_rate_limit.py`). Per-figure answer schema limits cited ids (`app/ask.py`) | CI | met for calls through the live client | Table enforced and tested (step 6). Gap: the four pre-event spike scripts in `spikes/` call the Meta API with their own httpx client, outside the table ([`action-surface-map.md`](action-surface-map.md)). Still to cite: the key, cross-site and answer schema tests |
-| Memory or state | SQLite jobs and edits (`app/pipeline/db.py`, `edits.py:298-330`), stage cache (`pipeline/cache.py`), locked published versions, `regions.json`, ledger `eval/live/ledger.jsonl`. Not stored: question audio and text (`tests/test_ask_retention.py`) | CI | met (to cite) | file:line and test names in the packet |
-| Stop condition not "the model said done" | Deterministic end at S5; publish refused on rule violations (409) and when no part is checked (EDGE_CASES E6); the budget stop, enforced before each live call since step 5 (`tests/test_budget_stop.py`), and call caps | CI | met (to cite) | Cite tests for each |
-| Human gate: approve, refuse, defer | Per-part check, merge proposal, publish (`app/pipeline/edits.py`, `apps/web/src/author/Review.tsx`) | CI | partial | Refuse and defer paths need naming (delete? leave unchecked?) |
-| Gate bound to what the approver saw | `annotations()` in `edits.py:162-180` adds a part to `verified` on check, label, describe, merge-into, add. Nothing removes it. A later edit (a merge into it, an add taking its pixels, a neighbor's outline fix), or a pipeline re-run that changes S1/S2 output, keeps the check. Nothing records what the teacher saw (overlay, rules report) with the check. Publish refuses only when *no* part is checked | CI | **missing** | Biggest Control gap (30 pts). Phase 2 probe test, then likely Phase 3: bind each check to a hash of the reviewed geometry, label and description; clear or refuse a stale check |
-| Runs from a fresh clone | `make install`, `MOCK_META=1 make dev`; README quickstart. Clean-clone test done by the hackathon owner Nov 4 (tracker d10-1) | HO (Nov 4, by tracker) | partial | Re-run from a fresh clone this week; record it |
-| Tests | `make check`: pytest, vitest, ruff, eslint, mypy, tsc; scripts tests; tracking node tests; 4 e2e scripts | FX | met (to re-run) | Re-run on the clone at the final commit and cite observed counts (counts in PROJECT_STATUS.md were run on the zip copy, not the clone) |
+| Loop: observes, decides, acts, records, stops | `services/api/app/pipeline/runner.py` `run()` :291 walks S1 to S5; S2's spill retry `services/api/app/pipeline/s2_points.py:227-254`; each step named with file:line in section L and `README.md:57-67`; steps and stop paths in [plan.md](plan.md) | CI | met | none. Stated limit: a bounded staged workflow; the model changes its course at three points only (section L) |
+| Exits the author designed | S2: "no retry: the points are next to its own" (`s2_points.py:242`), retry call failed (:246); describe-only (`tests/test_runner.py:314`); refusals before a call: permission, `LIVE`, call cap, budget (`app/meta/live.py:242-253`); publish refusals (`app/figures.py:216`, `:227`, `:235`, `:272`); every stop per step in [plan.md](plan.md) "Steps, dependencies and stop paths"; held-out H-PB-1 to H-PB-8 | CI, FX | met | none |
+| A budget | `LiveCaller._admit` refuses a live call whose worst case would pass `budget_usd` (150) before it is sent (`app/meta/live.py:253`, `app/meta/cost.py:74-93`); the meter starts from the ledger total (`app/meta/client.py:131`); tests `tests/test_budget_stop.py:103`, `:140`, `:176`, `:200`. Call caps: per job `s2_points.py:414` (test `tests/test_s2_points.py:319`), per run `live.py:249-252` (test `tests/test_live_ledger.py:153`), Fix outline `app/figures.py:384` (test `tests/test_fix_api.py:191`), questions `app/ask.py:287` (test `tests/test_ask.py:161`) | CI | met | none |
+| Tools with a permission policy enforced in code | One table of allowed (caller, model id, endpoint), `app/meta/permissions.py:41-54`, checked first in `LiveCaller._admit` (`app/meta/live.py:242`), in mock replay too; tests `tests/test_allowlist.py` (a call sent as caller "ask" to SAM refused :139, in replay :152, no module reaches the API another way :430). Contributor model ids refused (`app/config.py`). Key, cross-site and outbound-host rows with their tests: [action-surface-map.md](action-surface-map.md) "Must never" | CI | met for calls through the live client | none in code for calls with the right caller name. Review F10 (Dec 19, Deepak: "Genuine", rev 631): the table does not stop the question path calling SAM through the client, since `segment` sends caller "s2" (`app/meta/live_client.py:318`); nothing calls it today; stated, not fixed. Stated gap: the four pre-event spike scripts in `spikes/` call the Meta API with their own httpx client ([action-surface-map.md](action-surface-map.md)) |
+| Memory or state | SQLite jobs and the append-only edit log (`app/pipeline/db.py:37`, `app/pipeline/edits.py`), stage cache (`app/pipeline/cache.py`), published versions never overwritten (`app/figures.py:129-160`), `regions.json`, `eval/live/ledger.jsonl`. Not kept: question audio and text (`tests/test_ask_retention.py:66`). Every store with retention: [data-boundary.md](data-boundary.md) | CI | met | none (data-boundary.md waits on Part C1, row 43) |
+| Stop condition not "the model said done" | S5 ends the job; the describe-only verdict is a field code acts on (`tests/test_runner.py:314`); the budget stop and call caps (row 20); publish refused with 409 `not_ready`, `rules_unchecked`, `rules_violated`, `checks_stale`, `nothing_touchable` (`app/figures.py:216-272`); S2 retry cap 1 (`s2_points.py:227-254`) | CI | met | none |
+| Human gate: approve, refuse, defer | [gates.md](gates.md): check a part (approve), delete or change it (refuse), leave it unchecked (defer: on the sheet, not touchable, named in Explore's intro); merge proposal; publish (`apps/web/src/author/Review.tsx:479-480`, `:523`, `:280`) | CI | met | none |
+| Gate bound to what the approver saw | Since code change 1: a check stores the view it was made on and each named part's fingerprint (`app/figures.py:578-606`, `app/pipeline/edits.py:190-212`, `app/pipeline/approvals.py`); an edit or re-run that changes a checked part makes the check stale (`tests/test_gate_binding.py:97`, `:124`); publish refuses 409 `checks_stale` (`app/figures.py:272`); controlled failure run twice (`packet/evidence/raw/2026-12-18-5e61292-controlled-failure-run2.txt`). Stated limits: subject and line labels are spoken without approval ([gates.md](gates.md) "Stated limits") | CI, FX, HO | met | none. Deepak accepted the recovery ("I checked these and accept", rev 610), confirmed H-PB-4 (rev 611) and answered on H-PB-8 (rev 613), Dec 19 |
+| Runs from a fresh clone | Dec 17: `make final-verify` from a fresh copy found and fixed a defect ([evidence.md](evidence.md) "Step 7"). Dec 19: record 2 in [STRANGER-RUN.md](../STRANGER-RUN.md) (`59aacbe`), a shell run by Claude Code from a fresh GitHub clone of `final/info7375` at `4dc30bb`: install, `make final-verify` (code steps pass), `make controlled-failure` and the mock-mode steps; three README gaps fixed (`f9a6a59`, `f1383e6`, `c4edc6d`). Record 1 not done by Deepak (rev 654) | FX | partial | Claude: the Phase 11 merge, so that the README's clone of main gets the work; Part D runs `make final-verify` on the clean tree |
+| Tests | `make check` (pytest, vitest, ruff, eslint, mypy, tsc) passes in the pre-commit hook at every final-project commit; scripts tests `scripts/test_*.py`; tracking node tests; the four e2e scripts in `make final-verify` | FX | met | Claude: save the clean-hash `make final-verify` log in Phase 10 (Part D) |
 
 ## B. Evaluation (30)
 
 | Requirement | Where today | Class | Status | What is needed |
 |---|---|---|---|---|
-| Held-out cases set aside before tuning | None. `eval/qa/questions.jsonl` first committed Oct 30 15:19 (`6648ec8`); the answer prompts `ask_answer*.v2.json` were created after it, Oct 30 18:03 (`4d32e47`); expectations were widened after live runs on Oct 30 (`eval/qa/README.md`); the d9-6 effort change was chosen on the same questions. S2 thresholds (NEST_INSIDE, EDGE_STEP, FILL_DELTA) were chosen "from the five eval figures" (`PLAN.md` S2). All four public eval figures are development data | CI (git) | **missing** | State it plainly. Freeze a new held-out set now, committed with a SHA-256 manifest before any run. Offline deterministic cases unless a live run is approved |
-| At least 5 deliberate failure cases | Exist as tests or eval items, to verify: blank or blurry upload (U4), too-thin image (F12), >50 MP (U2), encrypted PDF (F19), publish with rule violation (409), publish with no part checked (E6), off-figure questions (9 of 9, LM Nov), prompt injections (7 of 7, LM Nov), oversized clip (F17) | CI, LM | partial | Verify each runs; list input, expected, observed, command. HEIC refusal: to verify |
-| Honest statement of what the sample shows | README Limitations; `eval/gate-b/RESULTS.md` | CI | partial | Sample sizes and what each does not show, in one section |
-| Claims no stronger than evidence | README cites files for most numbers | CI | partial | Claims audit in Phase 10 |
+| Held-out cases set aside before tuning | Frozen Dec 18 in `f1e4c39` with `eval/heldout/MANIFEST.sha256` before any run: 56 deterministic cases (`eval/heldout/deterministic-cases.md`) and 15 model questions (`eval/heldout/model-questions.md`). `make heldout`: 54 of 56 match; the 15 questions run live through the app, $0.117521 ([evidence.md](evidence.md) "Held-out set"). The development set is named in evidence.md "Development set" | CI, FX, LM, HO | met | none. B5: Deepak's reading, Dec 19 (rev 614) |
+| At least 5 deliberate failure cases | [evidence.md](evidence.md) "Deliberate failure cases": each with input, expected, observed and command; held-out S0 refusals H-S0-1 to H-S0-13 and publish refusals H-PB-1 to H-PB-8 | CI, FX, LM | met | none |
+| Honest statement of what the sample shows | [evidence.md](evidence.md) "Limits: what the samples do not show"; `README.md:219-241` (what ran and what did not) and `README.md:260` (Limitations) | CI | met | none |
+| Claims no stronger than evidence | README "Results" numbers re-checked Dec 19 against `eval/*/RESULTS.md` and the ledger; five fact-checks of the packet drafts applied | CI | partial | Claude: claims audit of every number in README and packet, and every link target opened (Part D) |
 
 ## C. Control (30)
 
 | Requirement | Where today | Class | Status | What is needed |
 |---|---|---|---|---|
-| Gate bound to what the approver saw | see A | CI | **missing** | see A |
-| Data boundary | `ATTRIBUTION.md` (licenses per figure, audio, recordings), `docs/PRIVACY.md`, `.gitignore` (`fixtures/private/`, `fixtures/recorded/private_*`) | CI | partial | `data-boundary.md` with every source labeled public / synthetic / internal / personal / unknown, retention and deletion, contest path |
-| Action-surface map | Scattered: `docs/SECURITY.md`, `RULES.md` | CI | missing | `action-surface-map.md` |
-| Ownership and things it must never do | `CLAUDE.md` "Never", `RULES.md` | CI | partial | Each "never" tied to an enforcing test, or marked policy only |
+| Gate bound to what the approver saw | see row 25 | CI, FX | met in code; review open | see row 25 |
+| Data boundary | [data-boundary.md](data-boundary.md): every source labeled, retention and deletion, how someone affected can contest a result; the People rows from Deepak's Dec 19 answers (revs 603, 604, 608); committed `40f51f9` | CI, HO | met | none |
+| Action-surface map | [action-surface-map.md](action-surface-map.md): reads, writes, sends, model calls and authority; checked against the files Dec 19 (`1b36d91`) | CI | met | none |
+| Ownership and things it must never do | Owner: [brief.md](brief.md) "Owner". Each "must never" with its enforcing code or marked policy: [action-surface-map.md](action-surface-map.md) "Must never" | CI | met | none |
 
 ## D. Controlled failure and audit (20)
 
 | Requirement | Where today | Class | Status | What is needed |
 |---|---|---|---|---|
-| Failure predicted first (premortem commit) | none | none | missing | Phase 5, Deepak's words, committed alone |
-| Triggered on purpose | none | none | missing | Offline script, raw output saved |
-| Caught by an independent check | Candidates: answer schema and citation validator (`app/ask.py`); publish refusal | CI | missing as a run | Phase 5 |
-| Recovered with review | none | none | missing | Deepak reviews diff and output |
-| Audit note with predictions before critique | `docs/review/` holds two fresh-context AI reviews (Nov 3) and `TRIAGE.md`; no predictions recorded before them | CI | partial | New audit per Phase 7, predictions committed first |
-| Gap Account | none | none | missing | Phase 7, with Deepak |
+| Failure predicted first (premortem commit) | [pre-mortem.md](pre-mortem.md) "Prediction", Deepak's words (tracker rev 575), committed alone in `83703b2` (Dec 18, 22:49) before the runs | HO, CI (git) | met | none |
+| Triggered on purpose | `make controlled-failure` (`Makefile:63`); raw `packet/evidence/raw/2026-12-18-83703b2-controlled-failure.txt` and `2026-12-18-5e61292-controlled-failure-run2.txt` | FX | met | none |
+| Caught by an independent check | publish refusal 409 `checks_stale` naming only r14 (run 2 raw :59), from `app/figures.py:272` | FX | met | none |
+| Recovered with review | re-check, then publish 201 with r14 touchable (run 2 raw :72); Deepak's review: "I checked these and accept" (rev 610), in [pre-mortem.md](pre-mortem.md) (`119abfa`) | FX, HO | met | none |
+| Audit note with predictions before critique | [audit-note.md](audit-note.md): predictions committed first (`f6a5a65`), the review verbatim (`8cf5b28`), Deepak's verdict on each of 25 findings (revs 622 to 646), the fixes, the sign-off (`cd98f7a`) | CI, HO | met | none. Of the predictions, 1 and 3 were "Skip" and "No prediction", and 2 is about the controlled failure (review F20) |
+| Gap Account | audit-note.md "Gap Account": not provided by Deepak ("Skip", rev 649) | none | missing | Deepak; not provided |
 
 ## E. Packet integrity and the decision (15)
 
 | Requirement | Where today | Status | What is needed |
 |---|---|---|---|
-| Ten linked documents, links hold | none | missing | Phase 6; validator names below; link checker |
-| Sign-off with real "Not checked" | none | missing | Phase 7, Deepak |
-| Driver's seat | none | missing | Phase 9, Deepak |
-| Ship / narrow / defer / stop with reasons | none | missing | Phase 9, Deepak |
-| Gate device: contract and tests before implementation | `PLAN.md`, `RULES.md`, `docs/regions.schema.json`, `config/tactile_rules.yaml` all first committed Oct 24 in `8cf10c9` ("Add the planning kit as it arrived"), before the backend code | CI (git) | partial | Per-contract git evidence; plus Phase 3 contract-and-tests-first commits |
+| Ten linked documents, links hold | All ten committed in `packet/` with the validator's names, none starting with the DRAFT line | met, to be shown by `make final-verify` on the clean tree | Claude: Part D |
+| Sign-off with real "Not checked" | audit-note.md "Sign-off": what Deepak checked (rev 650), the documents he was not asked about, his approved "Not checked" list (rev 651), not claiming not provided (rev 652), "Sign" (rev 653) | met | none |
+| Driver's seat | transfer-reflection.md (`f0faa52`): Deepak chose the record shown (rev 662); why his part stays his: not provided | partial | Deepak; not provided |
+| Ship / narrow / defer / stop with reasons | transfer-reflection.md: "Ship" (rev 655), only Deepak can revisit it (rev 657); reasons (rev 656) and what would change it (rev 658) not provided; the evidence shown: `packet/drafts/decision-evidence.md` | partial | Deepak; not provided |
+| Gate device: contract and tests before implementation | [plan.md](plan.md) "Contracts written before the implementation": contracts 1 to 3 with their tests committed before the code; step 7 had no contract (decision "INFO 7375: step 7 has no contract", tracker rev 602). Product contracts from Oct 24 (`8cf10c9`). Written by Claude Code from Deepak's decisions ("Claude typed, I decided", rev 648) | met | none |
 
 ## F. Demo and stranger run (15)
 
 | Requirement | Where today | Status | What is needed |
 |---|---|---|---|
-| Recording, 5:00 or less, shows loop, tools, gate | Hackathon video https://www.youtube.com/watch?v=t0WsLi3jYXY (README says 3 minutes). Unknown whether it shows the loop, tools and gate or is narrated in Deepak's own voice | partial | Deepak: new recording or confirm; ffprobe duration; SHA-256 |
-| README that survives a stranger | README quickstart exists | partial | Stranger run, or an honest self clean-clone test |
-| STRANGER-RUN.md | none | missing | Phase 8 |
+| Recording, 5:00 or less, shows loop, tools, gate | README "The recording" (`2c0b9f8`): `Talking_Tactile_draft_720p.MP4`, 2:51.7, SHA-256, link given by Deepak (rev 612), only Deepak in it (rev 604). Date filmed, voice and timestamps not provided (revs 607 to 609). The file is from Nov 4, 2026, before the Dec 17 gate binding (review F3) | partial | Deepak; not provided |
+| README that survives a stranger | README in the final-project structure; record 2 followed it from a fresh clone and fixed three gaps; "No stranger run" stated | partial | none possible without a stranger |
+| STRANGER-RUN.md | `STRANGER-RUN.md`: no stranger run, in Deepak's words (rev 540); record 1 not done by Deepak (rev 654, `c157f2f`); record 2 by Claude Code (`59aacbe`) | partial | as row 73 |
 
 ## G. Frictional (25)
 
 | Line | Where today | Status | What is needed |
 |---|---|---|---|
-| Attempts and what happened (8) | Tracker decisions, issues and the log hold dated raw material (Oct 24 to Nov 5) | missing | Interview Deepak; his words only |
-| Checked, changed, learned, unresolved (8) | same | missing | same |
-| Accepted, modified, rejected from Claude (5) | Tracker notes sometimes say "approved by Deepak" (e.g. `557accb` merge of PR #2) | missing | His account |
-| Traceability (4) | commits, tracker | missing | Links per entry |
+| Attempts and what happened (8) | `FRICTIONAL.md` (`a9fa7a0`) has no entries: Deepak skipped the episode choice (revs 619 to 621) and chose to commit it as shown | missing | Deepak; not provided |
+| Checked, changed, learned, unresolved (8) | same | missing | Deepak; not provided |
+| Accepted, modified, rejected from Claude (5) | same | missing | Deepak; not provided |
+| Traceability (4) | same | missing | Deepak; not provided |
 
 ## H. GitHub posting (25)
 
 | Line | Status | What is needed |
 |---|---|---|
-| Source and docs posted in the folder (10) | missing | `fall-2026/deepak-s/final-project/` on a new branch and PR, matching the earlier pattern (all five earlier PRs, #35 #45 #60 #72 #79, are open, not merged) |
-| Canvas names exact commit and run instructions (8) | missing | Phase 11 |
-| Recording link, filename, checksum; submission matches posting (7) | missing | Phase 8 and 11 |
+| Source and docs posted in the folder (10) | missing | Claude, Phase 11 after Deepak's "publish": branch `contrib/2026fa-deepak-s-final-project`, folder `fall-2026/deepak-s/final-project/` per `packet/drafts/course-folder-trim.md`, PR |
+| Canvas names exact commit and run instructions (8) | missing | Claude writes the Canvas text in Phase 11; Deepak submits it |
+| Recording link, filename, checksum; submission matches posting (7) | missing until Phase 11 | Filename, SHA-256 and link are in the README; Claude: the zip from the folder commit, checked file by file (Phase 11) |
 
 ## I. Relative Quartile (50)
 
-Not a checklist. Evidence that would help: the hackathon-to-final diff (`git diff hackathon-submission..HEAD`, today 2 tracker files only), the gate-binding fix, a real held-out set, a real controlled failure, a stranger run.
+Not a checklist. Evidence that would help: the hackathon-to-final diff (`git diff hackathon-submission..HEAD` at `4dc30bb`: 36 commits, 159 files), the gate-binding fix, the frozen held-out set, the controlled failure, the fresh-clone run.
 
 ## J. Other requirements in the assignment text
 
 | Requirement | Status | Note |
 |---|---|---|
-| README: what it is, language, toolchain, exact commands, what ran, what did not | partial | Existing README lacks assignment header, toolchain versions, "what ran / did not" for this session |
-| README says the project changed since the October pitch | missing | Pitch was CueGate (`fall-2026/deepak-s/final-project-film/PROJECT-BRIEF.md`, Oct 14). Deepak's reason, his words |
-| SOURCES.md | missing | |
-| Privacy: synthetic or public data, fictional personas | partial | Figures are public; voice clips synthetic; Gate B is Deepak's own hand. Personas to add in brief |
-| No messages or irreversible actions without a gate | met (to cite) | The system sends no messages. Publishing writes a locked version (reversible by publishing again?) |
-| Canvas zip name | missing | Earlier zips: `Sudharsanan_Deepak_INFO7375_JS1.zip`, `..._JS2.zip` (personal repo) |
-| MP4 out of GitHub | to check | `.gitignore` covers `eval/**/*.mp4` only, not repo-wide |
+| README: what it is, language, toolchain, exact commands, what ran, what did not | met | `README.md`: assignment header :5, what it is and language :11, toolchain with versions :128, the one command :148, every command :173, what ran and what did not :219 |
+| README says the project changed since the October pitch | met | `README.md:38-46`, Deepak's reason verbatim (tracker rev 545) |
+| SOURCES.md | met | `SOURCES.md` (`82fe822`): licenses, Meta models, MediaPipe, liblouis, figures, the AI policy link, Claude Code's role, item 14 verbatim |
+| Privacy: synthetic or public data, fictional personas | met | Figures public (`ATTRIBUTION.md`), voice clips synthetic, fictional personas in [brief.md](brief.md) "Personas (fictional)". Gate B touches: Deepak's own hand (rev 603); the recording: only Deepak (rev 604) |
+| No messages or irreversible actions without a gate | met | The backend's only outbound host is the Meta API (`services/api/tests/test_allowlist.py:430`); publishing writes a read-only version only at the publish gate ([gates.md](gates.md) "Publish") |
+| Canvas zip name | missing | Phase 11: `~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip` |
+| MP4 out of GitHub | met | `.gitignore:33-35` ignores `*.mp4`, `*.mov` and `*.m4v` everywhere; `git ls-files` lists no MP4, MOV or M4V on Dec 19 |
 
-Note added Dec 18, 2026 (tracker rev 587): the "Privacy" row above (line 104) says "Gate B is
+Note added Dec 18, 2026 (tracker rev 587): the "Privacy" row above (line 104) said then "Gate B is
 Deepak's own hand". The Gate B files (`eval/gate-b/`) do not record who made the touches. Deepak
-will confirm it.
+will confirm it. Dec 19, 2026: "Yes" (rev 603).
 
 ## K. Course packet validator naming
 
@@ -183,7 +183,7 @@ dev tools call `LiveCaller` directly with their own caller names: `app/meta/smok
 (`smoke`), `latency_spike.py`, `s2_bakeoff.py`, `sam_diagnostic.py`. `app/ask.py` receives a
 full `MetaClient`, so nothing in code stops the question path from calling `segment`.
 
-Note, Dec 17, 2026 (INFO 7375 step 6): fixed in code. One table of allowed (caller, model id, endpoint), `app/meta/permissions.py`, is checked first in `LiveCaller._admit` (`app/meta/live.py:242`); an unlisted call raises `PermissionRefusedError` before anything is sent. `app/ask.py` still receives a full `MetaClient`, but a `segment` call from the question path would be refused, since the table has no `ask` row for SAM. Tests in `tests/test_allowlist.py`. The gap above is kept as written.
+Note, Dec 17, 2026 (INFO 7375 step 6): fixed in code. One table of allowed (caller, model id, endpoint), `app/meta/permissions.py`, is checked first in `LiveCaller._admit` (`app/meta/live.py:242`); an unlisted call raises `PermissionRefusedError` before anything is sent. `app/ask.py` still receives a full `MetaClient`, but a `segment` call from the question path would be refused, since the table has no `ask` row for SAM. Tests in `tests/test_allowlist.py`. The gap above is kept as written. Correction, Dec 19, 2026 (review F10): a `segment` call from the question path would not be refused, since `segment` sends caller "s2" (`app/meta/live_client.py:318`); nothing in `app/ask.py` calls it.
 
 ### 3. Memory and state
 
@@ -226,3 +226,12 @@ sheet-level gate.
 - Probe A (same run) did not show a gap: deleting r2 (r1's child) left r1's polygon the same
   (4402.5 mm2, 65 points). Recorded as inconclusive, not as a gap.
 - Publish refuses only when no part is touchable; unchecked parts publish as untouchable.
+
+## M. Still open on Dec 19, 2026, at `cd98f7a`
+
+| Open item | Rows | Needs |
+|---|---|---|
+| `make final-verify` on a clean tree, the secret and host-name scans, the dash and word scan, the claims audit, every link target opened | 27, 36, 62 | Claude (Part D) |
+| Merge to main, tag `info7375-final`, course folder and PR, zip, Canvas text | 26, 89 to 91, 106 | Claude after Deepak's "publish" (Part E); Deepak uploads to Canvas |
+| Not provided by Deepak: the Gap Account; what he is not claiming; the reasons for "Ship" and what would change it; the decision he keeps; why his part stays his; the recording's date, voice and timestamps; the Frictional entries; record 1 | 56, 63 to 65, 72, 80 to 83, 74 | Deepak; not provided |
+| A permission gap stated, not fixed in code (review F10) | 21 | a code change, not planned |
