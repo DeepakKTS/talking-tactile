@@ -197,6 +197,13 @@ Dec 18, 2026, Deepak's decision (tracker, "Dependabot upgrades"):
   only. No other package moved. Checked after the upgrade: make check, make eval in a fresh copy
   (both replays reproduced), the four e2e scripts, make heldout, make controlled-failure and the
   phone dev server starting. Raw outputs in `packet/evidence/raw/2026-12-18-otel-1.45.2-*.txt`.
+- #6: `vite` upgraded to 8.3.7 (published Nov 9, 2026), in `apps/web/package-lock.json` only;
+  `apps/web/package.json` stays at `^8.3.5`. Not a vite-only change: 8.3.7 requires rolldown
+  ~1.2.18 and postcss ^8.5.32, so rolldown and its platform packages moved from 1.2.15 to 1.2.19,
+  postcss from 8.5.31 to 8.5.35, `@oxc-project/types` from 0.155.0 to 0.156.0 and `source-map-js`
+  from 1.2.2 to 1.3.0, and 7 packages were added (wasm runtime support and `tslib`). Deepak
+  allowed these moves (tracker, "vite upgrade with its required packages"). The same checks ran
+  after it; raw outputs in `packet/evidence/raw/2026-12-18-vite-8.3.7-*.txt`.
 - #5, #3 (`cross-spawn`) and #4, #1 (`minimatch`): not upgraded. Both are lint only, pulled in by
   ESLint, and the two `cross-spawn` alerts apply on Windows only. Fixing them needs an ESLint
   upgrade, too risky before Dec 20.
