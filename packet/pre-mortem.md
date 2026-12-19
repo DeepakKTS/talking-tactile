@@ -32,13 +32,23 @@ of the left ventricle with the recorded points of the live run of Oct 30, 2026 (
 
 ### Prediction (Deepak's words, committed alone before the trigger)
 
-What I predict will happen:
+Deepak, Dec 18, 2026, verbatim (tracker rev 575).
 
-(empty)
+**What will happen:**
 
-What I predict will catch it:
+I expect that changing a part after it has been checked will make that check stale. Publishing should be refused with a 409 `checks_stale` response that identifies the changed part. After the part is checked again, publishing should be allowed and the approval record should be updated.
 
-(empty)
+**What will catch it:**
+
+The stale-check validation should compare the current edit state with the state associated with the previous check. A mismatch should prevent publication until the affected part is addressed.
+
+**What would prove me wrong:**
+
+It would prove my prediction wrong if publishing succeeded while relying on the old check, or if the system failed to identify the changed part and allowed an outdated approval to stand.
+
+**One thing I'm not sure about:**
+
+I am not completely sure whether the 409 response will identify only the changed part or also include related parts. I expect it to identify only the part that actually changed. A response listing unrelated unchanged parts would contradict that prediction.
 
 ### Result
 
