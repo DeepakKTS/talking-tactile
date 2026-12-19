@@ -69,7 +69,7 @@ Each was run on Dec 18, 2026 in the first held-out run, before the runners were 
 | Held-out model questions | 15, one run each, Dec 18, 2026 | run-to-run variation; other figures; spoken (not typed) questions |
 | Held-out deterministic cases | 56, written by Claude Code from its reading of the code, except D1 to D5 | independent validation: 2 of 56 expectations were wrong (below) |
 | Gate B | 45 touches, one hand, one phone, Nov 4, 2026 | other hands, other phones, other lighting, blind users |
-| Voice | synthetic speech only (macOS `say`), three English sentences (`eval/qa/VOICE.md:5`, `fixtures/audio/`) | real voices, accents, noise, other languages |
+| Voice | synthetic speech only (macOS `say`), three English sentences in the transcribe eval (`eval/qa/VOICE.md:5`; `fixtures/audio/` holds four clips) | real voices, accents, noise, other languages |
 | Users | no blind student or teacher has used it (`README.md`, Limitations) | usefulness to the people it is for |
 
 ## Code change 1: the check is bound to what the teacher saw
@@ -86,9 +86,10 @@ Contract and tests: [`plan.md`](plan.md), "Contract 1". Decisions: `TRACKER.html
   Probe B: a part checked on a letter-size job stayed touchable on an A4 job of the same
   figure, though its outline moved. Probe C: the published `regions.json` held no record of
   what was approved. Probe A was inconclusive.
-- **The contract tests before the implementation.** Fixture or mock output. Of 15 tests, 1
-  failed on behavior as written, 9 only at the missing `seen` field and 5 only at the missing
-  module. [`plan.md`](plan.md), "Honest limit of these tests before the implementation".
+- **The contract tests before the implementation.** Fixture or mock output. Of 15 tests, 2
+  failed on behavior as written, 8 only at the missing `seen` field and 5 only at the missing
+  module (rerun on Dec 19, 2026, which corrected the first count of 1 and 9:
+  [`evidence/raw/2026-12-19-88b7173-e69b2de-contract1-rerun.txt`](evidence/raw/2026-12-19-88b7173-e69b2de-contract1-rerun.txt)). [`plan.md`](plan.md), "Honest limit of these tests before the implementation".
 
 ### After the change
 
@@ -143,6 +144,8 @@ Contract and tests: [`plan.md`](plan.md), "Contract 2". Decision: `TRACKER.html`
 2026, "INFO 7375: budget stop".
 
 ### Before the change
+
+Line numbers in this subsection are those of `d3fe926`, the code before the change.
 
 - **Found in Phase 2, Dec 17, 2026.** Code inspection. `CostMeter.check()`
   (`services/api/app/meta/cost.py:61`) is never called in `services/api/app/`; only the unit
@@ -293,11 +296,15 @@ below had LIVE unset, and `eval/live/ledger.jsonl` has the same sha256 before an
   permission grants), `PLAN.md:143` (camera and mic permission), `docs/PRIVACY.md:19`
   (Contributor terms).
 - **Contracts 1 and 2 kept as written.** Code inspection, Dec 17, 2026, section by section with
-  `difflib` (Deepak's request). Contract 1 against `88b7173`: 127 lines then, 203 now; 7 lines
+  `difflib` (Deepak's request). Contract 1 against `88b7173`: 127 lines then, 203 at `0cef1f3`; 7 lines
   differ, all rewritten in `e69b2de`, the option A amendment approved before the
   implementation (the "Tests (15)" heading and the "Known consequences" paragraph); no later
   commit removes a line. Contract 2 is not in `88b7173`; against `1bbfef0`, where it was first
-  committed: 281 lines then, 301 now, 0 removed, 20 added.
+  committed: 281 lines then, 301 at `0cef1f3`, 0 removed, 20 added. Later, on Dec 19, 2026,
+  `a7d0ad7` ("plan.md checked against the files") changed 2 lines of contract 1 and 16 of
+  contract 2 (22 in their place), dating facts and moving line citations, not changing what
+  either contract requires; and the Part D audit corrected contract 1's honest limit counts
+  from a rerun and added the clone counts to contract 2.
 - **Not checked.** No live call was made, so the table has not met the real API.
 
 ## Step 7: `make final-verify` from a fresh clone
