@@ -3,7 +3,7 @@ API := services/api
 WEB := apps/web
 UV := uv run --project $(API)
 
-.PHONY: dev api web install test test-api test-web lint typecheck eval check synthetic-sheet preflight demo-live demo-mock demo-sheets results final-verify heldout
+.PHONY: dev api web install test test-api test-web lint typecheck eval check synthetic-sheet preflight demo-live demo-mock demo-sheets results final-verify heldout controlled-failure
 
 install:
 	@command -v lou_translate > /dev/null || { echo "liblouis is missing: brew install liblouis"; exit 1; }
@@ -53,12 +53,18 @@ heldout:
 	cd $(API) && PYTHONPATH=. uv run python ../../eval/heldout/run_deterministic.py
 	cd $(WEB) && npx vitest run --config ../../eval/heldout/vitest.config.mjs
 
+# The controlled failure (packet/pre-mortem.md): a check goes stale after an outline edit.
+# Mock replays, no network, $$0. Not part of final-verify.
+controlled-failure:
+	cd $(API) && PYTHONPATH=. uv run python ../../eval/failure/stale_check.py
+
 # Everything the pre-commit hook runs for product code.
 check: test lint typecheck
 
-# INFO 7375: make check, make eval, the four e2e scripts (when Chrome is installed), the course
-# packet validator and the link checker, offline, with raw logs in packet/evidence/raw/ and one
-# summary table; non-zero on any failure (scripts/final_verify.py, spec in packet/artifact.md).
+# INFO 7375: make check, make eval, make heldout, the four e2e scripts (when Chrome is installed),
+# the course packet validator, the draft guard and the link checker, offline, with raw logs in
+# packet/evidence/raw/ and one summary table; non-zero on any failure (scripts/final_verify.py,
+# spec in packet/artifact.md).
 final-verify:
 	python3 scripts/final_verify.py
 
