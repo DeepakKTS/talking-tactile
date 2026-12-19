@@ -113,7 +113,7 @@ The student (Explore mode, on a phone, no screen needed):
 - **Touch only after the teacher confirms.** Automatic safety rules failed on a different
   figure each time: the aortic arch's members overlap, a shaded brain's lobes are one drawn
   region, clipping cut Japan's regions in half (`TRACKER.html`, decision of Oct 30). A part
-  is now touchable only once the teacher checks it (`services/api/app/pipeline/edits.py`);
+  is now touchable only once the teacher checks it (`services/api/app/pipeline/approvals.py:122-136`);
   overlap detection became a warning (`services/api/app/geometry/overlap.py`).
 - **Grounded answers under a strict schema.** Each figure gets its own JSON schema: the
   answer's source (figure, teacher description, off figure, unsure) and the parts it cites,

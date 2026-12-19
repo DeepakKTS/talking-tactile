@@ -23,7 +23,7 @@ approves a part (`Review.tsx:3`).
 | | |
 |---|---|
 | Who | The teacher or transcriber |
-| What they see | The figure as uploaded and each part's row with its label and warnings (`Review.tsx:150-197`); a part's description in its edit box (`Review.tsx:494`, `:503-508`); the tactile sheet preview (`Review.tsx:251-257`). The count of unchecked parts: "A student can touch a part only once you check it." (`Review.tsx:162`) |
+| What they see | The figure as uploaded and each part's row with its label and warnings (`Review.tsx:150-197`); a part's description in its edit box (`Review.tsx:503-508`); the tactile sheet preview (`Review.tsx:251-257`). The count of unchecked parts: "A student can touch a part only once you check it." (`Review.tsx:162`) |
 | Approve | "Mark {label} checked" on a part's row (`Review.tsx:479-480`), or "Mark all parts checked", which asks for a confirmation and lists the parts that carry a warning first (`Review.tsx:164-187`) |
 | Refuse | Delete the part, after a confirmation (`Review.tsx:523`). Or change it (rename, describe, merge, Fix outline), then check it as it is now |
 | Defer | Leave it unchecked. It stays on the sheet, not touchable, and Explore names it in the intro (`packet/plan.md`, "How the teacher resolves a stale check") |
@@ -85,7 +85,7 @@ The held-out cases H-PB-1 to H-PB-8 exercise the publish refusals
     `tactile.svg` (`services/api/app/render/svg.py:295`), which the review shows as an image
     (`apps/web/src/author/Review.tsx:253`), so the attribute is not visible text.
   - Spoken: Explore keeps the subject's silhouette, "where a finger on no part hears the
-    subject's name" (`apps/web/src/explore/regionIndex.ts:72`, set at `:113-118`).
+    subject's name" (`apps/web/src/explore/regionIndex.ts:73`, set at `:113-118`).
 - "Line labels (for example "mitral valve") are model-generated and shown read-only under "For your information". The teacher cannot edit or refuse a line individually. The only refusal is to not publish."
   - Shown read-only: `forYourInformation` turns each line into a note
     (`apps/web/src/author/Review.tsx:398-413`), listed under "For your information"
