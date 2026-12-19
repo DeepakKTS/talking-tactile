@@ -224,6 +224,12 @@ the brain's credit line) and the Vignette Bloom background (MIT).
   them.
 - `site/assets/hero.jpg` and the mosaic in `site/assets/field.js`: "Vignette Bloom", below.
 
+### eval/heldout/heart.heic
+
+`fixtures/heart.png` converted to HEIC with the macOS `sips` command on Dec 18, 2026, as the
+input of held-out case H-S0-2 (an iPhone photo format that S0 refuses). An adaptation of the
+heart: CC BY-SA 3.0, with the heart's credit line.
+
 ### Recorded model answers, fixtures/recorded/
 
 Each recording is one Meta model call about one figure above: an S1 listing or plan, SAM
@@ -233,7 +239,9 @@ outlines are adaptations of the figure. A recording carries that figure's licens
 (names with `heart`, the questions on it) CC BY-SA 3.0, the flower public domain, Japan
 (`japan_regions`) CC BY-SA 4.0, the Commons brain (`brain_lobes`, the questions on it) CC
 BY 3.0. The question recordings (`qa*_ask_*`) are on the heart or the Commons brain, as
-`fixtures/recorded/replays.json` and `eval/qa/questions.jsonl` say. The transcribe recordings
+`fixtures/recorded/replays.json` and `eval/qa/questions.jsonl` say. The 15 held-out question
+recordings (`heldout_ask_*`, Dec 18, 2026) are on the heart or the Commons brain too, as
+`eval/heldout/model-questions.md` says. The transcribe recordings
 hold the synthetic speech of `fixtures/audio/`, above.
 
 ## Own work, under the project's license
