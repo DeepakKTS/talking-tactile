@@ -120,7 +120,9 @@ What Claude contributed:
   packet commits of Dec 19 were made under his instruction to commit each finished piece,
   without his review of each. Also the claim checks of the packet documents
   against the files, made by Claude Code with fresh-context subagents on Dec 19, 2026. The
-  held-out questions, the decisions and every "Deepak's words" section are his.
+  held-out questions, the decisions and every "Deepak's words" section are his. The three
+  contracts and their tests were written by Claude Code from Deepak's decisions (his answer,
+  "Claude typed, I decided", tracker rev 648).
 
 Contribution estimate, in Deepak's words (item 14, Dec 18, 2026, tracker rev 574; one em dash
 replaced with a comma at his choice, rev 583):

@@ -60,6 +60,10 @@ day: the regions models in `f435df1` (12:34, `services/api/app/models/regions.py
 ## Contracts written before the implementation
 
 Each contract below was committed together with its tests, before any implementation code.
+Who wrote them: Claude Code wrote the contract text and the tests from Deepak's decisions, and
+Deepak approved each commit. Asked on Dec 19, 2026, he first answered "I wrote them" (tracker
+rev 647); shown that Claude Code's own write calls created the three test files, he chose
+"Claude typed, I decided" (rev 648).
 The tests are marked `xfail(strict=True)`; the implementation commit removes the mark, so a
 test that starts passing early, or never passes, fails the suite.
 
