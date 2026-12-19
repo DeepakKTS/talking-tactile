@@ -45,8 +45,8 @@ students or teachers (`README.md`, Limitations).
 
 ## Not for
 
-From Deepak's working prompt to Claude Code of Dec 17, 2026, not from the course's assignment
-text (review finding F22):
+From Deepak's working prompt to Claude Code of Dec 17, 2026 (recorded verbatim in the tracker on
+Dec 19, rev 665), not from the course's assignment text (review finding F22):
 
 - Replacing a certified braille transcriber.
 - Unsupervised student use of unchecked sheets.
