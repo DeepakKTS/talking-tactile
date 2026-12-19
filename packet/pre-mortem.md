@@ -49,6 +49,14 @@ It would prove my prediction wrong if publishing succeeded while relying on the 
 
 I am not completely sure whether the 409 response will identify only the changed part or also include related parts. I expect it to identify only the part that actually changed. A response listing unrelated unchanged parts would contradict that prediction.
 
+**Order and reach, found in review** (finding F11, which Deepak judged "Genuine", tracker rev
+632). The prediction was committed before the trigger ran, not before the check was built.
+Contract 1 had specified a 409 `checks_stale` naming the parts on Dec 17, 2026 (`88b7173`,
+14:31 ET), and it was implemented the same day (`d3fe926`, 15:48 ET), before this prediction
+(`83703b2`, Dec 18, 22:49 ET). The trigger checks one part only, `r14`
+(`eval/failure/stale_check.py:120` and `:163`), so it cannot show whether a 409 would also list
+related parts, the point Deepak was not sure about.
+
 ### Result
 
 Run by Claude Code on Dec 18, 2026, 22:53 to 22:54 ET (03:53 to 03:54 UTC on Dec 19), at commit `83703b2`, the commit that
