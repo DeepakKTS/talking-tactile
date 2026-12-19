@@ -202,6 +202,10 @@ MOCK_META=1 make dev        # API on :8000, web on http://localhost:5173
 3. Press "Mark all parts checked", confirm, then "Publish for students".
 4. Press "Open version 1 in Explore", then Enter or "Start exploring": Explore says the sheet's
    title and summary. Touch needs a camera over the printed sheet (the live setup below).
+5. Allow the camera when the browser asks. The box for a typed question ("Ask, or say where
+   is, more, repeat, stop, what is here") appears only once the camera starts; with no camera,
+   Explore says "The camera did not start. Allow the camera and press Start again."
+   (`apps/web/src/explore/ExplorePage.tsx:333-338`).
 
 On this path a typed question says "Questions are not working right now": mock answers exist
 only for the sheets as the question eval published them (the heart with the aortic arch merged
