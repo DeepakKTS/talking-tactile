@@ -23,7 +23,9 @@ web app, liblouis for braille. Versions under [Toolchain](#toolchain).
 
 A blind student rests a finger on a raised drawing of a heart. The phone in a stand above the
 sheet plays a short tone, then says "left ventricle". The student holds the screen, asks "what
-does it do?", and hears an answer taken from this figure and its teacher's notes only.
+does it do?", and hears an answer the model is told to take from this figure and its teacher's notes only; code
+checks which parts it cites, not its words (`eval/qa/RESULTS.md` flags 3 heart and 5 brain
+answers for words outside the figure).
 
 **Watch the hackathon demo (3 minutes):** https://www.youtube.com/watch?v=t0WsLi3jYXY
 
@@ -124,7 +126,7 @@ The student (Explore mode, on a phone, no screen needed):
   starts only once the GPU model is ready and has a frame (`apps/web/src/explore/warmup.ts`).
   The Gate B page runs a port held to it by `spikes/tracking/test/parity.test.mjs`.
 
-Directions, neighbors and distances come from code, never from the model. Spark repeats them
+Directions, neighbors and distances are computed in code and given to the model. Spark repeats them
 in its answers, and no code checks its words against them. Picture questions
 (shape, biggest, top) are the one exception: Spark answers them from the figure's image.
 
