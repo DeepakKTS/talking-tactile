@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 697,
- "updated_at": "2026-12-20T08:17:52.192Z",
+ "rev": 699,
+ "updated_at": "2026-12-20T09:03:23.914Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -3258,6 +3258,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
     "owner"
    ],
    "changed_at": "2026-12-20T08:17:52.192Z"
+  },
+  {
+   "id": "d10-8",
+   "day": 10,
+   "title": "INFO 7375 Phase 11: publish",
+   "detail": "Merge to main, tag info7375-final, course folder and PR, zip, Canvas text (Part E).",
+   "timebox": "",
+   "fallback": "",
+   "status": "done",
+   "note": "Dec 20, 2026: tag info7375-final at 91fe816 (moved from bde5fc1 and 730e552, revs 688 and 689); GitHub CI passed on main there; make final-verify passed on the clean tree at 1ef3a6d. Course PR https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/pull/88, branch contrib/2026fa-deepak-s-final-project at 00e998d6 (1,122 files, git archive of the tag without docs/review/ui/ plus one README line; install, final-verify and controlled-failure passed inside it). Zip ~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip: 38,087,153 bytes, SHA-256 e5b80b1fe92e653111439e4b868d9ae359277b04c65f2aea26acab0ab6af79eb, the folder at 00e998d6 file by file plus the MP4 (22,644,291 bytes). Open owner actions: d10-4 key rotation, d10-5 lint-only Dependabot alerts. Deepak uploads the zip and pastes the Canvas text.",
+   "done_at": "2026-12-20T09:03:23.914Z",
+   "tags": [
+    "info7375"
+   ],
+   "changed_at": "2026-12-20T09:03:23.914Z"
   }
  ],
  "gates": [
@@ -5733,6 +5748,16 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-20T09:03:23.914Z",
+   "kind": "claude",
+   "text": "Task d10-8 \"INFO 7375 Phase 11: publish\" is now done. Note: Dec 20, 2026: tag info7375-final at 91fe816 (moved from bde5fc1 and 730e552, revs 688 and 689); GitHub CI passed on main there; make final-verify passed on the clean tree at 1ef3a6d. Course PR https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/pull/88, branch contrib/2026fa-deepak-s-final-project at 00e998d6 (1,122 files, git archive of the tag without docs/review/ui/ plus one README line; install, final-verify and controlled-failure passed inside it). Zip ~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip: 38,087,153 bytes, SHA-256 e5b80b1fe92e653111439e4b868d9ae359277b04c65f2aea26acab0ab6af79eb, the folder at 00e998d6 file by file plus the MP4 (22,644,291 bytes). Open owner actions: d10-4 key rotation, d10-5 lint-only Dependabot alerts. Deepak uploads the zip and pastes the Canvas text."
+  },
+  {
+   "ts": "2026-12-20T09:03:23.851Z",
+   "kind": "claude",
+   "text": "Task d10-8 \"INFO 7375 Phase 11: publish\" added to day 10."
+  },
   {
    "ts": "2026-12-20T08:17:52.192Z",
    "kind": "claude",
@@ -8222,16 +8247,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T19:19:31.295Z",
    "kind": "claude",
    "text": "Task d5-19 \"Question eval set (heart, Commons brain) and its scorer\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T19:12:04.500Z",
-   "kind": "claude",
-   "text": "Task d5-18 \"Explore: hold anywhere to ask out loud; 16 kHz WAV encoded in the browser; earcons and a thinking tone\" is now done. Note: apps/web/src/explore/voice.ts: HoldToTalk state machine (idle, pressed, listening after HOLD_MS 300, busy; under MIN_MS 400 too short; MAX_MS 15 s sends), WebAudioMic (getUserMedia into an AudioWorklet, opened on the first hold and kept, no MediaRecorder), resample to 16 kHz (box filter down, linear up), encodeWav (RIFF, mono 16-bit PCM). Rising earcon on listening, falling on release, a soft 392 Hz blip every 1.1 s until the answer is said. Hold anywhere except a text field or a select; the click after a hold is swallowed; no long-press menu. Typed Ask form kept. Mic denied: spoken 'The microphone is not allowed...' and not asked again; offline: 'Questions need the network. Labels still work.'; server errors are spoken as sent. Headless check (Chrome, fake microphone playing a say clip, mouse held 2.5 s): events stop, listen_start, listen_end, thinking_on, POST /api/ask, answer said, thinking_off, speech_start; WAV RIFF mono 16 kHz 16-bit, 2.14 s, peak 32715; encode 4.2 ms. VoiceOver's double tap and hold could not be checked headless: for the iPhone test."
-  },
-  {
-   "ts": "2026-10-30T19:11:52.608Z",
-   "kind": "claude",
-   "text": "Task d5-18 \"Explore: hold anywhere to ask out loud; 16 kHz WAV encoded in the browser; earcons and a thinking tone\" added to day 5."
   }
  ],
  "notes": "",
