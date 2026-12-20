@@ -1,8 +1,12 @@
 # STRANGER-RUN
 
-No stranger run happened. In Deepak's words (tracker rev 540): "self-test, not a stranger run;
-I built the project". No one else was available (rev 538: "No one available.
-No participant has been identified, and no consent to be named has been obtained.").
+No stranger run happened. No one else was available (tracker rev 538, Deepak: "No one
+available. No participant has been identified, and no consent to be named has been
+obtained."). In its place Deepak planned a self-test on Dec 17, 2026 (rev 540: "Self-test:
+I'll run it by hand on Dec 19, following only the README. You also run a shell version from a
+fresh clone as a second record. STRANGER-RUN.md names me as the runner and says "self-test,
+not a stranger run; I built the project"."). He did not run it (record 1 below, rev 654), so
+this file does not name him as a runner. Record 2 is the shell version, run by Claude Code.
 
 A self-test by the author can show that the README's commands work on a fresh clone. It cannot
 show that a newcomer can follow the README.
