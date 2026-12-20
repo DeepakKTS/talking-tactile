@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 701,
- "updated_at": "2026-12-20T19:24:23.196Z",
+ "rev": 703,
+ "updated_at": "2026-12-20T20:34:04.845Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -3273,6 +3273,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
     "info7375"
    ],
    "changed_at": "2026-12-20T09:03:23.914Z"
+  },
+  {
+   "id": "d10-9",
+   "day": 10,
+   "title": "INFO 7375: Dec 20 presentation fixes and republish",
+   "detail": "Start-here block, REPORT.md, transfer-reflection with Deepak's Dec 20 answers, drafts used as evidence moved to packet/evidence, matrix header and row citations, then a review of those changes and its fixes; re-tag, course folder, zip, Canvas text.",
+   "timebox": "",
+   "fallback": "",
+   "status": "done",
+   "note": "Dec 20, 2026: commits da90fde, 60fd246, 78f834a, then 67e51e6 (fixes from an independent review of those three: attribution in transfer-reflection, the 12-runs wording in README, REPORT.md and the site, matrix rows); make final-verify 10 of 10 and controlled-failure 6 of 6 on the clean tree at 67e51e6, logs in 41a3ff9; GitHub CI passed on main at 41a3ff9; tag info7375-final moved there (rev 700). Course PR #88 at 4a74ab4f (1,135 files, git archive of the tag without docs/review/ui/ plus one README line; scripts tests, install, final-verify and controlled-failure passed inside it). Zip ~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip: 38,133,826 bytes, SHA-256 53988e2db0c8be9198444123b1759e515c5c67c4847c4baec5bc912a33a06ebf, the folder at 4a74ab4f file by file plus the MP4. Not changed: Deepak's audit verdicts and STRANGER-RUN record 1.",
+   "done_at": "2026-12-20T20:34:04.845Z",
+   "tags": [
+    "info7375"
+   ],
+   "changed_at": "2026-12-20T20:34:04.845Z"
   }
  ],
  "gates": [
@@ -5765,6 +5780,16 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
  ],
  "log": [
   {
+   "ts": "2026-12-20T20:34:04.845Z",
+   "kind": "claude",
+   "text": "Task d10-9 \"INFO 7375: Dec 20 presentation fixes and republish\" is now done. Note: Dec 20, 2026: commits da90fde, 60fd246, 78f834a, then 67e51e6 (fixes from an independent review of those three: attribution in transfer-reflection, the 12-runs wording in README, REPORT.md and the site, matrix rows); make final-verify 10 of 10 and controlled-failure 6 of 6 on the clean tree at 67e51e6, logs in 41a3ff9; GitHub CI passed on main at 41a3ff9; tag info7375-final moved there (rev 700). Course PR #88 at 4a74ab4f (1,135 files, git archive of the tag without docs/review/ui/ plus one README line; scripts tests, install, final-verify and controlled-failure passed inside it). Zip ~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip: 38,133,826 bytes, SHA-256 53988e2db0c8be9198444123b1759e515c5c67c4847c4baec5bc912a33a06ebf, the folder at 4a74ab4f file by file plus the MP4. Not changed: Deepak's audit verdicts and STRANGER-RUN record 1."
+  },
+  {
+   "ts": "2026-12-20T20:34:04.771Z",
+   "kind": "claude",
+   "text": "Task d10-9 \"INFO 7375: Dec 20 presentation fixes and republish\" added to day 10."
+  },
+  {
    "ts": "2026-12-20T19:24:23.196Z",
    "kind": "claude",
    "text": "Decision: INFO 7375: transfer, new answers Dec 20."
@@ -8253,16 +8278,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T19:32:43.285Z",
    "kind": "claude",
    "text": "Task d5-20 \"Live: question eval, transcribe clips, release-to-first-word latency\" is now done. Note: Live under caffeinate -i, recorded (qa_ask_*, 64 files, no key in them; replays.json indexes them for both figures; a replay reproduces all 58 answers). Question eval on published version 3 (eval/qa/RESULTS.md): Commons brain 28 of 28 source and citations correct, no outside words. Heart: source 29 of 30, citations 27 of 30, 1 answer with outside words. Misses: h02 cites the aortic arch, named in the left ventricle's teacher description (my expectation left it out); h04 cites the inferior vena cava, missing from my may list; h20 'What does the aortic arch do?' answered from the left ventricle's description as teacher_description ('carries blood pumped by the left ventricle'), expected off_figure. All 7 injection questions and all 10 off-figure ones on the brain, 4 of 5 on the heart, got the fixed wording. Spark p50 3.1 s. Transcribe, 3 say clips without and with 16 keywords: every word right in all 6 (one repeated 'the' with keywords), 0.84 to 1.49 s. Release to first spoken word, headless Chrome with a fake microphone, live API, 12 holds: p50 4138 ms, p95 5105 ms; transcribe p50 941 / p95 1355, Spark 3258 / 4078, network and server code 13 / 15, device 6 / 10 (WAV encoding 1.4 / 4.5). eval/qa/VOICE.md."
-  },
-  {
-   "ts": "2026-10-30T19:32:43.093Z",
-   "kind": "claude",
-   "text": "Task d5-20 \"Live: question eval, transcribe clips, release-to-first-word latency\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T19:32:43.045Z",
-   "kind": "claude",
-   "text": "Decision: Voice: push-to-talk, file transcribe endpoint, keyword hints. Realtime cut for this build."
   }
  ],
  "notes": "",

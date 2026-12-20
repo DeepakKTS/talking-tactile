@@ -2,7 +2,7 @@ Generated from TRACKER.html by scripts/tracker.py todo. Do not edit by hand.
 
 # TODO.md
 
-Tracker rev 699, updated 2026-12-20T09:03:23.914Z. Change tasks with scripts/tracker.py, then run scripts/tracker.py todo.
+Tracker rev 703, updated 2026-12-20T20:34:04.845Z. Change tasks with scripts/tracker.py, then run scripts/tracker.py todo.
 If a task runs 50 percent over its time box, take its fallback. If it has none, propose one first.
 
 ## Day 0: Oct 23 to 25
@@ -491,6 +491,9 @@ If a task runs 50 percent over its time box, take its fallback. If it has none, 
 - [x] d10-8 INFO 7375 Phase 11: publish
   - Merge to main, tag info7375-final, course folder and PR, zip, Canvas text (Part E).
   - Note: Dec 20, 2026: tag info7375-final at 91fe816 (moved from bde5fc1 and 730e552, revs 688 and 689); GitHub CI passed on main there; make final-verify passed on the clean tree at 1ef3a6d. Course PR https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/pull/88, branch contrib/2026fa-deepak-s-final-project at 00e998d6 (1,122 files, git archive of the tag without docs/review/ui/ plus one README line; install, final-verify and controlled-failure passed inside it). Zip ~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip: 38,087,153 bytes, SHA-256 e5b80b1fe92e653111439e4b868d9ae359277b04c65f2aea26acab0ab6af79eb, the folder at 00e998d6 file by file plus the MP4 (22,644,291 bytes). Open owner actions: d10-4 key rotation, d10-5 lint-only Dependabot alerts. Deepak uploads the zip and pastes the Canvas text.
+- [x] d10-9 INFO 7375: Dec 20 presentation fixes and republish
+  - Start-here block, REPORT.md, transfer-reflection with Deepak's Dec 20 answers, drafts used as evidence moved to packet/evidence, matrix header and row citations, then a review of those changes and its fixes; re-tag, course folder, zip, Canvas text.
+  - Note: Dec 20, 2026: commits da90fde, 60fd246, 78f834a, then 67e51e6 (fixes from an independent review of those three: attribution in transfer-reflection, the 12-runs wording in README, REPORT.md and the site, matrix rows); make final-verify 10 of 10 and controlled-failure 6 of 6 on the clean tree at 67e51e6, logs in 41a3ff9; GitHub CI passed on main at 41a3ff9; tag info7375-final moved there (rev 700). Course PR #88 at 4a74ab4f (1,135 files, git archive of the tag without docs/review/ui/ plus one README line; scripts tests, install, final-verify and controlled-failure passed inside it). Zip ~/Desktop/Sudharsanan_Deepak_INFO7375_FinalProject.zip: 38,133,826 bytes, SHA-256 53988e2db0c8be9198444123b1759e515c5c67c4847c4baec5bc912a33a06ebf, the folder at 4a74ab4f file by file plus the MP4. Not changed: Deepak's audit verdicts and STRANGER-RUN record 1.
 
 ## Open issues
 
