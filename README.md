@@ -332,7 +332,7 @@ The ten documents, in [packet/](packet/): [brief](packet/brief.md),
 The rubric mapped to files: [packet/REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md).
 
 Also: [SOURCES.md](SOURCES.md), [STRANGER-RUN.md](STRANGER-RUN.md) and
-[FRICTIONAL.md](FRICTIONAL.md) (no entries: Deepak answered "Skip").
+[FRICTIONAL.md](FRICTIONAL.md) (five entries, Deepak's accounts with the dated records).
 
 ## The recording
 
