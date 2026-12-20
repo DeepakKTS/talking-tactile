@@ -2,6 +2,31 @@
 
 [![tests](https://github.com/DeepakKTS/talking-tactile/actions/workflows/tests.yml/badge.svg)](https://github.com/DeepakKTS/talking-tactile/actions/workflows/tests.yml)
 
+A printed STEM figure becomes a raised sheet that talks. A phone above the sheet names the part
+under a blind student's finger and answers spoken questions from that figure.
+
+- **Demo video (2:52):** https://www.youtube.com/watch?v=t0WsLi3jYXY
+- **Project website:** https://deepakkts.github.io/talking-tactile/
+- **Project report, one page:** [REPORT.md](REPORT.md)
+
+## Start here
+
+| To see | Open |
+|---|---|
+| Run it: macOS, no API key, no phone, no cost | the four commands below; details in [The one command](#the-one-command) |
+| Where the loop, tools, state, stops and human gate live | [the table below](#where-the-five-agentic-elements-live) |
+| The ten packet documents | [packet/](packet/), listed in [The packet](#the-packet-and-the-other-documents) |
+| The rubric, row by row, with the file for each | [packet/REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md) |
+| The decision: **Narrow**, with reasons | [packet/transfer-reflection.md](packet/transfer-reflection.md#ship-narrow-defer-or-stop) |
+| What did not happen | no stranger run, no test with blind students or teachers, touch accuracy missed its 4 mm goal, the video's narration is a synthetic voice: [What ran and what did not](#what-ran-in-this-project-and-what-did-not) |
+
+```
+git clone https://github.com/DeepakKTS/talking-tactile.git
+cd talking-tactile
+make install          # once: liblouis check, uv sync, npm ci
+make final-verify     # offline, no key, no phone, $0
+```
+
 ## INFO 7375 Final Project, Fall 2026
 
 - **Assignment:** INFO 7375 Final Project, Fall 2026: "An Agentic System You Choose".
@@ -27,10 +52,8 @@ does it do?", and hears an answer the model is told to take from this figure and
 checks which parts it cites, not its words (`eval/qa/RESULTS.md` flags 3 heart and 5 brain
 answers for words outside the figure).
 
-**Watch the hackathon demo (3 minutes):** https://www.youtube.com/watch?v=t0WsLi3jYXY
-
-**Project site:** https://deepakkts.github.io/talking-tactile/ (how it works, the two sheets
-with their print PDFs, and a pointer demo that speaks part names in the browser).
+The [project website](https://deepakkts.github.io/talking-tactile/) shows how it works, the two
+sheets with their print PDFs, and a pointer demo that speaks part names in the browser.
 
 Built solo for the Meta Global AI Developer Hackathon (Indie track) on `muse-spark-1.3`,
 `sam-3.1` and `muse-voice-transcribe-1.0`, through the Meta Model API. The first code (the
@@ -39,8 +62,7 @@ build window; the Official Rules allow pre-event work (`TRACKER.html`, decision 
 
 ## The change from the October pitch
 
-The October pitch was CueGate. Deepak's reason for the change, verbatim (tracker rev 545,
-Dec 17, 2026; its first line is the heading below, rev 565):
+The October pitch was CueGate. Deepak's reason for the change, in his words (Dec 17, 2026):
 
 ### Why I moved on from CueGate
 
@@ -345,17 +367,15 @@ The recording is not in this repository; it is in the Canvas zip.
 | File | `Talking_Tactile_draft_720p.MP4` |
 | SHA-256 | `f0d4ed311150856f4e6ba9ecdb846b4a681b1792306c8b6abcdbaa3ca2528ce2` |
 | Length | 2:51.7 (`ffprobe`: 171.7 s), 1280 x 720, H.264 video and AAC audio, 22,644,291 bytes |
-| Created | The file's dates on this Mac: Nov 4, 2026, 4:28 pm ET (`mdls`). The file holds no capture date: no `creation_time` tag, written by FFmpeg (`Lavf63.1.101`, libx264). Date filmed, in Deepak's words: "Not verified from the available information." (Dec 19, 2026, rev 669) |
-| Link | https://www.youtube.com/watch?v=t0WsLi3jYXY, given by Deepak on Dec 19, 2026: "this the youtube link for the demo" (he had first answered "No link yet") |
-| Who is in it | Deepak only (Deepak, Dec 19, 2026: "No, only me") |
-| Narration | A synthetic voice, by the recording's own credits (2:45 to 2:51): "Narration: synthetic voice (Kokoro-82M, af_heart)." So not Deepak's voice. His answer: "My own voice throughout: Not verified. Inspect the recording before recording this as yes." (rev 670) |
-| Where it shows the loop, the tools and the human gate | Deepak: "Loop at: Not verified. Tools at: Not verified. Human gate at: Not verified." (rev 671). What the frames show: below |
+| Link | **https://www.youtube.com/watch?v=t0WsLi3jYXY** |
+| Created | The file's dates on Deepak's Mac: Nov 4, 2026, 4:28 pm ET (`mdls`). The file holds no capture date: no `creation_time` tag, written by FFmpeg (`Lavf63.1.101`, libx264). Deepak did not verify the date it was filmed |
+| Who is in it | Deepak only (his answer, Dec 19, 2026) |
+| Narration | A synthetic voice, by the recording's own credits (2:45 to 2:51): "Narration: synthetic voice (Kokoro-82M, af_heart)." Not Deepak's voice |
+| Where it shows the loop, the tools and the human gate | Below, read from the frames by Claude Code. Deepak did not verify these times |
 
-Where the loop, the tools and the human gate appear: found by Claude Code from video frames, not
-confirmed by Deepak. Claude Code took one frame every 5 seconds with `ffmpeg` (0:00 to 2:50,
-35 frames) on Dec 19, 2026 and read them; a time below means the element is visible in that
-frame. On-screen labels and captions are quoted as they appear. Deepak's answer for each is
-"Not verified." (rev 671).
+Where the loop, the tools and the human gate appear: Claude Code took one frame every 5 seconds
+with `ffmpeg` (0:00 to 2:50, 35 frames) on Dec 19, 2026 and read them; a time below means the
+element is visible in that frame. On-screen labels and captions are quoted as they appear.
 
 - The loop. Author side: 0:30 and 0:35 the upload page ("Author mode · the teacher's Mac");
   0:40 the stages running, labeled "Sped up 4.6×" ("Finding the parts" in progress); 0:45 every
@@ -397,7 +417,33 @@ their own licenses (`ATTRIBUTION.md`):
 MediaPipe Hand Landmarker (Apache 2.0), liblouis, and `meta-sam-parser` (Meta's SAM License,
 installed from PyPI, not distributed here).
 
-## Documents
+## Repository files
 
-`PLAN.md` design, `RULES.md` hard rules, `docs/EDGE_CASES.md` edge cases,
-`docs/DEMO.md` filming runbook, `docs/review/` reviews by fresh-context AI agents (not people) and their triage, `CONTRIBUTING.md`.
+- `REPORT.md`: the one-page project report.
+- `PLAN.md` design, `RULES.md` hard rules, `docs/EDGE_CASES.md` edge cases, `docs/DEMO.md`
+  filming runbook, `CONTRIBUTING.md`.
+- `docs/review/`: reviews by fresh-context AI agents (not people) and their triage.
+- `CLAUDE.md` and `SKILLS.md`: the instructions Claude Code worked under, kept as part of the
+  record of how the project was built ([SOURCES.md](SOURCES.md)).
+- `TRACKER.html`: the project record since the hackathon: tasks, decisions, metrics, issues and
+  a log. Open it in a browser. It changes only through `scripts/tracker.py`. Deepak's answers
+  quoted in the packet are recorded there word for word.
+- `TODO.md`: the tracker's task list, generated by `python3 scripts/tracker.py todo`. It starts
+  with the hackathon days (Oct 23 to Nov 4, 2026); cut tasks are struck through, with the reason.
+
+**"Tracker rev N" in the packet.** The tracker counts its edits: every recorded task, decision
+or log entry adds one to its "rev". A citation such as "(rev 678)" gives the count at the
+moment an answer was recorded, so it orders the answers in time. The tracker does not store the
+number on each entry: to find an answer, search `TRACKER.html` for its words or for the
+decision title the packet names.
+
+**Work phases and steps in the packet.** The final-project work (Dec 17 to 20, 2026) was done in
+numbered phases, and the documents name some of them: Phase 0, the read-only survey that
+started [packet/REQUIREMENTS-MATRIX.md](packet/REQUIREMENTS-MATRIX.md); Phase 1, Deepak's first
+round of decisions (the packet layout and the allowlist among them); Phase 2, the code inspection that mapped the five elements to
+code (the matrix, section L); Phase 7, the fresh-context review that ran after Deepak's
+predictions ([audit-note.md](packet/audit-note.md)); Phase 10, the final checks on a clean
+tree; Phase 11, publishing: main, the tag `info7375-final`, the course folder, the zip and the
+Canvas text. On Dec 17 the code work was split into steps; step 5 is the budget stop
+([plan.md](packet/plan.md), contract 2) and step 7 is `make final-verify` and the fresh-clone
+fix.
