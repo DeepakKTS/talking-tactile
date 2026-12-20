@@ -62,7 +62,7 @@ pages carry: the heart, the brain and the Vignette Bloom background (MIT) (`ATTR
 | Source | Label | Consent | Retention |
 |---|---|---|---|
 | Gate B touch data, `eval/gate-b/touch-test-2026-11-04T19-54-20-482Z.json` (45 touches, Nov 4, 2026) | personal: Deepak's own hand (not recorded in `eval/gate-b/`; Deepak, Dec 19, 2026, rev 603, to "Were all 45 Gate B touches your own hand?": "Yes"), human observation | Deepak's own data, given by him. On Dec 18 (rev 579) he had written: "I should not make either claim without checking the recording and test records." | kept in git. Videos are git-ignored (`.gitignore:21`, `:33`) |
-| The demo recording, `Talking_Tactile_draft_720p.MP4` | personal: Deepak only (Deepak, Dec 19, 2026, rev 604, to "Is anyone other than you in the demo recording?": "No, only me"). Whether the narration is his own voice throughout: not provided by Deepak (rev 608) | Deepak's own data, given by him | not in git (MP4 git-ignored, `.gitignore:33`) |
+| The demo recording, `Talking_Tactile_draft_720p.MP4` | personal: Deepak only (Deepak, Dec 19, 2026, rev 604, to "Is anyone other than you in the demo recording?": "No, only me"). The narration is a synthetic voice, by the recording's credits: "Narration: synthetic voice (Kokoro-82M, af_heart)." (Deepak's answer on his voice: "Not verified.", rev 670) | Deepak's own data, given by him | not in git (MP4 git-ignored, `.gitignore:33`) |
 | Personas in [brief.md](brief.md) | synthetic | fictional, and said to be fictional | kept in git |
 
 No student or teacher data is in the repository. No blind student or teacher has tested the

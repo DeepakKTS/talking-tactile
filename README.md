@@ -343,11 +343,37 @@ The recording is not in this repository; it is in the Canvas zip.
 | File | `Talking_Tactile_draft_720p.MP4` |
 | SHA-256 | `f0d4ed311150856f4e6ba9ecdb846b4a681b1792306c8b6abcdbaa3ca2528ce2` |
 | Length | 2:51.7 (`ffprobe`: 171.7 s), 1280 x 720, H.264 video and AAC audio, 22,644,291 bytes |
-| Created | Nov 4, 2026, 4:28 pm ET, by the file's metadata (`mdls`). Date filmed: not provided by Deepak |
+| Created | The file's dates on this Mac: Nov 4, 2026, 4:28 pm ET (`mdls`). The file holds no capture date: no `creation_time` tag, written by FFmpeg (`Lavf63.1.101`, libx264). Date filmed, in Deepak's words: "Not verified from the available information." (Dec 19, 2026, rev 669) |
 | Link | https://www.youtube.com/watch?v=t0WsLi3jYXY, given by Deepak on Dec 19, 2026: "this the youtube link for the demo" (he had first answered "No link yet") |
 | Who is in it | Deepak only (Deepak, Dec 19, 2026: "No, only me") |
-| Narration in Deepak's own voice throughout | not provided by Deepak |
-| Where it shows the loop, the tools and the human gate | not provided by Deepak |
+| Narration | A synthetic voice, by the recording's own credits (2:45 to 2:51): "Narration: synthetic voice (Kokoro-82M, af_heart)." So not Deepak's voice. His answer: "My own voice throughout: Not verified. Inspect the recording before recording this as yes." (rev 670) |
+| Where it shows the loop, the tools and the human gate | Deepak: "Loop at: Not verified. Tools at: Not verified. Human gate at: Not verified." (rev 671). What the frames show: below |
+
+What the frames show (Claude Code, Dec 19, 2026: a frame every 3 s, and every 1 s from 0:30 to
+1:17 and from 1:40 to 2:27; times to about a second; on-screen labels quoted as they appear).
+Deepak has not checked these times: his answer for each is "Not verified." (rev 671).
+
+- 0:36 to 0:43, labeled "Sped up 4.6×": the Author page runs its stages, with the captions
+  "Muse Spark reads it and plans each part for touch." and "SAM 3.1 outlines every part." (the
+  loop, and two of the three models).
+- 0:44 to 0:49, labeled "Screenshot: the full chain, on a test figure": every stage done, with
+  "Then code, not a model, decides the geometry: gaps between parts, textures, and braille."
+- 0:51 to 1:00, labeled "Review of this figure, from an earlier run · slowed to 0.67×":
+  "Nothing is touchable until the teacher checks it." and the "Needs you" list (the human
+  gate).
+- 1:01 to 1:03, labeled "Screenshot: after publishing, on a test figure": "Publishing refuses a
+  sheet that breaks a tactile rule."
+- 1:53 to 2:13, labeled "Logged live answers · eval/qa/scores.json (h15, h19) · not filmed": two
+  logged answers shown as text, with the captions "Muse Voice Transcribe hears the question,
+  with the figure's part names as hints." and "Muse Spark answers only from this figure and what
+  the teacher wrote, or sends the student to their teacher." (the third model).
+- 2:14 to 2:33: a diagram of the whole system.
+- 2:45 to 2:51, the credits, which end: "Narration: synthetic voice (Kokoro-82M, af_heart).
+  Music: ambient bed made for this video."
+
+Not shown: the gate as it works since Dec 17, 2026 (code change 1), because the file was
+written on Nov 4, 2026; a question asked and answered on camera (the answers are a text card
+marked "not filmed"); a pipeline run at real speed.
 
 ## Credits and licenses
 

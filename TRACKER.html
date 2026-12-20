@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 668,
- "updated_at": "2026-12-20T00:19:06.063Z",
+ "rev": 684,
+ "updated_at": "2026-12-20T00:54:20.850Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -5392,6 +5392,134 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Decision: redact the LAN address and the home folder path from the current files going forward. Use the tracker's edit commands to replace those values in revs 599 to 601 and 605 with \u003cLAN address> and ~, adding a dated note that they were redacted and that older commits keep the originals. Don't rewrite history. Include it in the final fix commits, then rerun the host-name scan on the final commit.",
    "why": "Deepak, Dec 19, 2026, verbatim, answer to the Part D finding that TRACKER.html at HEAD held this Mac's LAN address (rev 600) and the home folder path (rev 605).",
    "changed_at": "2026-12-20T00:19:05.965Z"
+  },
+  {
+   "id": "dec-mxv4vcvj7l0x",
+   "date": "2026-12-19",
+   "title": "INFO 7375: recording date filmed, given later",
+   "decision": "Date filmed: Not verified from the available information. Check the original recording metadata.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section RECORDING. Replaces the earlier \"Skip\" (rev 607).",
+   "changed_at": "2026-12-20T00:54:20.146Z"
+  },
+  {
+   "id": "dec-mxv4vcwtlqtl",
+   "date": "2026-12-19",
+   "title": "INFO 7375: recording voice, given later",
+   "decision": "My own voice throughout: Not verified. Inspect the recording before recording this as yes.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section RECORDING. Replaces the earlier \"Skip\" (rev 608).",
+   "changed_at": "2026-12-20T00:54:20.192Z"
+  },
+  {
+   "id": "dec-mxv4vcy3r2sg",
+   "date": "2026-12-19",
+   "title": "INFO 7375: recording loop, tools and gate, given later",
+   "decision": "Loop at: Not verified.\nTools at: Not verified.\nHuman gate at: Not verified.\n\nDo not invent timestamps. If a required element is absent, record it as not shown.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section RECORDING. Replaces the earlier \"Skip\" (rev 609).",
+   "changed_at": "2026-12-20T00:54:20.237Z"
+  },
+  {
+   "id": "dec-mxv4vczcg3o9",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Phase 7 prediction 1, added after the review",
+   "decision": "Added after the review, not a true prediction.\n\nI expected a reviewer to question whether the answer-path validation actually prevents answers from citing part IDs that do not belong to the figure. The relevant implementation is `services/api/app/ask.py`, particularly the allowed cited-ID construction and filtering. The reason for this concern is that the allowed citations come from regions, not lines, and unknown IDs are removed. The earlier 242 live answers that predated the ID enum were not saved, so their citation validity remains unknown.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section AUDIT, Prediction 1. The earlier answer before the review was \"Skip\" (rev 616).",
+   "changed_at": "2026-12-20T00:54:20.282Z"
+  },
+  {
+   "id": "dec-mxv4vd0pn2jt",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Gap Account, given later",
+   "decision": "Issue: We cannot establish whether the 242 earlier live answers cited parts outside their figures because those replies were not saved.\n\nWhat would settle it: The original saved answers or equivalent contemporaneous logs containing the response text and cited IDs. If those records do not exist, this historical uncertainty cannot be resolved.\n\nWho stays accountable: I do. I am responsible for accurately describing what the evidence establishes and what it does not.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section AUDIT, Gap Account. Replaces the earlier \"Skip\" (rev 649).",
+   "changed_at": "2026-12-20T00:54:20.331Z"
+  },
+  {
+   "id": "dec-mxv4vd23wfv2",
+   "date": "2026-12-19",
+   "title": "INFO 7375: sign-off, not claiming, given later",
+   "decision": "- I am not claiming that the system has been validated with blind students or teachers of students with visual impairments.\n- I am not claiming that Gate B touch accuracy meets the 4 mm target.\n- I am not claiming that the under-two-second question response target has been achieved.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section AUDIT, What I'm not claiming. Replaces the earlier \"Skip\" (rev 652).",
+   "changed_at": "2026-12-20T00:54:20.381Z"
+  },
+  {
+   "id": "dec-mxv4vd3ceflw",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Phase 9 decision, revised to Narrow",
+   "decision": "Decision: NARROW\n\nReasons:\n\nI want to preserve the working demonstration and the evidence-grounded question-answering design, but I do not consider the current evidence sufficient to claim that the system is ready for unrestricted classroom use. Gate B failed its touch-accuracy target, no blind-user validation has been established, and the observed question response time is approximately five seconds against a two-second target. I am therefore narrowing the claim to a prototype demonstration with explicit limitations, rather than presenting these capabilities as proven accessibility outcomes.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section DECISION. Replaces \"Ship\" (rev 655) and the \"Skip\" on reasons (rev 656).",
+   "changed_at": "2026-12-20T00:54:20.427Z"
+  },
+  {
+   "id": "dec-mxv4vd4va78n",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Phase 9 what would change it, given later",
+   "decision": "1. A repeatable touch-accuracy evaluation meeting the defined target across appropriate devices and users.\n2. Successful testing with blind and low-vision students or qualified accessibility educators, together with measured question-response performance against the documented budget.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section DECISION, What evidence would change it. Replaces the earlier \"Skip\" (rev 658).",
+   "changed_at": "2026-12-20T00:54:20.481Z"
+  },
+  {
+   "id": "dec-mxv4vd63ggho",
+   "date": "2026-12-19",
+   "title": "INFO 7375: transfer, decision kept, given later",
+   "decision": "Narrow.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section DECISION, The decision I keep. Replaces the earlier \"Skip\" (rev 661).",
+   "changed_at": "2026-12-20T00:54:20.526Z"
+  },
+  {
+   "id": "dec-mxv4vd7ezzv1",
+   "date": "2026-12-19",
+   "title": "INFO 7375: driver's seat, why my part stays mine",
+   "decision": "Claude Code helped implement the software and a separate Claude conversation reviewed implementation reports and helped draft instructions. I made the project-design decisions, evaluated the evidence, approved changes, conducted the physical testing and remain responsible for the final scope and claims. Using AI assistance does not transfer responsibility for those decisions.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section DECISION, Driver's seat, why my part stays mine. Adds the why to rev 662.",
+   "changed_at": "2026-12-20T00:54:20.572Z"
+  },
+  {
+   "id": "dec-mxv4vd8nxai9",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional episode, Bake-off cost correction",
+   "decision": "- **I tried or expected:** I expected the proposed call budget to be based on an accurate estimate of the observed costs.\n- **What I did:** I reviewed the cost calculation and compared it with the underlying figures.\n- **From Claude, I accepted / changed / rejected:** Claude Code initially gave an incorrect figure. After the figure was corrected, I changed my cap decision from 43,000 to 25,000.\n- **What I understand now, or still don't:** Cost decisions need to be checked against the actual measurements. An AI-generated estimate is not evidence until its inputs and calculation have been checked.\n- **Next step:** Keep the corrected calculation and the reason for the revised cap in the project evidence.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section FRICTIONAL (\"Use these five episode descriptions as draft accounts. Preserve them as my account, not as claims that Claude independently verified my experiences.\"). Episode: Bake-off cost correction.",
+   "changed_at": "2026-12-20T00:54:20.617Z"
+  },
+  {
+   "id": "dec-mxv4vd9yhpeg",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional episode, Answer-path and cited part IDs",
+   "decision": "- **I tried or expected:** I expected answers to cite only valid parts of the figure.\n- **What I did:** I reviewed the answer-path implementation and the evidence concerning the introduction of the part-ID enum.\n- **From Claude, I accepted / changed / rejected:** I accepted the explanation that citations are restricted to region IDs and that line IDs cannot be cited. I also accepted the finding that the earlier unsaved answers must remain unknown.\n- **What I understand now, or still don't:** A validation rule introduced later cannot establish what happened in earlier unsaved responses.\n- **Next step:** Keep the historical uncertainty explicit and test future answers against the allowed part-ID list.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section FRICTIONAL (\"Use these five episode descriptions as draft accounts. Preserve them as my account, not as claims that Claude independently verified my experiences.\"). Episode: Answer-path and cited part IDs.",
+   "changed_at": "2026-12-20T00:54:20.665Z"
+  },
+  {
+   "id": "dec-mxv4vdbb5k0w",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional episode, H4 citation correction",
+   "decision": "- **I tried or expected:** I expected the tricuspid-valve answer to cite the valve line as supporting evidence.\n- **What I did:** I reviewed the code explanation of how allowed cited IDs are constructed.\n- **From Claude, I accepted / changed / rejected:** I changed the expected citations from the line ID to the two region IDs, `r5` and `r6`.\n- **What I understand now, or still don't:** A line can appear in the prompt and be named in an answer without being an allowed citation ID.\n- **Next step:** Keep expected citations limited to IDs that the schema actually permits.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section FRICTIONAL (\"Use these five episode descriptions as draft accounts. Preserve them as my account, not as claims that Claude independently verified my experiences.\"). Episode: H4 citation correction.",
+   "changed_at": "2026-12-20T00:54:20.713Z"
+  },
+  {
+   "id": "dec-mxv4vdckjqbt",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional episode, H5 point-symbol size issue",
+   "decision": "- **I tried or expected:** I expected the system to answer a question about the smaller-than-a-point-symbol pulmonary vein area.\n- **What I did:** I reviewed what information actually reaches Spark in the prompt and image.\n- **From Claude, I accepted / changed / rejected:** I accepted the finding that the tactile size flag is not passed to Spark and replaced the question with one supported by the supplied figure information.\n- **What I understand now, or still don't:** Information present in the authoring or tactile representation is not necessarily available to the model.\n- **Next step:** Build held-out questions only from information the model actually receives.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section FRICTIONAL (\"Use these five episode descriptions as draft accounts. Preserve them as my account, not as claims that Claude independently verified my experiences.\"). Episode: H5 point-symbol size issue.",
+   "changed_at": "2026-12-20T00:54:20.758Z"
+  },
+  {
+   "id": "dec-mxv4vddtes6h",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Frictional episode, Gate B touch accuracy",
+   "decision": "- **I tried or expected:** I expected the physical touch workflow to meet the four-millimetre accuracy goal.\n- **What I did:** I carried out the 45-touch iPhone test on November 4.\n- **From Claude, I accepted / changed / rejected:** I considered the corner-snapping proposal but kept it out of scope for this submission rather than claiming the failed test had been fixed.\n- **What I understand now, or still don't:** The measured mean error was 7.93 mm, with a particularly poor result for target 9. One phone and one hand are not enough to establish general accessibility performance.\n- **Next step:** Address the alignment issue and repeat testing with a documented protocol and broader participants and devices.",
+   "why": "Deepak, Dec 19, 2026, verbatim, from his message headed Batch 1, Remaining gaps (\"Fill the packet using the following responses verbatim. Preserve the distinction between verified evidence, my estimates and things that remain unknown.\"), section FRICTIONAL (\"Use these five episode descriptions as draft accounts. Preserve them as my account, not as claims that Claude independently verified my experiences.\"). Episode: Gate B touch accuracy.",
+   "changed_at": "2026-12-20T00:54:20.804Z"
+  },
+  {
+   "id": "dec-mxv4vdf3kr2p",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Ship to Narrow, and the three new episodes",
+   "decision": "Also: the decision changed from Ship (rev 656) to Narrow; say so in transfer-reflection.md. The answer-path, H4 and H5 episodes are new, not on the pre-fill list; add them with their dates and tracker revs instead of matching names.",
+   "why": "Deepak, Dec 19, 2026, verbatim, his own words after the Batch 1, Remaining gaps message. Note: the tracker holds \"Ship\" at rev 655; rev 656 is the \"Skip\" on its reasons.",
+   "changed_at": "2026-12-20T00:54:20.850Z"
   }
  ],
  "risks": [
@@ -5509,6 +5637,86 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-20T00:54:20.850Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Ship to Narrow, and the three new episodes."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.804Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional episode, Gate B touch accuracy."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.758Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional episode, H5 point-symbol size issue."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.713Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional episode, H4 citation correction."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.665Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional episode, Answer-path and cited part IDs."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.617Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Frictional episode, Bake-off cost correction."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.572Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: driver's seat, why my part stays mine."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.526Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: transfer, decision kept, given later."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.481Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Phase 9 what would change it, given later."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.427Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Phase 9 decision, revised to Narrow."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.381Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: sign-off, not claiming, given later."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.331Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Gap Account, given later."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.282Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Phase 7 prediction 1, added after the review."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.237Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: recording loop, tools and gate, given later."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.192Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: recording voice, given later."
+  },
+  {
+   "ts": "2026-12-20T00:54:20.146Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: recording date filmed, given later."
+  },
   {
    "ts": "2026-12-20T00:19:06.063Z",
    "kind": "claude",
@@ -7928,86 +8136,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T18:02:38.292Z",
    "kind": "claude",
    "text": "Task d5-12 \"Touch-safety invariant: clip touchable masks to their drawn regions; overlaps go to the teacher\" is now cut. Note: Superseded on Oct 30 by teacher confirmation: the invariant is not committed as a gate. Its minimal-clip region logic stays as a detector for an Author warning (d5-13). The replay numbers in the blocked note above stand."
-  },
-  {
-   "ts": "2026-10-30T17:52:27.847Z",
-   "kind": "claude",
-   "text": "Spend set from the ledger: $1.678409 over 379 live calls, 1 of them unpriced."
-  },
-  {
-   "ts": "2026-10-30T17:52:27.793Z",
-   "kind": "claude",
-   "text": "Task d5-12 \"Touch-safety invariant: clip touchable masks to their drawn regions; overlaps go to the teacher\" is now blocked. Note: Stopped at the replay, before any commit: graded references regress. Literal clip (own regions only): Japan regions lose 51 to 69% (prefecture lines cut each region into drawn sub-regions), Kanto IoU 0.974 to 0.391, Kyushu 0.985 to 0.339; heart right pulmonary arteries 0.947 to 0.646. Minimal clip (remove only regions holding another part's point) keeps Japan and the heart's references, but under both the 4 aortic arch members share one drawn region and all overlap (left common carotid artery 0.927 to 0, a graded reference), and the 4 Blausen lobes are one drawn region at step 14 (shaded into each other), so none stays touchable. A private test figure (not distributed), minimal: one part clipped to its own region (minus 60%); two overlaps remain. Waiting on the user's call: minimal clip, an exemption for merge-proposal mates, and fill-aware drawn regions for shaded figures."
-  },
-  {
-   "ts": "2026-10-30T17:52:27.741Z",
-   "kind": "claude",
-   "text": "Task d5-12 \"Touch-safety invariant: clip touchable masks to their drawn regions; overlaps go to the teacher\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T17:48:24.916Z",
-   "kind": "claude",
-   "text": "Task d5-11 \"Flower: the 3 unrecorded SAM retries live\" is now done. Note: Phase A captured the exact requests S2 sends for the flower with no recording (mock run, nothing sent): stigma, style and ovary retries. Phase B sent only those live under caffeinate -i, META_RECORD=plan3_flower: 3 SAM calls, $0.0075. plan_eval replays them with the rest. Flower: 7 of 13 areas touchable (was 6; stigma cleared by its retry), rule violations 0; still needs you: style and ovary spill after their retries, ovules, connective, filament same outline, floral axis no mask. Reference verdicts unchanged (all 5 still below 0.8). Heart, Japan, both brains unchanged."
-  },
-  {
-   "ts": "2026-10-30T17:48:24.866Z",
-   "kind": "claude",
-   "text": "Task d5-11 \"Flower: the 3 unrecorded SAM retries live\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T17:37:16.247Z",
-   "kind": "claude",
-   "text": "Task d5-10 \"Job identity includes the pipeline version: a re-upload after a pipeline change is a new job from the cached stages\" is now done. Note: Runner.pipeline_version(options); jobs.pipeline (db schema 3, migrated from 2 in place: tables, rows and publications kept; checked on a copy of the dev database: 2 publications kept, old jobs pipeline None). FigureService.submit and JobStore.find_live match on it; edit runs record it. Tests: an upload after a code change is a new job with S0 to S2 cached, S3 to S5 run, no Meta call, and a third upload returns that job; a version 2 database migrates and its jobs are not reused. No hand edit to the dev database."
-  },
-  {
-   "ts": "2026-10-30T17:37:16.202Z",
-   "kind": "claude",
-   "text": "Decision: Job identity includes pipeline version."
-  },
-  {
-   "ts": "2026-10-30T17:37:03.789Z",
-   "kind": "claude",
-   "text": "Task d5-10 \"Job identity includes the pipeline version: a re-upload after a pipeline change is a new job from the cached stages\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T17:25:13.407Z",
-   "kind": "claude",
-   "text": "Task d5-9 \"Republish the demo figures on regions.json v3: heart after the aortic arch merge, the Commons brain\" is now done. Note: Published into the dev data dir (data/, what make dev serves) through Author in headless Chrome on a mock-mode API answering from the live recordings: no network, no spend. A repeated upload returns the figure's existing job unless it failed, so the heart's two done jobs from before the plan's merge proposals were marked failed (error_code superseded) in the git-ignored dev database first (backed up). Heart: one press of 'Merge brachiocephalic artery, left common carotid artery, left subclavian artery and aorta as aortic arch' (3 merges and a rename), rules pass, published version 1, schema 3: 11 touchable parts, septum a suggestion, 4 lines, subject heart, no proposal left. Commons brain (fixtures/recorded/replays.json now indexes it; grade band 6_8 as recorded): no rule failure, published version 1, schema 3: 5 touchable, olfactory bulb in needs_teacher (no points), subject brain. Explore loads both versions (ready, intro names the one untouchable part), no page errors."
-  },
-  {
-   "ts": "2026-10-30T17:25:03.530Z",
-   "kind": "claude",
-   "text": "Task d5-9 \"Republish the demo figures on regions.json v3: heart after the aortic arch merge, the Commons brain\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T17:16:35.936Z",
-   "kind": "claude",
-   "text": "Task d5-8 \"Groups are not drawn: members drawn as themselves, spoken with their group\" is now done. Note: S2 no longer unites group masks; runner._grounded drops groups for S3 and S5 (s3_reconcile.without_groups), S3's key holds S1. plan.sheet_groups maps each member's part id to the group that lists it; regions.json region.group (optional, within v3, PLAN.md note; golden fixture has one). Explore: dwell, 'what is here', guidance arrival and a line crossing say 'anther, part of the stamen'. Author: For your information lists 'stamen A group of anther and filament'. Flower rule violations, replay of the live recordings: 2 before, 0 after (all from the perianth group); with last phase's S2 (no boundary evidence) 31 before, 7 after, none from a group (style pieces, connective and microsporangium, anther pieces, two point symbols). Flower: pistil no longer needs the teacher. Heart, Japan, both brains unchanged. Tests: S2, plan, render, contract (Python and Ajv), Explore session, Author; plan_e2e, fix_e2e, explore_e2e pass."
-  },
-  {
-   "ts": "2026-10-30T17:16:35.898Z",
-   "kind": "claude",
-   "text": "Decision: Groups are spoken with their members, never drawn."
-  },
-  {
-   "ts": "2026-10-30T17:16:35.856Z",
-   "kind": "claude",
-   "text": "Task d5-8 \"Groups are not drawn: members drawn as themselves, spoken with their group\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T17:01:18.980Z",
-   "kind": "claude",
-   "text": "Task d5-7 \"Drawn boundary evidence: merges only where the image shows no boundary; same outlines to the teacher\" is now done. Note: app/geometry/boundaries.py: drawn regions (ink and color edges over EDGE_STEP 14, grown 1 px, 4-connected) and fill colors (FILL_DELTA 55); both chosen from the pairs S2 judged on the five figures (eval/plan/RESULTS.md, Drawn boundaries). S2: Spark's shares_region keeps the largest set with no boundary, the rest left out with the reason (MergeProposal.left_out, flags); IoU 0.8 pairs with a boundary send the smaller to the teacher as same_outline (S5: a spill-style suggestion), with none they are a merge proposal and no longer split. Replay of the live recordings, no calls: heart, Japan, Commons brain unchanged (heart draft equals its fixture; aortic arch keeps 4 members). A private test figure, not distributed: 8 of 10 areas touchable (was 10); needs you 2 (same outline); its merge proposal is dropped, so regions.json has none left. Flower: 6 of 13 (was 12): connective, filament, ovules same outline; stigma, style, ovary no longer share a region, so their spill retries are asked for and have no recording; references keep their verdicts (all still below 0.8; anther 0.198 to 0.421, connective 0.068 to 0.0). Tests: test_boundaries.py, S2 merge and same-outline tests, S5 mapping."
-  },
-  {
-   "ts": "2026-10-30T17:01:18.943Z",
-   "kind": "claude",
-   "text": "Decision: Near-identical masks across a drawn boundary go to the teacher, never split."
-  },
-  {
-   "ts": "2026-10-30T17:01:18.902Z",
-   "kind": "claude",
-   "text": "Decision: A merge is proposed only where the image shows no drawn boundary."
   }
  ],
  "notes": "",
