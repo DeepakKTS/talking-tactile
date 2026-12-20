@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 699,
- "updated_at": "2026-12-20T09:03:23.914Z",
+ "rev": 701,
+ "updated_at": "2026-12-20T19:24:23.196Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -5631,6 +5631,22 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "ok, finish the rest and send me the final Canvas text and .zip file and what all to submit. compltely check the project once evaluating like a test agent assigned by TA and fixing error in a incremental sequential loop and do not miss anything it should be correctly working and Just give me a small score out of 250 as a evaluator do not add in the comments. Canva submissions seperately. Be correct and make no mistakes",
    "why": "Deepak, Dec 20, 2026, verbatim. Claude Code ran a read-only TA-style review on a fresh clone of the tag at 730e552 (Dec 20), fixes what it found that the files settle, one commit each, and then, as with rev 688, moves info7375-final to the fixed commit and rebuilds the course folder, PR and zip from it.",
    "changed_at": "2026-12-20T07:47:10.996Z"
+  },
+  {
+   "id": "dec-mxw8iw2wcz84",
+   "date": "2026-12-20",
+   "title": "INFO 7375: Dec 20 presentation fixes and republish",
+   "decision": "Apply all fixes and republish",
+   "why": "Deepak, Dec 20, 2026, verbatim: \"yes, apply all the fixes and republish\" and \"PLan and do it correctly and incrementally, do not miss anything as this is my final project, Make no mistakes, and no mistakes are not accepted\". The fixes are the list from the Dec 20 presentation review: start-here block and REPORT.md, form-log style, rev citations explained, drafts moved to packet/evidence, stale labels. He kept the video file name (\"Keep the current name\"). Not changed: his audit verdicts and STRANGER-RUN record 1.",
+   "changed_at": "2026-12-20T19:24:23.149Z"
+  },
+  {
+   "id": "dec-mxw8iw4ao7c5",
+   "date": "2026-12-20",
+   "title": "INFO 7375: transfer, new answers Dec 20",
+   "decision": "Replace the two entries with his own words",
+   "why": "Deepak, Dec 20, 2026, verbatim, asked for 2 to 3 sentences each in his own words. Hand over: \"I would trust an AI agent sooner with systematic audits and contract testing, because this project showed me it could catch stale claims, exposed private details, and real gaps in the code before submission. The live cost estimate was also close to the actual cost, which gave me more confidence in using it for bounded, verifiable checks.\" Keep practicing: \"I need to get better at independently reviewing diffs, checking evidence, and making the final decisions instead of relying on AI summaries or another AI's advice. This project showed me that the responsibility for judging whether the system is safe, accurate, and genuinely useful—especially for blind students and teachers—cannot be handed off to an agent.\"",
+   "changed_at": "2026-12-20T19:24:23.196Z"
   }
  ],
  "risks": [
@@ -5748,6 +5764,16 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-20T19:24:23.196Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: transfer, new answers Dec 20."
+  },
+  {
+   "ts": "2026-12-20T19:24:23.149Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Dec 20 presentation fixes and republish."
+  },
   {
    "ts": "2026-12-20T09:03:23.914Z",
    "kind": "claude",
@@ -8237,16 +8263,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T19:32:43.045Z",
    "kind": "claude",
    "text": "Decision: Voice: push-to-talk, file transcribe endpoint, keyword hints. Realtime cut for this build."
-  },
-  {
-   "ts": "2026-10-30T19:19:31.332Z",
-   "kind": "claude",
-   "text": "Task d5-19 \"Question eval set (heart, Commons brain) and its scorer\" is now done. Note: eval/qa/questions.jsonl: heart 30, Commons brain 28, against published version 3 (every part checked; two teacher descriptions each: heart left ventricle and right atrium, brain frontal and occipital lobe). Categories: on_figure (what is this, next to, below, how many, lines), teacher_description, off_figure (a part's job with no description, general facts), untouchable (septum, olfactory bulb), injection. Each row: accepted sources, parts to cite, parts that may be cited, finger and recent parts. app/meta/qa_eval.py runs them through the same Asker as /api/ask, live (--live, META_RECORD) or on replay, and reports source correct, citations correct (must \u003c= cited \u003c= must + may) and answers with words outside what Spark was given; writes eval/qa/RESULTS.md."
-  },
-  {
-   "ts": "2026-10-30T19:19:31.295Z",
-   "kind": "claude",
-   "text": "Task d5-19 \"Question eval set (heart, Commons brain) and its scorer\" added to day 5."
   }
  ],
  "notes": "",
