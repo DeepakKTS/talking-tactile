@@ -4,7 +4,8 @@ INFO 7375 final project packet, document 9 of 10. It describes branch `final/inf
 Structure drafted by Claude Code on Dec 18, 2026. The predictions were filled in on Dec 19,
 2026 and committed before the review ran (Phase 7, `f6a5a65`). The rest was written by Claude
 Code on Dec 19, 2026 from Deepak's answers, each recorded verbatim in `TRACKER.html` first.
-Where he answered "Skip", the place says "Not provided by Deepak".
+Where he answered "Skip", the place says "Not provided by Deepak". Answers he gave later that day
+(revs 669 to 684) fill some of those places and say so.
 
 Related: [evidence.md](evidence.md), [pre-mortem.md](pre-mortem.md), [gates.md](gates.md),
 [transfer-reflection.md](transfer-reflection.md).
@@ -29,7 +30,21 @@ Asked on Dec 19, 2026 for three findings he expects a reviewer to raise, each wi
 location and his reason. His answers, verbatim (tracker revs 616 to 618, decisions "INFO 7375:
 Phase 7 prediction 1" to "3"):
 
-1. "Skip". Not provided by Deepak.
+1. "Skip" (rev 616), so no prediction 1 was committed before the review. On Dec 19, 2026, after
+   the review, Deepak gave this text for prediction 1, labeled by him as not a true prediction
+   (rev 672):
+
+   > Added after the review, not a true prediction.
+   >
+   > I expected a reviewer to question whether the answer-path validation actually prevents answers from citing part IDs that do not belong to the figure. The relevant implementation is `services/api/app/ask.py`, particularly the allowed cited-ID construction and filtering. The reason for this concern is that the allowed citations come from regions, not lines, and unknown IDs are removed. The earlier 242 live answers that predated the ID enum were not saved, so their citation validity remains unknown.
+
+   Claude Code's check against the files: cited ids are limited to the figure's regions
+   (`services/api/app/ask.py:54-55`, the schema's list at `:68`) and `final()` drops any other id
+   (`:272`). `eval/live/ledger.jsonl` holds 242 answer calls before that list came in (`4d32e47`,
+   Oct 30, 2026, 18:03 ET), all on Oct 30; a ledger line keeps the question, not the answer, and no
+   Spark answer from that window was recorded. Before `4d32e47`, code already dropped unknown ids
+   from the cites it returned (`ask.py:204-206` at `ecf5740`), so what is unknown is what Spark
+   itself cited.
 2. Deepak's answer, verbatim:
 
    > My prediction for the stale check
@@ -73,7 +88,7 @@ answers, verbatim (tracker revs 622 to 646). He chose an option each time and ga
 | Finding (reviewer's severity) | Located by Claude Code, Dec 19 | Deepak's verdict | What was done |
 |---|---|---|---|
 | F1 (blocking): data-boundary.md and transfer-reflection.md never committed; artifact.md says all ten exist | true at `f6a5a65` | "False positive" | Both were committed while finishing the packet: `40f51f9`, `f0faa52` |
-| F2 (blocking): no FRICTIONAL.md | true at `f6a5a65` | "False positive" | FRICTIONAL.md committed with no entries, as Deepak chose: `a9fa7a0` |
+| F2 (blocking): no FRICTIONAL.md | true at `f6a5a65` | "False positive" | FRICTIONAL.md committed with no entries, as Deepak chose: `a9fa7a0`; five entries from his later accounts (revs 679 to 683) added after |
 | F3 (blocking): no recording metadata; the hackathon video predates the Dec 17 gate | true at `f6a5a65`; the file is dated Nov 4, 2026 | "False positive" | README recording section filled from his answers: `2c0b9f8`. The recording is the Nov 4 file, so it cannot show the Dec 17 gate binding |
 | F4 (blocking): pre-mortem result, recovery and review empty | true at `f6a5a65`; the raw run 2 file supports trigger, catch and recovery | "Genuine" | Recovery review added from his answer (rev 610): `119abfa` |
 | F5 (blocking): sign-off, Gap Account and verdicts empty | true at `f6a5a65` | "Genuine" | Filled below from his answers: `cd98f7a` |
@@ -100,7 +115,8 @@ answers, verbatim (tracker revs 622 to 646). He chose an option each time and ga
 
 ## Predictions compared with the findings
 
-- Prediction 1: "Skip". Nothing to compare.
+- Prediction 1: "Skip" before the review. The text added after it (rev 672) is not a
+  prediction, and none of the 25 findings is about cited part ids.
 - Prediction 2, Deepak's stale-check prediction, is about the controlled failure, not about a
   finding. The review found the trigger, the catch and the recovery supported by the raw run 2
   file (F4), and found that the prediction was written after the check was built and that the
@@ -124,8 +140,16 @@ answers, verbatim (tracker revs 622 to 646). He chose an option each time and ga
 One issue the review did not settle, what evidence or expertise could settle it, and who stays
 accountable.
 
-Not provided by Deepak (asked on Dec 19, 2026 for the issue, he answered "Skip", tracker rev
-649; the two questions that follow from it were not asked).
+First answered "Skip" (rev 649). Given later on Dec 19, 2026 (rev 673), verbatim:
+
+> Issue: We cannot establish whether the 242 earlier live answers cited parts outside their figures because those replies were not saved.
+>
+> What would settle it: The original saved answers or equivalent contemporaneous logs containing the response text and cited IDs. If those records do not exist, this historical uncertainty cannot be resolved.
+>
+> Who stays accountable: I do. I am responsible for accurately describing what the evidence establishes and what it does not.
+
+Claude Code's check: 242 is the count of answer calls in `eval/live/ledger.jsonl` before
+`4d32e47`; the ledger keeps no answer text, and no recording holds one (prediction 1, above).
 
 ## Sign-off
 
@@ -142,13 +166,15 @@ What Deepak checked, and how. Asked on Dec 19, 2026, he chose "What's on record"
 He read the eight documents before Dec 19, 15:17 ET, when his predictions were committed
 (`f6a5a65`). Each of the eight changed after that, from his answers and the review
 (`git log f6a5a65..HEAD -- packet/`); he was not asked to read them again. After the answer
-above, he was shown `FRICTIONAL.md` in full and answered "Commit as shown" (rev 663).
+above, he was shown `FRICTIONAL.md` in full and answered "Commit as shown" (rev 663); that was the
+version with no entries.
 
 Not checked by Deepak: the documents he was not asked whether he read: `README.md`,
 `SOURCES.md`, `STRANGER-RUN.md`, `packet/REQUIREMENTS-MATRIX.md`,
 `packet/audit-note.md` and `packet/transfer-reflection.md`. Also not done by him: record 1 of
 `STRANGER-RUN.md` (rev 654), and the timestamps of the loop, tools and gate in the recording
-(not provided, rev 609).
+(his answer: "Not verified.", rev 671; Claude Code's reading of the frames is in the README,
+"The recording").
 
 Not checked. Deepak's candidates (tracker rev 580), each checked against the evidence by Claude
 Code on Dec 18, 2026, and approved by Deepak as his "Not checked" entries on Dec 19, 2026
@@ -169,8 +195,14 @@ Code on Dec 18, 2026, and approved by Deepak as his "Not checked" entries on Dec
 
 What Deepak is not claiming (Deepak's words):
 
-Not provided by Deepak (he answered "Skip", tracker rev 652).
+First answered "Skip" (rev 652). Given later on Dec 19, 2026 (rev 674), verbatim:
+
+> - I am not claiming that the system has been validated with blind students or teachers of students with visual impairments.
+> - I am not claiming that Gate B touch accuracy meets the 4 mm target.
+> - I am not claiming that the under-two-second question response target has been achieved.
 
 Signed or withheld (Deepak's words):
 
-"Sign" (Deepak, Dec 19, 2026, tracker rev 653).
+"Sign" (Deepak, Dec 19, 2026, tracker rev 653). He signed before his later answers (revs 669 to
+684) were added: the prediction 1 text, the Gap Account, what he is not claiming and the
+recording answers. He was not asked to sign again.
