@@ -2,7 +2,7 @@
 
 INFO 7375 final project packet, document 8 of 10. It describes branch `final/info7375`.
 Started Dec 17, 2026 with the spec of `make final-verify` (step 7). The rest was written by
-Claude Code on Dec 18, 2026; every claim, version and command was checked against the files and
+Claude Code and first committed on Dec 19, 2026 (`27aedc2`); every claim, version and command was checked against the files and
 the command output on Dec 19, 2026. How to rebuild and recheck the system:
 the toolchain, the one command, every command, and what needs a key or a phone.
 

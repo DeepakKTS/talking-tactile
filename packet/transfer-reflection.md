@@ -1,7 +1,7 @@
 # Transfer reflection
 
 INFO 7375 final project packet, document 10 of 10. It describes branch `final/info7375`.
-Structure drafted by Claude Code on Dec 18, 2026. The answers are Deepak's, given on Dec 19,
+Structure drafted by Claude Code, first committed with the answers on Dec 19, 2026 (`f0faa52`). The answers are Deepak's, given on Dec 19,
 2026 in answer to Claude Code's questions and recorded verbatim in the tracker first (revs 655
 to 662). Where he answered "Skip", the entry says "Not provided by Deepak". Where he chose one
 of the offered options, the entry quotes the option he chose and its text.
