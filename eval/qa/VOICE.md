@@ -118,4 +118,4 @@ Headless Chrome, fake microphone, the three clips four times each, live API, ver
 | Spark (server) | 12 | 3700 | 12300 |
 
 Ten of the 12 took 4.3 to 6.0 s; two took 13.8 and 14.7 s (Spark 12.3 and 13.5 s). With 12
-runs the p95 is the slower of those two.
+runs the p95 is the faster of those two (13.8 s).
