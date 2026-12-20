@@ -2,7 +2,7 @@
 
 Phase 0 survey, Dec 17, 2026, of `~/Downloads/talking-tactile` at `219bf15` (main, 1 commit after
 `hackathon-submission` = `6d81bf7`, which touches only `TODO.md` and `TRACKER.html`) and the course repo at `origin/main` `fa20c708`.
-Rows of A to J updated in place on Dec 19, 2026 to their status that evening, at `cd98f7a`, line numbers kept; what is still open: section M.
+Rows of A to J updated in place on Dec 19, 2026 to their status that evening, at `cd98f7a`, line numbers kept; rows 55, 56, 63 to 65, 72 and 80 to 83 and section M again later that evening, from Deepak's later answers (revs 669 to 684); what is still open: section M.
 Moved into `packet/` after Phase 1 (decision "INFO 7375: packet layout"). Phase 2 mapping in section L, kept as written with dated notes.
 
 Evidence classes: **CI** code inspection · **FX** fixture or mock output · **LM** live model
@@ -52,24 +52,24 @@ Status is strict: **met** only with evidence that a reader can open today; other
 | Triggered on purpose | `make controlled-failure` (`Makefile:63`); raw `packet/evidence/raw/2026-12-18-83703b2-controlled-failure.txt` and `2026-12-18-5e61292-controlled-failure-run2.txt` | FX | met | none |
 | Caught by an independent check | publish refusal 409 `checks_stale` naming only r14 (run 2 raw :59), from `app/figures.py:272` | FX | met | none |
 | Recovered with review | re-check, then publish 201 with r14 touchable (run 2 raw :72); Deepak's review: "I checked these and accept" (rev 610), in [pre-mortem.md](pre-mortem.md) (`119abfa`) | FX, HO | met | none |
-| Audit note with predictions before critique | [audit-note.md](audit-note.md): predictions committed first (`f6a5a65`), the review verbatim (`8cf5b28`), Deepak's verdict on each of 25 findings (revs 622 to 646), the fixes, the sign-off (`cd98f7a`) | CI, HO | met | none. Of the predictions, 1 and 3 were "Skip" and "No prediction", and 2 is about the controlled failure (review F20) |
-| Gap Account | audit-note.md "Gap Account": not provided by Deepak ("Skip", rev 649) | none | missing | Deepak; not provided |
+| Audit note with predictions before critique | [audit-note.md](audit-note.md): predictions committed first (`f6a5a65`), the review verbatim (`8cf5b28`), Deepak's verdict on each of 25 findings (revs 622 to 646), the fixes, the sign-off (`cd98f7a`) | CI, HO | met | none. Of the predictions, 1 and 3 were "Skip" and "No prediction", and 2 is about the controlled failure (review F20); a text for 1 was added after the review, labeled by Deepak as not a true prediction (rev 672) |
+| Gap Account | audit-note.md "Gap Account": Deepak's issue (the 242 unsaved answers of Oct 30, 2026), what would settle it and who stays accountable, verbatim (rev 673; first "Skip", rev 649) | none | met | none |
 
 ## E. Packet integrity and the decision (15)
 
 | Requirement | Where today | Status | What is needed |
 |---|---|---|---|
 | Ten linked documents, links hold | All ten committed in `packet/` with the validator's names, none starting with the DRAFT line | met, to be shown by `make final-verify` on the clean tree | Claude: Part D |
-| Sign-off with real "Not checked" | audit-note.md "Sign-off": what Deepak checked (rev 650), the documents he was not asked about, his approved "Not checked" list (rev 651), not claiming not provided (rev 652), "Sign" (rev 653) | met | none |
-| Driver's seat | transfer-reflection.md (`f0faa52`): Deepak chose the record shown (rev 662); why his part stays his: not provided | partial | Deepak; not provided |
-| Ship / narrow / defer / stop with reasons | transfer-reflection.md: "Ship" (rev 655), only Deepak can revisit it (rev 657); reasons (rev 656) and what would change it (rev 658) not provided; the evidence shown: `packet/drafts/decision-evidence.md` | partial | Deepak; not provided |
+| Sign-off with real "Not checked" | audit-note.md "Sign-off": what Deepak checked (rev 650), the documents he was not asked about, his approved "Not checked" list (rev 651), what he is not claiming (rev 674; first "Skip", rev 652), "Sign" (rev 653, given before revs 669 to 684) | met | none |
+| Driver's seat | transfer-reflection.md: Deepak chose the record shown (rev 662) and said why his part stays his (rev 678) | met | none |
+| Ship / narrow / defer / stop with reasons | transfer-reflection.md: "NARROW" (rev 675), changed from "Ship" (rev 655); his reasons (rev 675) and what would change it (rev 676); only Deepak can revisit it (rev 657, given for Ship); the evidence shown: `packet/drafts/decision-evidence.md` | met | none |
 | Gate device: contract and tests before implementation | [plan.md](plan.md) "Contracts written before the implementation": contracts 1 to 3 with their tests committed before the code; step 7 had no contract (decision "INFO 7375: step 7 has no contract", tracker rev 602). Product contracts from Oct 24 (`8cf10c9`). Written by Claude Code from Deepak's decisions ("Claude typed, I decided", rev 648) | met | none |
 
 ## F. Demo and stranger run (15)
 
 | Requirement | Where today | Status | What is needed |
 |---|---|---|---|
-| Recording, 5:00 or less, shows loop, tools, gate | README "The recording" (`2c0b9f8`): `Talking_Tactile_draft_720p.MP4`, 2:51.7, SHA-256, link given by Deepak (rev 612), only Deepak in it (rev 604). Date filmed, voice and timestamps not provided (revs 607 to 609). The file is from Nov 4, 2026, before the Dec 17 gate binding (review F3) | partial | Deepak; not provided |
+| Recording, 5:00 or less, shows loop, tools, gate | README "The recording" (`2c0b9f8`): `Talking_Tactile_draft_720p.MP4`, 2:51.7, SHA-256, link given by Deepak (rev 612), only Deepak in it (rev 604). Deepak: date filmed, voice and timestamps "Not verified" (revs 669 to 671). Claude Code's reading of the frames: the loop with Spark and SAM at 0:36 to 0:49 (sped up, then a screenshot), the gate at 0:51 to 1:03 (an earlier run, slowed, then a screenshot), the question path at 1:53 to 2:13 as a text card marked "not filmed"; the narration a synthetic voice, by the credits. The file is from Nov 4, 2026, before the Dec 17 gate binding (review F3) | partial | not shown: the gate as bound since Dec 17 and a question on camera; a new recording would need Deepak |
 | README that survives a stranger | README in the final-project structure; record 2 followed it from a fresh clone and fixed three gaps; "No stranger run" stated | partial | none possible without a stranger |
 | STRANGER-RUN.md | `STRANGER-RUN.md`: no stranger run, in Deepak's words (rev 540); record 1 not done by Deepak (rev 654, `c157f2f`); record 2 by Claude Code (`59aacbe`) | partial | as row 73 |
 
@@ -77,10 +77,10 @@ Status is strict: **met** only with evidence that a reader can open today; other
 
 | Line | Where today | Status | What is needed |
 |---|---|---|---|
-| Attempts and what happened (8) | `FRICTIONAL.md` (`a9fa7a0`) has no entries: Deepak skipped the episode choice (revs 619 to 621) and chose to commit it as shown | missing | Deepak; not provided |
-| Checked, changed, learned, unresolved (8) | same | missing | Deepak; not provided |
-| Accepted, modified, rejected from Claude (5) | same | missing | Deepak; not provided |
-| Traceability (4) | same | missing | Deepak; not provided |
+| Attempts and what happened (8) | [FRICTIONAL.md](../FRICTIONAL.md): five entries, Deepak's accounts verbatim (revs 679 to 683), each with the dated record from the tracker and git log | met | none |
+| Checked, changed, learned, unresolved (8) | same: "What I did" and "What I understand now, or still don't" in each entry | met | none |
+| Accepted, modified, rejected from Claude (5) | same: "From Claude, I accepted / changed / rejected" in each entry | met | none |
+| Traceability (4) | same: each record names its commits, tracker revs and files | met | none |
 
 ## H. GitHub posting (25)
 
@@ -233,5 +233,5 @@ sheet-level gate.
 |---|---|---|
 | `make final-verify` on a clean tree, the secret and host-name scans, the dash and word scan, the claims audit, every link target opened | 27, 36, 62 | Claude (Part D) |
 | Merge to main, tag `info7375-final`, course folder and PR, zip, Canvas text | 26, 89 to 91, 106 | Claude after Deepak's "publish" (Part E); Deepak uploads to Canvas |
-| Not provided by Deepak: the Gap Account; what he is not claiming; the reasons for "Ship" and what would change it; the decision he keeps; why his part stays his; the recording's date, voice and timestamps; the Frictional entries; record 1 | 56, 63 to 65, 72, 80 to 83, 74 | Deepak; not provided |
+| Not done by Deepak: record 1. "Not verified" in Deepak's words: the recording's date filmed, voice and timestamps (the credits say the narration is synthetic; Claude Code read the times from the frames) | 74, 72 | Deepak |
 | A permission gap stated, not fixed in code (review F10) | 21 | a code change, not planned |
