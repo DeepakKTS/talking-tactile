@@ -349,27 +349,34 @@ The recording is not in this repository; it is in the Canvas zip.
 | Narration | A synthetic voice, by the recording's own credits (2:45 to 2:51): "Narration: synthetic voice (Kokoro-82M, af_heart)." So not Deepak's voice. His answer: "My own voice throughout: Not verified. Inspect the recording before recording this as yes." (rev 670) |
 | Where it shows the loop, the tools and the human gate | Deepak: "Loop at: Not verified. Tools at: Not verified. Human gate at: Not verified." (rev 671). What the frames show: below |
 
-What the frames show (Claude Code, Dec 19, 2026: a frame every 3 s, and every 1 s from 0:30 to
-1:17 and from 1:40 to 2:27; times to about a second; on-screen labels quoted as they appear).
-Deepak has not checked these times: his answer for each is "Not verified." (rev 671).
+Where the loop, the tools and the human gate appear: found by Claude Code from video frames, not
+confirmed by Deepak. Claude Code took one frame every 5 seconds with `ffmpeg` (0:00 to 2:50,
+35 frames) on Dec 19, 2026 and read them; a time below means the element is visible in that
+frame. On-screen labels and captions are quoted as they appear. Deepak's answer for each is
+"Not verified." (rev 671).
 
-- 0:36 to 0:43, labeled "Sped up 4.6×": the Author page runs its stages, with the captions
-  "Muse Spark reads it and plans each part for touch." and "SAM 3.1 outlines every part." (the
-  loop, and two of the three models).
-- 0:44 to 0:49, labeled "Screenshot: the full chain, on a test figure": every stage done, with
-  "Then code, not a model, decides the geometry: gaps between parts, textures, and braille."
-- 0:51 to 1:00, labeled "Review of this figure, from an earlier run · slowed to 0.67×":
-  "Nothing is touchable until the teacher checks it." and the "Needs you" list (the human
-  gate).
-- 1:01 to 1:03, labeled "Screenshot: after publishing, on a test figure": "Publishing refuses a
-  sheet that breaks a tactile rule."
-- 1:53 to 2:13, labeled "Logged live answers · eval/qa/scores.json (h15, h19) · not filmed": two
-  logged answers shown as text, with the captions "Muse Voice Transcribe hears the question,
-  with the figure's part names as hints." and "Muse Spark answers only from this figure and what
-  the teacher wrote, or sends the student to their teacher." (the third model).
-- 2:14 to 2:33: a diagram of the whole system.
-- 2:45 to 2:51, the credits, which end: "Narration: synthetic voice (Kokoro-82M, af_heart).
-  Music: ambient bed made for this video."
+- The loop. Author side: 0:30 and 0:35 the upload page ("Author mode · the teacher's Mac");
+  0:40 the stages running, labeled "Sped up 4.6×" ("Finding the parts" in progress); 0:45 every
+  stage done, labeled "Screenshot: the full chain, on a test figure". Explore side: 1:10, the phone in
+  its mount over the printed sheet ("Explore mode · the student's phone"); 1:15 and 1:20, the
+  phone's view of the sheet; 1:25 to 1:50, a finger on a part and the name on screen
+  ("Right ventricle" at 1:30, "Right atrium" at 1:35, "Parietal lobe" at 1:45, "Temporal lobe"
+  at 1:50), with the caption "Rest a finger, and the phone says its name, with no network at
+  all." at 1:25.
+- The tools. 0:40, the caption "SAM 3.1 outlines every part."; 1:55 and 2:00, a text card
+  labeled "Logged live answers · eval/qa/scores.json (h15, h19) · not filmed", with the captions
+  "Muse Voice Transcribe hears the question, with the figure's part names as hints." and "Muse
+  Spark answers only from this figure and what the teacher wrote, or sends the"; 2:15 to 2:30,
+  a diagram of the system, with the captions "Under the hood: Muse Spark plans, SAM 3.1
+  outlines, and", "On the phone, MediaPipe finds the fingertip, and" and "Questions go to Muse
+  Voice Transcribe, then Muse Spark."
+- The human gate. 0:50 to 1:00, labeled "Review of this figure, from an earlier run · slowed to
+  0.67×": "Nothing is touchable until the teacher checks it." (0:50), the "Needs you" list
+  (0:55) and the per-part check and fix buttons (1:00); 1:05, labeled "Screenshot: after
+  publishing, on a test figure": the tactile rules panel listing the parts that were dropped and
+  are not touchable.
+- Also in the frames: 2:35 and 2:40 "Two honest limits"; 2:45 and 2:50 the credits, which end:
+  "Narration: synthetic voice (Kokoro-82M, af_heart). Music: ambient bed made for this video."
 
 Not shown: the gate as it works since Dec 17, 2026 (code change 1), because the file was
 written on Nov 4, 2026; a question asked and answered on camera (the answers are a text card

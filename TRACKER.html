@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 684,
- "updated_at": "2026-12-20T00:54:20.850Z",
+ "rev": 687,
+ "updated_at": "2026-12-20T01:45:19.564Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4278,8 +4278,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "date": "2026-12-17",
    "title": "INFO 7375: the bake-off tool sends the S1 cap",
    "decision": "s2_bakeoff.py, like smoke.py and latency_spike.py, sends meta.spark_limits.s1_max_completion_tokens (25,000); no separate cap",
-   "why": "Deepak's answer 'S1 cap 25,000 (Recommended)' to the question headed 'Bake-off', Dec 17, 2026. It replaces his first answer the same day ('Own cap 43,000'), which rested on my wrong premise: the 21,052-token call (ledger line 66) was Arm B's naming call, deleted in 6460df6. Today the tool makes only list (largest 3,120, line 36) and points (largest 1,789, line 37) calls. I also gave a wrong worst case in the first question (/bin/zsh.135; correct /bin/zsh.128).",
-   "changed_at": "2026-12-17T22:17:03.181Z"
+   "why": "Deepak's answer 'S1 cap 25,000 (Recommended)' to the question headed 'Bake-off', Dec 17, 2026. It replaces his first answer the same day ('Own cap 43,000'), which rested on my wrong premise: the 21,052-token call (ledger line 66) was Arm B's naming call, deleted in 6460df6. Today the tool makes only list (largest 3,120, line 36) and points (largest 1,789, line 37) calls. I also gave a wrong worst case in the first question ($0.135; correct $0.128). Corrected Dec 19, 2026 by Claude Code: the shell had turned \"$0\" into \"/bin/zsh\" in both amounts when this note was recorded on Dec 17.",
+   "changed_at": "2026-12-20T01:45:19.564Z"
   },
   {
    "id": "dec-mxs71meq2usu",
@@ -5520,6 +5520,22 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Also: the decision changed from Ship (rev 656) to Narrow; say so in transfer-reflection.md. The answer-path, H4 and H5 episodes are new, not on the pre-fill list; add them with their dates and tracker revs instead of matching names.",
    "why": "Deepak, Dec 19, 2026, verbatim, his own words after the Batch 1, Remaining gaps message. Note: the tracker holds \"Ship\" at rev 655; rev 656 is the \"Skip\" on its reasons.",
    "changed_at": "2026-12-20T00:54:20.850Z"
+  },
+  {
+   "id": "dec-mxv6oxgqdnzl",
+   "date": "2026-12-19",
+   "title": "INFO 7375: bake-off What I did line kept",
+   "decision": "Yes, keep it",
+   "why": "Deepak, Dec 19, 2026, verbatim, answer to: Bake-off episode, your 'What I did' line: \"I reviewed the cost calculation and compared it with the underlying figures.\" The record (tracker rev 519, plan.md contract 2) shows Claude Code found its own wrong premise about the 21,052-token call and its wrong worst case ($0.135, correct $0.128), corrected them and asked you again; it does not show you finding the error. Keep your line as written?",
+   "changed_at": "2026-12-20T01:45:19.470Z"
+  },
+  {
+   "id": "dec-mxv6oxi3vwuz",
+   "date": "2026-12-19",
+   "title": "INFO 7375: Narrow replaces Ship of rev 655",
+   "decision": "Yes",
+   "why": "Deepak, Dec 19, 2026, verbatim, answer to: The tracker holds 'Ship' at rev 655 (rev 656 is your 'Skip' on its reasons). Does 'Narrow' (rev 675) replace that Ship decision of rev 655?",
+   "changed_at": "2026-12-20T01:45:19.518Z"
   }
  ],
  "risks": [
@@ -5637,6 +5653,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-20T01:45:19.564Z",
+   "kind": "claude",
+   "text": "Decision edited: INFO 7375: the bake-off tool sends the S1 cap."
+  },
+  {
+   "ts": "2026-12-20T01:45:19.518Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: Narrow replaces Ship of rev 655."
+  },
+  {
+   "ts": "2026-12-20T01:45:19.470Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: bake-off What I did line kept."
+  },
   {
    "ts": "2026-12-20T00:54:20.850Z",
    "kind": "claude",
@@ -8121,21 +8152,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T18:20:53.773Z",
    "kind": "claude",
    "text": "Task d5-14 \"Touch requires the teacher's check: touchable only once checked; unchecked parts listed at publish and named in Explore's intro\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T18:20:53.735Z",
-   "kind": "claude",
-   "text": "Task d5-13 \"Author warning: an outline that covers the drawn region of another part's point, with Show on sheet\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T18:02:38.358Z",
-   "kind": "claude",
-   "text": "Decision: Touch requires teacher confirmation. A part is touchable only after the teacher marks it checked; region overlap is a warning in Author, not a gate."
-  },
-  {
-   "ts": "2026-10-30T18:02:38.292Z",
-   "kind": "claude",
-   "text": "Task d5-12 \"Touch-safety invariant: clip touchable masks to their drawn regions; overlaps go to the teacher\" is now cut. Note: Superseded on Oct 30 by teacher confirmation: the invariant is not committed as a gate. Its minimal-clip region logic stays as a detector for an Author warning (d5-13). The replay numbers in the blocked note above stand."
   }
  ],
  "notes": "",
