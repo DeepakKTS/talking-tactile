@@ -9,7 +9,8 @@ label, license, retention and deletion. Licenses are copied from
 [`ATTRIBUTION.md`](../ATTRIBUTION.md). Where a fact is not in the repository, the entry says
 unknown.
 
-Labels: public, synthetic, internal, personal, credential, generated, unknown.
+Labels: the assignment's five (public, synthetic, internal, personal, unknown), plus two this
+document adds to be exact: credential (the API key) and generated (files the system makes).
 
 Related: [action-surface-map.md](action-surface-map.md) (what is read, written and sent),
 [brief.md](brief.md).
