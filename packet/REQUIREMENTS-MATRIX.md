@@ -63,7 +63,7 @@ reader opens there, not in this repository.
 | Ten linked documents, links hold | All ten committed in `packet/` with the validator's names, none starting with the DRAFT line | met: the validator and the draft guard pass in `evidence/raw/2026-12-19-46e42f0-final-verify-summary.txt` | none |
 | Sign-off with real "Not checked" | audit-note.md "Sign-off": what Deepak checked (rev 650), the documents he was not asked about, his approved "Not checked" list (rev 651), what he is not claiming (rev 674; first "Skip", rev 652), "Sign" (rev 653, given before revs 669 to 684) | met | none |
 | Driver's seat | transfer-reflection.md: Deepak chose the record shown (rev 662) and said why his part stays his (rev 678) | met | none |
-| Ship / narrow / defer / stop with reasons | transfer-reflection.md: "NARROW" (rev 675), changed from "Ship" (rev 655); his reasons (rev 675) and what would change it (rev 676); only Deepak can revisit it (rev 657, given for Ship); the evidence shown: `packet/evidence/decision-evidence.md` | met | none |
+| Ship / narrow / defer / stop with reasons | transfer-reflection.md: "Narrow." (rev 677; recorded as "NARROW" with his reasons, rev 675), changed from "Ship" (rev 655); his reasons (rev 675) and what would change it (rev 676); only Deepak can revisit it (rev 657, given for Ship); the evidence shown: `packet/evidence/decision-evidence.md` | met | none |
 | Gate device: contract and tests before implementation | [plan.md](plan.md) "Contracts written before the implementation": contracts 1 to 3 with their tests committed before the code; step 7 had no contract (decision "INFO 7375: step 7 has no contract", tracker rev 602). Product contracts from Oct 24 (`8cf10c9`). Written by Claude Code from Deepak's decisions ("Claude typed, I decided", rev 648) | met | none |
 
 ## F. Demo and stranger run (15)
@@ -240,7 +240,9 @@ zip and the Canvas text) are done: rows 27, 28, 37, 63, 90 to 92 and 107.
 
 ## History of this file
 
-The header this file carried until Dec 20, 2026, kept as written:
+The header this file carried until Dec 20, 2026, kept as written. Its row numbers are each one
+less than the line they meant (55 and 56 meant 56 and 57, and so on), as were the row citations
+fixed on Dec 20 in rows 24, 27, 43, 75, 110 and section M:
 
 > Phase 0 survey, Dec 17, 2026, of `~/Downloads/talking-tactile` at `219bf15` (main, 1 commit after
 > `hackathon-submission` = `6d81bf7`, which touches only `TODO.md` and `TRACKER.html`) and the course repo at `origin/main` `fa20c708`.

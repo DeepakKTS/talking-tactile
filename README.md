@@ -7,7 +7,7 @@ under a blind student's finger and answers spoken questions from that figure.
 
 - **Demo video (2:52):** https://www.youtube.com/watch?v=t0WsLi3jYXY
 - **Project website:** https://deepakkts.github.io/talking-tactile/
-- **Project report, one page:** [REPORT.md](REPORT.md)
+- **Project report:** [REPORT.md](REPORT.md)
 
 ## Start here
 
@@ -62,7 +62,7 @@ build window; the Official Rules allow pre-event work (`TRACKER.html`, decision 
 
 ## The change from the October pitch
 
-The October pitch was CueGate. Deepak's reason for the change, in his words (Dec 17, 2026):
+The October pitch was CueGate. Deepak's reason, in his words (Dec 17, 2026, tracker rev 545):
 
 ### Why I moved on from CueGate
 
@@ -296,7 +296,7 @@ Not run in this project:
 | S2 against graded reference masks | Heart: 0 of 4 regressed (3 held, 1 improved). Flower: none of 5 held | `eval/plan/RESULTS.md` |
 | Questions, live, source right | Heart 36 of 38, brain 35 of 35 | `eval/qa/RESULTS.md` |
 | Picture questions (shape, biggest, top) | Heart 5 of 6, brain 6 of 6; 3 of 6 each without the image | `eval/qa/RESULTS.md`, `eval/qa/RESULTS_image_no_image.md` |
-| Release to first spoken word, Mac, live | p50 5.0 s over 12 questions; two took 13.8 and 14.7 s | `eval/qa/VOICE.md` |
+| Release to first spoken word, Mac, live | p50 5.0 s over 12 runs (3 synthetic clips, 4 times each); two took 13.8 and 14.7 s | `eval/qa/VOICE.md` |
 | Release to first spoken word, iPhone | <!-- tt:voice-device -->not measured: the latency film was cut<!-- /tt:voice-device --> (the Mac figure is above) | `eval/gate-b/README.md` |
 | Touch to tone, iPhone | <!-- tt:earcon-device -->not measured: the latency film was cut<!-- /tt:earcon-device --> | `eval/gate-b/README.md` |
 | Fingertip error on the 9-point sheet (Gate B, goal 4 mm) | <!-- tt:gate-b -->mean 7.93 mm, median 4.0 mm, p95 25.77 mm over 45 touches (`eval/gate-b/RESULTS.md`)<!-- /tt:gate-b -->; the same file flags the video's x over y scale (1.0963) as suspect | `eval/gate-b/README.md` |
@@ -319,7 +319,7 @@ like-for-like comparison (`eval/qa/RESULTS_image_no_image.md`).
 - **Latency on the phone was not measured.** The latency film (a phone video timed frame by
   frame, `eval/gate-b/README.md`) was cut, so touch to tone and
   release to first spoken word on the iPhone have no numbers. The only measured figure is the
-  Mac's, live in Chrome: release to first spoken word p50 5.0 s over 12 questions, two at 13.8
+  Mac's, live in Chrome: release to first spoken word p50 5.0 s over 12 runs of 3 synthetic clips, two at 13.8
   and 14.7 s (`eval/qa/VOICE.md`).
 - **A sighted helper sets the corners** (`docs/EDGE_CASES.md` X5). A shift of the phone or the
   sheet that keeps the finger on the page is not detected and gives wrong labels (X6).
@@ -373,6 +373,10 @@ The recording is not in this repository; it is in the Canvas zip.
 | Narration | A synthetic voice, by the recording's own credits (2:45 to 2:51): "Narration: synthetic voice (Kokoro-82M, af_heart)." Not Deepak's voice |
 | Where it shows the loop, the tools and the human gate | Below, read from the frames by Claude Code. Deepak did not verify these times |
 
+Deepak's answers on the recording (Dec 19, 2026, tracker revs 669 to 671): the date filmed, his
+own voice, and the times of the loop, tools and gate, each "Not verified"; who is in it, "No,
+only me"; the link, given that day after a first "No link yet".
+
 Where the loop, the tools and the human gate appear: Claude Code took one frame every 5 seconds
 with `ffmpeg` (0:00 to 2:50, 35 frames) on Dec 19, 2026 and read them; a time below means the
 element is visible in that frame. On-screen labels and captions are quoted as they appear.
@@ -419,7 +423,7 @@ installed from PyPI, not distributed here).
 
 ## Repository files
 
-- `REPORT.md`: the one-page project report.
+- `REPORT.md`: the short project report.
 - `PLAN.md` design, `RULES.md` hard rules, `docs/EDGE_CASES.md` edge cases, `docs/DEMO.md`
   filming runbook, `CONTRIBUTING.md`.
 - `docs/review/`: reviews by fresh-context AI agents (not people) and their triage.
@@ -444,6 +448,7 @@ round of decisions (the packet layout and the allowlist among them); Phase 2, th
 code (the matrix, section L); Phase 7, the fresh-context review that ran after Deepak's
 predictions ([audit-note.md](packet/audit-note.md)); Phase 10, the final checks on a clean
 tree; Phase 11, publishing: main, the tag `info7375-final`, the course folder, the zip and the
-Canvas text. On Dec 17 the code work was split into steps; step 5 is the budget stop
-([plan.md](packet/plan.md), contract 2) and step 7 is `make final-verify` and the fresh-clone
-fix.
+Canvas text. On Dec 17 the code work was split into steps; the documents and raw logs name
+step 4 (code change 1, the check bound to what the teacher saw), step 5 (code change 2, the
+budget stop), step 6 (code change 3, the allowlist) and step 7 (`make final-verify` and the
+fresh-clone fix); the contracts are in [plan.md](packet/plan.md).

@@ -65,7 +65,7 @@ a controlled failure, a fresh-context review, and the packet.
 | Deliberate failure cases | 9, all caught: bad uploads refused, publish refused on a rule break and on a stale check, a cited part outside the figure dropped, off-figure questions sent to the teacher, prompt injections answered only from the expected source | [evidence.md](packet/evidence.md) |
 | Development questions, live (the prompt was tuned on these) | source right: heart 36 of 38, brain 35 of 35 | `eval/qa/RESULTS.md` |
 | Fingertip error on the phone (Gate B, goal 4 mm) | mean 7.93 mm over 45 touches: **failed** | `eval/gate-b/RESULTS.md` |
-| Question to first spoken word, Mac, live (budget 2.0 s) | p50 5.0 s over 12 questions: **over budget** | `eval/qa/VOICE.md` |
+| Question to first spoken word, Mac, live (budget 2.0 s) | p50 5.0 s over 12 runs (3 synthetic clips, 4 times each): **over budget** | `eval/qa/VOICE.md` |
 | Tests | `make check`: 862 API tests and 405 web tests pass, with lint and types | `packet/evidence/raw/` |
 | Meta credits spent | $5.53 of $150 | `eval/live/ledger.jsonl` |
 
@@ -75,8 +75,8 @@ phones and hands, and usefulness to blind students, since none has used it
 
 ## The controlled failure
 
-Predicted in Deepak's words before it was triggered ([pre-mortem.md](packet/pre-mortem.md)):
-a part changed after the teacher checked it must make the check stale and block publishing.
+Deepak's prediction, committed before the trigger ran ([pre-mortem.md](packet/pre-mortem.md)):
+"I expect that changing a part after it has been checked will make that check stale."
 `make controlled-failure` checks the left ventricle, changes its outline, then publishes. The
 server refused with 409 `checks_stale`, naming that one part; checking it again let publish
 succeed, and the published record holds the second check. Code caught it, not the model. It

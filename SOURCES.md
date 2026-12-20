@@ -128,7 +128,8 @@ What Claude contributed:
   Dec 20 answers, and the move of the decision evidence and the reviewer prompt from
   `packet/drafts/` to `packet/evidence/`, under Deepak's instruction that day to apply the
   review's fixes and republish (decision "INFO 7375: Dec 20 presentation fixes and republish").
-  Deepak's quoted words are unchanged.
+  The quotes kept are unchanged; the README's recording answers (tracker revs 669 to 671) are
+  now summarized under its table instead of quoted in it.
 - **`CLAUDE.md` and `SKILLS.md`**, in the repository since its first commit (`8cf10c9`, Oct 24,
   2026): the instructions and task guides the Claude Code sessions worked under.
 
