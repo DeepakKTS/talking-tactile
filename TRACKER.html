@@ -525,8 +525,8 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
 {
  "schema": 1,
  "project": "Talking Tactile",
- "rev": 665,
- "updated_at": "2026-12-19T23:35:31.479Z",
+ "rev": 668,
+ "updated_at": "2026-12-20T00:19:06.063Z",
  "file_saved_at": "2026-10-24T00:00:00.000Z",
  "budget_usd": 150,
  "tasks": [
@@ -4861,9 +4861,9 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "id": "dec-mxurlp1ptzmw",
    "date": "2026-12-19",
    "title": "INFO 7375: neutral address in redaction tests",
-   "decision": "2. Change the test address 192.168.1.10 to 10.0.0.23 in every test that uses it. One commit: \"final: use a neutral private address in redaction tests\". Push the branch.",
-   "why": "Deepak, Dec 19, 2026, verbatim.",
-   "changed_at": "2026-12-19T18:42:54.352Z"
+   "decision": "2. Change the test address \u003cLAN address> to 10.0.0.23 in every test that uses it. One commit: \"final: use a neutral private address in redaction tests\". Push the branch.",
+   "why": "Deepak, Dec 19, 2026, verbatim. Redacted on Dec 19, 2026 by Deepak's decision (rev 666): this Mac's LAN address replaced with \u003cLAN address>. Older commits keep the original.",
+   "changed_at": "2026-12-20T00:19:06.014Z"
   },
   {
    "id": "dec-mxurlp2y4pur",
@@ -4901,9 +4901,9 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "id": "dec-mxuu5c45mtna",
    "date": "2026-12-19",
    "title": "INFO 7375: recording file path",
-   "decision": "/Users/deepakzedler/Downloads/Talking_Tactile_draft_720p.MP4 - this is the location of the recorded final video ",
-   "why": "Deepak, Dec 19, 2026, verbatim, answer to: What is the recording's file path on this Mac?",
-   "changed_at": "2026-12-19T19:54:09.946Z"
+   "decision": "~/Downloads/Talking_Tactile_draft_720p.MP4 - this is the location of the recorded final video ",
+   "why": "Deepak, Dec 19, 2026, verbatim, answer to: What is the recording's file path on this Mac? Redacted on Dec 19, 2026 by Deepak's decision (rev 666): the home folder path replaced with ~. Older commits keep the original.",
+   "changed_at": "2026-12-20T00:19:06.063Z"
   },
   {
    "id": "dec-mxuu5qqgpjcz",
@@ -5384,6 +5384,14 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "decision": "Not for: replacing a certified braille transcriber, unsupervised student use of unchecked sheets, medical or exam-critical use without teacher review.",
    "why": "Deepak, Dec 17, 2026, verbatim (his working prompt to Claude Code, item 1, Brief), recorded Dec 19, 2026 after the Part D claims audit found packet/brief.md's Not for list had no source in the repo.",
    "changed_at": "2026-12-19T23:35:31.479Z"
+  },
+  {
+   "id": "dec-mxv3m1kaci2b",
+   "date": "2026-12-19",
+   "title": "INFO 7375: redact the LAN address and home path in the tracker",
+   "decision": "Decision: redact the LAN address and the home folder path from the current files going forward. Use the tracker's edit commands to replace those values in revs 599 to 601 and 605 with \u003cLAN address> and ~, adding a dated note that they were redacted and that older commits keep the originals. Don't rewrite history. Include it in the final fix commits, then rerun the host-name scan on the final commit.",
+   "why": "Deepak, Dec 19, 2026, verbatim, answer to the Part D finding that TRACKER.html at HEAD held this Mac's LAN address (rev 600) and the home folder path (rev 605).",
+   "changed_at": "2026-12-20T00:19:05.965Z"
   }
  ],
  "risks": [
@@ -5501,6 +5509,21 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
   }
  ],
  "log": [
+  {
+   "ts": "2026-12-20T00:19:06.063Z",
+   "kind": "claude",
+   "text": "Decision edited: INFO 7375: recording file path."
+  },
+  {
+   "ts": "2026-12-20T00:19:06.014Z",
+   "kind": "claude",
+   "text": "Decision edited: INFO 7375: neutral address in redaction tests."
+  },
+  {
+   "ts": "2026-12-20T00:19:05.965Z",
+   "kind": "claude",
+   "text": "Decision: INFO 7375: redact the LAN address and home path in the tracker."
+  },
   {
    "ts": "2026-12-19T23:35:31.479Z",
    "kind": "claude",
@@ -7985,21 +8008,6 @@ At my Twin AI co-op, I build RAG pipelines and LLM evaluation tooling on Azure O
    "ts": "2026-10-30T17:01:18.902Z",
    "kind": "claude",
    "text": "Decision: A merge is proposed only where the image shows no drawn boundary."
-  },
-  {
-   "ts": "2026-10-30T17:01:04.581Z",
-   "kind": "claude",
-   "text": "Task d5-7 \"Drawn boundary evidence: merges only where the image shows no boundary; same outlines to the teacher\" added to day 5."
-  },
-  {
-   "ts": "2026-10-30T10:11:52.256Z",
-   "kind": "claude",
-   "text": "Spend set from the ledger: $1.670909 over 376 live calls, 1 of them unpriced."
-  },
-  {
-   "ts": "2026-10-30T10:11:52.216Z",
-   "kind": "claude",
-   "text": "Task d5-6 \"Tactile-aware part planning: S1 plans areas, lines, groups, parents, shared regions and subject; S2, sheet, Explore and Author use the plan\" is now done. Note: S1 locate v2 plans for touch (grade band, printed size, minimum part and gap): area, line, group, parent, separates, shares_region, subject; S1 key holds the job options. S2: lines get no call and never need the teacher; spill excuses Spark's children, parts nested in the checked mask (NEST_INSIDE 0.95 from the eval masks, not 0.9) and shared regions (IoU 0.8 or Spark); nesting re-tested on kept masks; near-identical masks split by the nearer point; merge proposals; silhouette by one SAM phrase call. S4: lines in the key, silhouette contour raised clear of every outline and braille, checked by the validator. regions.json v3 (subject, lines, merge_proposals; PLAN.md migration). Explore: crossing a line says 'line, part' with the earcon (enter hold and earcon cap kept), code path 0.8 ms headless (plan_e2e, frameToBoundaryMs); resting on the silhouette on no part says the subject once per entry. Author: Needs you, For your information, one merge button per proposal. Live, replayed in app/meta/plan_eval.py (eval/plan/RESULTS.md): heart 14 of 15 areas touchable, needs you 1 (septum spill), references 3 held, 1 improved (left common carotid 0.0 to 0.927), 0 regressed; Japan 9 of 9, 6 held, 1 improved (Kansai 0.612 to 0.804); flower 12 of 13, needs you 1, its 5 references all below 0.8 as in v2f (ovary 0.245 to 0.0, pollen sac 0.476 to 0.367: Spark's points moved); a private test figure, not distributed: 10 of 10 areas (was 5 of 12 parts), needs you 0, 2 lines, 2 merge proposals, silhouette in regions.json with 0 raised pieces; Commons brain (Blausen 0111, CC BY 3.0) 5 of 6, olfactory bulb no points. 107 live calls, $0.476566. Rules: heart 1 point-symbol violation (clears with the aortic arch merge), flower 31 from its groups' nesting in S3/S4, none from the silhouette."
   }
  ],
  "notes": "",
