@@ -63,7 +63,8 @@ subagent with fresh context and only the prompt in
 `f6a5a65`. Its report, verbatim:
 [`evidence/raw/2026-12-19-f6a5a65-fresh-context-review.md`](evidence/raw/2026-12-19-f6a5a65-fresh-context-review.md).
 By its own account it also used `cat`, `sed`, `wc`, `awk` and one `python3 -c "print(1)"`,
-which the prompt did not list; the clone was clean after it (`git status` empty).
+which the prompt did not list. Claude Code ran `git status` in the clone after it: empty (not
+saved as a log).
 
 For each finding Claude Code opened the cited lines, then showed Deepak the finding, what the
 files show and what had changed since `f6a5a65`, one finding at a time. His verdicts are his
@@ -75,24 +76,24 @@ answers, verbatim (tracker revs 622 to 646). He chose an option each time and ga
 | F2 (blocking): no FRICTIONAL.md | true at `f6a5a65` | "False positive" | FRICTIONAL.md committed with no entries, as Deepak chose: `a9fa7a0` |
 | F3 (blocking): no recording metadata; the hackathon video predates the Dec 17 gate | true at `f6a5a65`; the file is dated Nov 4, 2026 | "False positive" | README recording section filled from his answers: `2c0b9f8`. The recording is the Nov 4 file, so it cannot show the Dec 17 gate binding |
 | F4 (blocking): pre-mortem result, recovery and review empty | true at `f6a5a65`; the raw run 2 file supports trigger, catch and recovery | "Genuine" | Recovery review added from his answer (rev 610): `119abfa` |
-| F5 (blocking): sign-off, Gap Account and verdicts empty | true at `f6a5a65` | "Genuine" | Filled below from his answers, in the commit after ``c157f2f`` |
+| F5 (blocking): sign-off, Gap Account and verdicts empty | true at `f6a5a65` | "Genuine" | Filled below from his answers: `cd98f7a` |
 | F6 (blocking): no driver's seat, no ship / narrow / defer / stop | true at `f6a5a65` | "Genuine" | transfer-reflection.md from his answers: `f0faa52` |
 | F7 (blocking): the README clones main, which lacks the work; no tag info7375-final | true on Dec 19 | "Genuine" | Phase 11, after Deepak's "publish": merge to main and tag |
 | F8 (blocking): STRANGER-RUN.md holds no run | true at `f6a5a65` | "False positive" | Record 2 committed: `59aacbe`; record 1 not done by Deepak: `c157f2f` |
 | F9 (should fix): no make final-verify log at a committed hash | true at `f6a5a65` | "Genuine" | Record 2 ran it at `4dc30bb` (`59aacbe`); Phase 10 runs it on the clean final tree |
-| F10 (should fix): the table does not stop the question path calling SAM | true: `live_client.py:318` sends caller "s2" | "Genuine" | Claim corrected, not fixed in code: `c81a4e4`; matrix rows in the requirements-matrix commit after this document's |
+| F10 (should fix): the table does not stop the question path calling SAM | true: `live_client.py:318` sends caller "s2" | "Genuine" | Claim corrected, not fixed in code: `c81a4e4`; matrix rows: `90ab305` |
 | F11 (should fix): the prediction came after the check was built; the trigger cannot test the "not sure" point | true: `88b7173` and `d3fe926` (Dec 17) before `83703b2` (Dec 18); only r14 checked | "Genuine" | Stated under the prediction: `7a746f6` |
 | F12 (should fix): held-out questions reuse the development sheets, some near-copies | true: H3/h15, B3/b44, B1/b38 | "False positive" | No change |
 | F13 (should fix): no named set of five deliberate failure cases | true at `f6a5a65` | "Genuine" | evidence.md "Deliberate failure cases": `e7e2067` |
 | F14 (should fix): evidence.md header contradicts its body; README states H-PB readings as settled | true at `f6a5a65` | "Genuine" | Header rewritten and his H-PB answers added: `e7e2067` |
 | F15 (should fix): Gate B labeled as Deepak's touches with no record; the suspect scale flag left out | true at `f6a5a65` | "Genuine" | His answer (rev 603) and the flag added: `207d255` |
-| F16 (should fix): the requirements matrix is out of date | true at `f6a5a65` | "Genuine" | Every row of A to J updated, in the requirements-matrix commit after this document's |
+| F16 (should fix): the requirements matrix is out of date | true at `f6a5a65` | "Genuine" | Every row of A to J updated: `90ab305` |
 | F17 (should fix): README links plan.md for a loop mapping plan.md lacks | true | "Genuine" | README points to the matrix's section L: `40c770b` |
 | F18 (should fix): no make check raw log at or after the later test files | true at `f6a5a65` | "Genuine" | Record 2's make check log at `4dc30bb` (`59aacbe`); Phase 10 saves one at the final hash |
 | F19 (should fix): no file says who wrote the contracts and tests | true | "Genuine" | His answer (revs 647, 648) in plan.md and SOURCES.md: `1da35e7` |
 | F20 (should fix): one prediction, not a reviewer finding; the Dec 19 claim checks ran before the predictions | true | "Genuine" | "Earlier reviews" names the claim checks: `a16a41b` |
 | F21 (minor): pre-mortem header contradicts its filled prediction | true at `f6a5a65` | "Genuine" | Header rewritten: `119abfa` |
-| F22 (minor): brief.md says the "Not for" list is from the course prompt | true: it is from Deepak's Dec 17 working prompt | "Genuine" | Source renamed: `0d84e3e` |
+| F22 (minor): brief.md says the "Not for" list is from the course prompt | true: it is from Deepak's Dec 17 working prompt to Claude Code (in the tracker since Dec 19, rev 665) | "Genuine" | Source renamed: `0d84e3e` |
 | F23 (minor): README overstates "only" and "never" | true | "Genuine" | Reworded: `85d52e6` |
 | F24 (minor): three drifted line citations | true | "Genuine" | Corrected: `7877f72` |
 | F25 (minor): a date after its commit; versions with no raw file; question text kept with META_RECORD | true | "Genuine" | Fixed, with a toolchain raw log: `09119f7` |
