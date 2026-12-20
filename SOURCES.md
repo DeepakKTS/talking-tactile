@@ -133,6 +133,16 @@ replaced with a comma at his choice, rev 583):
 >
 > I am describing my contribution as project design, decision-making, review and testing rather than claiming that I personally wrote code I did not write.
 
+On Dec 19, 2026 Deepak added (tracker rev 678): "Claude Code helped implement the software and a
+separate Claude conversation reviewed implementation reports and helped draft instructions."
+
+## The demo recording
+
+Not in this repository. Its closing credits (2:45 to 2:51), as read from its frames on Dec 19,
+2026:
+
+> Muse Spark, SAM 3.1 and Muse Voice Transcribe are Meta models. Heart diagram-en.svg by ZooFari, CC BY-SA 3.0, via Wikimedia Commons. Resized and placed on a white background; the heart sheet shown is an adaptation, also CC BY-SA 3.0. Blausen 0111 BrainLobes.png by BruceBlaus (Blausen.com staff, Medical gallery of Blausen Medical 2014), CC BY 3.0, via Wikimedia Commons. Fonts: Literata and Atkinson Hyperlegible Next (SIL OFL 1.1). Narration: synthetic voice (Kokoro-82M, af_heart). Music: ambient bed made for this video.
+
 ## Course AI policy
 
 https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/blob/main/prerequisites/ai-policy.md
