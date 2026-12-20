@@ -353,14 +353,18 @@ demo-sheets itself and passed
   them written on Oct 24, 2026, and the Gate A latency numbers of Oct 29 measured through
   `app/meta/latency_spike.py`, not by these scripts (`spikes/muse-spark.md:34`,
   `spikes/muse-voice.md:36`, `spikes/sam.md:77`).
-- **Phase 10, the final checks on a clean tree (Dec 19 and 20, 2026).** `make final-verify`
+- **Phase 10, the final checks on a clean tree.** On Dec 19, 2026, `make final-verify`
   passed all 10 steps on clean committed trees at `72987cf`, `54abc52` and `46e42f0`
   ([`evidence/raw/2026-12-19-46e42f0-final-verify-summary.txt`](evidence/raw/2026-12-19-46e42f0-final-verify-summary.txt)
   and the two older summaries next to it), and `make controlled-failure` gave 6 of 6 as
   expected each time, 0 outbound attempts
   ([`evidence/raw/2026-12-19-46e42f0-controlled-failure.txt`](evidence/raw/2026-12-19-46e42f0-controlled-failure.txt)).
-  After the last document change it runs once more on the commit before the tag; those logs
-  are in the tagged commit, named with the hash they ran on. The `-dirty` logs above are the
+  On Dec 20 both passed again from inside the course folder built from `730e552`
+  ([`evidence/raw/2026-12-20-course-folder-ac0ded13-run.txt`](evidence/raw/2026-12-20-course-folder-ac0ded13-run.txt)).
+  Since `46e42f0`, `730e552` changed `site/index.html`, `2ad1bd5` the pre-commit hook and its
+  test, and the other commits documents only. After the last document change both run once
+  more on the clean tree, on Dec 20; those logs are in the tagged commit, named with the hash
+  they ran on. The `-dirty` logs above are the
   step 7 review run (Deepak, Dec 17, 2026), cited as that.
 - **Phase 11, CI after the tag.** GitHub CI also runs the scripts tests (`scripts/test_*.py`),
   which `make final-verify` does not. At `bde5fc1`, the first commit tagged `info7375-final`

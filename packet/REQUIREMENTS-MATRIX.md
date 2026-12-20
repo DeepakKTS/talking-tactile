@@ -2,14 +2,15 @@
 
 Phase 0 survey, Dec 17, 2026, of `~/Downloads/talking-tactile` at `219bf15` (main, 1 commit after
 `hackathon-submission` = `6d81bf7`, which touches only `TODO.md` and `TRACKER.html`) and the course repo at `origin/main` `fa20c708`.
-Rows of A to J updated in place on Dec 19, 2026 to their status that evening, at `cd98f7a`, line numbers kept; rows 55, 56, 63 to 65, 72 and 80 to 83 and section M again later that evening, from Deepak's later answers (revs 669 to 684); rows 26, 27, 36, 62, 89 to 91 and 106, section L's two "(to cite)" cells and section M again on Dec 20, 2026, after Phase 10 (the final checks on a clean tree) and Phase 11 (merge to main, tag `info7375-final`, course folder, zip, Canvas text); what is still open: section M.
+Rows of A to J updated in place on Dec 19, 2026 to their status that evening, at `cd98f7a`, line numbers kept; rows 55, 56, 63 to 65, 72 and 80 to 83 and section M again later that evening, from Deepak's later answers (revs 669 to 684); rows 26, 27, 36, 62, 74, 89 to 91 and 106, section L's two "(to cite)" cells and section M again on Dec 20, 2026, after Phase 10 (the final checks on a clean tree) and Phase 11 (merge to main, tag `info7375-final`, course folder, zip, Canvas text); what is still open: section M.
 Moved into `packet/` after Phase 1 (decision "INFO 7375: packet layout"). Phase 2 mapping in section L, kept as written with dated notes.
 
 Evidence classes: **CI** code inspection · **FX** fixture or mock output · **LM** live model
 output (recorded, with its date) · **HO** human observation (who, when) · **none**.
 
 Status is strict: **met** only with evidence that a reader can open today; otherwise
-**partial** or **missing**.
+**partial** or **missing**. **met outside the repo**: done in the Canvas submission, which a
+reader opens there, not in this repository.
 
 ## A. "What agentic means here" (assignment), mapped to the 40-point criterion
 
@@ -23,7 +24,7 @@ Status is strict: **met** only with evidence that a reader can open today; other
 | Stop condition not "the model said done" | S5 ends the job; the describe-only verdict is a field code acts on (`tests/test_runner.py:314`); the budget stop and call caps (row 20); publish refused with 409 `not_ready`, `rules_unchecked`, `rules_violated`, `checks_stale`, `nothing_touchable` (`app/figures.py:216-272`); S2 retry cap 1 (`s2_points.py:227-254`) | CI | met | none |
 | Human gate: approve, refuse, defer | [gates.md](gates.md): check a part (approve), delete or change it (refuse), leave it unchecked (defer: on the sheet, not touchable, named in Explore's intro); merge proposal; publish (`apps/web/src/author/Review.tsx:479-480`, `:523`, `:280`) | CI | met | none |
 | Gate bound to what the approver saw | Since code change 1: a check stores the view it was made on and each named part's fingerprint (`app/figures.py:578-606`, `app/pipeline/edits.py:190-212`, `app/pipeline/approvals.py`); an edit or re-run that changes a checked part makes the check stale (`tests/test_gate_binding.py:97`, `:124`); publish refuses 409 `checks_stale` (`app/figures.py:272`); controlled failure run twice (`packet/evidence/raw/2026-12-18-5e61292-controlled-failure-run2.txt`). Stated limits: subject and line labels are spoken without approval ([gates.md](gates.md) "Stated limits") | CI, FX, HO | met | none. Deepak accepted the recovery ("I checked these and accept", rev 610), confirmed H-PB-4 (rev 611) and answered on H-PB-8 (rev 613), Dec 19 |
-| Runs from a fresh clone | Dec 17: `make final-verify` from a fresh copy found and fixed a defect ([evidence.md](evidence.md) "Step 7"). Dec 19: record 2 in [STRANGER-RUN.md](../STRANGER-RUN.md) (`59aacbe`), a shell run by Claude Code from a fresh GitHub clone of `final/info7375` at `4dc30bb`: install, `make final-verify` (code steps pass), `make controlled-failure` and the mock-mode steps; three README gaps fixed (`f9a6a59`, `f1383e6`, `c4edc6d`). Record 1 not done by Deepak (rev 654). Dec 19 and 20: main and the tag `info7375-final` hold the work; `make final-verify` passed on clean trees ([evidence.md](evidence.md) "Phase 10"); `make install` and `make final-verify` also passed from inside the course folder (`git archive` of the tag) | FX | met | none for a fresh clone by Claude Code; a stranger run: row 73 |
+| Runs from a fresh clone | Dec 17: `make final-verify` from a fresh copy found and fixed a defect ([evidence.md](evidence.md) "Step 7"). Dec 19: record 2 in [STRANGER-RUN.md](../STRANGER-RUN.md) (`59aacbe`), a shell run by Claude Code from a fresh GitHub clone of `final/info7375` at `4dc30bb`: install, `make final-verify` (code steps pass), `make controlled-failure` and the mock-mode steps; three README gaps fixed (`f9a6a59`, `f1383e6`, `c4edc6d`). Record 1 not done by Deepak (rev 654). Dec 19 and 20: main and the tag `info7375-final` hold the work; `make final-verify` passed on clean trees ([evidence.md](evidence.md) "Phase 10"); `make install` and `make final-verify` also passed from inside the course folder (`git archive` of the tag at `730e552`, Dec 20: [evidence/raw/2026-12-20-course-folder-ac0ded13-run.txt](evidence/raw/2026-12-20-course-folder-ac0ded13-run.txt)) | FX | met | none for a fresh clone by Claude Code; a stranger run: row 73 |
 | Tests | `make check` (pytest, vitest, ruff, eslint, mypy, tsc) passes in the pre-commit hook at every final-project commit; scripts tests `scripts/test_*.py`; tracking node tests; the four e2e scripts in `make final-verify`; clean-hash logs `evidence/raw/2026-12-19-46e42f0-final-verify-*.txt` (all pass) and the older runs ([evidence.md](evidence.md) "Phase 10") | FX | met | none |
 
 ## B. Evaluation (30)
@@ -32,8 +33,8 @@ Status is strict: **met** only with evidence that a reader can open today; other
 |---|---|---|---|---|
 | Held-out cases set aside before tuning | Frozen Dec 18 in `f1e4c39` with `eval/heldout/MANIFEST.sha256` before any run: 56 deterministic cases (`eval/heldout/deterministic-cases.md`) and 15 model questions (`eval/heldout/model-questions.md`). `make heldout`: 54 of 56 match; the 15 questions run live through the app, $0.117521 ([evidence.md](evidence.md) "Held-out set"). The development set is named in evidence.md "Development set" | CI, FX, LM, HO | met | none. B5: Deepak's reading, Dec 19 (rev 614) |
 | At least 5 deliberate failure cases | [evidence.md](evidence.md) "Deliberate failure cases": each with input, expected, observed and command; held-out S0 refusals H-S0-1 to H-S0-13 and publish refusals H-PB-1 to H-PB-8 | CI, FX, LM | met | none |
-| Honest statement of what the sample shows | [evidence.md](evidence.md) "Limits: what the samples do not show"; `README.md:238-265` (what ran and what did not) and `README.md:285` (Limitations) | CI | met | none |
-| Claims no stronger than evidence | README "Results" numbers re-checked Dec 19 against `eval/*/RESULTS.md` and the ledger; five fact-checks of the packet drafts applied; Dec 19 claims audit of every number in README and packet and every link target opened, by three read-only agents, fixes `627206f` to `6a53a78`; Dec 20 TA-style review, fixes listed in tracker rev 689 and after | CI | met | none |
+| Honest statement of what the sample shows | [evidence.md](evidence.md) "Limits: what the samples do not show"; `README.md:240-267` (what ran and what did not) and `README.md:287` (Limitations) | CI | met | none |
+| Claims no stronger than evidence | README "Results" numbers re-checked Dec 19 against `eval/*/RESULTS.md` and the ledger; five fact-checks of the packet drafts applied; Dec 19 claims audit of every number in README and packet and every link target opened, by three read-only agents, fixes `627206f` to `6a53a78`; Dec 20 TA-style review (tracker rev 689), fixes `2ad1bd5` to `16dab51`, then a second review pass and its fixes in the commit after | CI | met | none |
 
 ## C. Control (30)
 
@@ -86,9 +87,9 @@ Status is strict: **met** only with evidence that a reader can open today; other
 
 | Line | Status | What is needed |
 |---|---|---|
-| Source and docs posted in the folder (10) | met | Branch `contrib/2026fa-deepak-s-final-project`, PR https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/pull/88 (Dec 19, 2026): folder `fall-2026/deepak-s/final-project/` = `git archive` of the tag without `docs/review/ui/`, plus one README line, per Deepak's decisions (tracker, Dec 19, 2026: "INFO 7375: course folder without the UI screenshots" and "INFO 7375: course-folder README line wording"); checked file by file against the tag |
+| Source and docs posted in the folder (10) | met | Branch `contrib/2026fa-deepak-s-final-project`, PR https://github.com/nikbearbrown/info-7375-prompt-engineering-for-generative-ai/pull/88 (Dec 19, 2026): folder `fall-2026/deepak-s/final-project/` = `git archive` of the tag without `docs/review/ui/`, plus one README line, per Deepak's decisions (tracker, Dec 19, 2026: "INFO 7375: course folder without the UI screenshots" and "INFO 7375: course-folder README line wording"); checked file by file against the tag ([evidence/raw/2026-12-20-course-folder-ac0ded13-run.txt](evidence/raw/2026-12-20-course-folder-ac0ded13-run.txt) for the `730e552` build; each rebuild from a moved tag is checked the same way) |
 | Canvas names exact commit and run instructions (8) | met outside the repo | Claude Code wrote the Canvas text (the course folder's commit, the tag and its commit, the one command, the recording) on Dec 20, 2026; Deepak submits it |
-| Recording link, filename, checksum; submission matches posting (7) | met | Filename, SHA-256 and link are in the README; the zip is built from the course folder's commit plus the MP4 and checked file by file against that commit (Dec 19 and 20, 2026) |
+| Recording link, filename, checksum; submission matches posting (7) | met outside the repo | Filename, SHA-256 and link are in the README; the zip is built from the course folder's commit plus the MP4 and checked file by file against that commit by Claude Code before Deepak uploads it (the zip is not in this repository) |
 
 ## I. Relative Quartile (50)
 
@@ -98,7 +99,7 @@ Not a checklist. Evidence that would help: the hackathon-to-final diff (`git dif
 
 | Requirement | Status | Note |
 |---|---|---|
-| README: what it is, language, toolchain, exact commands, what ran, what did not | met | `README.md`: assignment header :5, what it is and language :11, toolchain with versions :133, the one command :154, every command :179, what ran and what did not :238 |
+| README: what it is, language, toolchain, exact commands, what ran, what did not | met | `README.md`: assignment header :5, what it is and language :11, toolchain with versions :133, the one command :154, every command :181, what ran and what did not :240 |
 | README says the project changed since the October pitch | met | `README.md:40-47`, Deepak's reason verbatim (tracker rev 545) |
 | SOURCES.md | met | `SOURCES.md` (`82fe822`): licenses, Meta models, MediaPipe, liblouis, figures, the AI policy link, Claude Code's role, item 14 verbatim |
 | Privacy: synthetic or public data, fictional personas | met | Figures public (`ATTRIBUTION.md`), voice clips synthetic, fictional personas in [brief.md](brief.md) "Personas (fictional)". Gate B touches: Deepak's own hand (rev 603); the recording: only Deepak (rev 604) |
@@ -170,7 +171,7 @@ Note, Dec 17, 2026 (INFO 7375 step 5): fixed in code. Each live call's worst cas
 | Standard models only, Contributor ids refused | `app/config.py` :166-175 (config load) | `tests/test_config.py::test_a_contributor_model_is_refused` (:219) |
 | No live call without `LIVE=1`; LIVE never read from `.env` | `app/meta/live.py` :1-10, :64, :212 | `tests/test_live_gate.py` (:38, :44), network guard in `tests/conftest.py` |
 | Per-job, per-run, fix and question caps | see above | see above |
-| Key stays on the backend | `app/meta/live.py` `load_key`, `redact` :203 | `tests/test_live_ledger.py::test_an_error_is_logged_and_raised_with_the_key_redacted` (:185), `::test_load_key_never_puts_the_value_in_an_error` (:227); no test checks the web bundle |
+| Key stays on the backend | `app/meta/live.py` `load_key`, `redact` :203 | `tests/test_live_ledger.py::test_an_error_is_logged_and_raised_with_the_key_redacted` (:185), `::test_load_key_never_puts_the_value_in_an_error` (:227) (test lines at the final commit; :169 and :199 at `219bf15`); no test checks the web bundle |
 | Cross-site requests refused, rate limits | `docs/SECURITY.md`; middleware | `tests/test_cross_site.py`, `tests/test_rate_limit.py` |
 | Answer may cite only this figure's part ids | per-figure JSON schema in `app/ask.py` | `tests/test_ask.py::test_code_keeps_two_sentences_known_ids_and_no_dashes` (:103), `::test_the_schema_makes_a_teacher_description_answer_name_a_described_part` (:230) |
 

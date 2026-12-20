@@ -32,7 +32,7 @@ the page or heard it speak.
 
 | # | README step | What happened | Result |
 |---|---|---|---|
-| 1 | `git clone https://github.com/DeepakKTS/talking-tactile.git` | Cloned with `-b final/info7375` into `/tmp/tt-record2` instead: the README clones `main`, which holds the work only after Phase 11. HEAD `4dc30bb`. 2 s | as planned, not a README fix |
+| 1 | `git clone https://github.com/DeepakKTS/talking-tactile.git` | Cloned with `-b final/info7375` into `/tmp/tt-record2` instead: the README clones `main`, which did not hold the work then (main was merged later on Dec 19, 2026, and tagged `info7375-final`). HEAD `4dc30bb`. 2 s | as planned, not a README fix |
 | 2 | `make install` | `uv sync` (57 packages), `npm ci` (242 packages). npm printed "11 vulnerabilities (10 moderate, 1 critical)", as the README says, and a warning that `fsevents@2.3.3` has install scripts. 6 s | pass |
 | 3 | `make final-verify` | 11 min 24 s, exit 2. Passed: `make check` (862 API tests, 405 web tests, lint and types), `make eval`, `make heldout`, the four e2e scripts. Failed: the course packet validator ("data-boundary: missing", "audit-note: missing", "transfer-reflection: missing"), the draft guard (`packet/pre-mortem.md` and `packet/evidence.md` still say "DRAFT, not final") and the link checker (8 links into those three files) | fail, expected at `4dc30bb`: those documents wait on Deepak's answers. Not a README fault |
 | 4 | `make controlled-failure` | 6 of 6 steps as expected; 0 outbound attempts; the ledger 1,053 lines, the same sha256 before and after. 31 s | pass |
